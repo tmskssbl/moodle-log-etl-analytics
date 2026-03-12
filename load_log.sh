@@ -35,7 +35,7 @@ trap 'rm -f "$TMP"' EXIT
 BEFORE=$(wc -l < "$FILE")
 echo "Deduplicating..."
 head -n 1 "$FILE" > "$TMP"
-tail -n +2 "$FILE" | sort -u >> "$TMP"
+tail -n +2 "$FILE" | LC_ALL=C sort -u >> "$TMP"
 AFTER=$(wc -l < "$TMP")
 
 echo "Rows before: $BEFORE"

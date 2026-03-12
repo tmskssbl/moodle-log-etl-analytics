@@ -3,7 +3,7 @@ CREATE OR REPLACE PROCEDURE public.clean_raw(
 	)
 LANGUAGE 'plpgsql'
 AS $BODY$
-	BEGIN INSERT INTO clean_data(batch_id, raw_row_id, course_name, course_id, event_time, username, affected_username, target_type, target_name, component, event_name, description, origin, ip_address) SELECT batch_id, row_id, TRIM(substring(course_name for (position('(' in course_name)-1))), substring(course_name FROM '[A-Z]{1}-[A-Z]{2,}[-_]{1}[0-9A-Z_]{2,}'), to_timestamp(event_time, 'DD/MM/YY HH24:MI:SS') AT TIME ZONE 'Europe/Budapest', username, affected_username, CASE WHEN event_context = 'Other' THEN 'Other' ELSE split_part(event_context, ': ', 1) END AS target_type, CASE WHEN event_context = 'Other' THEN NULL ELSE split_part(event_context, ': ', 2) END AS target_name,	component, event_name, description, origin,	ip_address FROM raw_data; END; 
+	BEGIN INSERT INTO clean_data(batch_id, raw_row_id, course_name, course_id, event_time, username, affected_username, target_type, target_name, component, event_name, description, origin, ip_address) SELECT batch_id, row_id, TRIM(substring(course_name for (position('(' in course_name)-1))), substring(course_name FROM '[A-Z]{1}-[A-Z]{2,}[-_]{1}[0-9A-Z_]{2,}'), to_timestamp(event_time, 'DD/MM/YY HH24:MI:SS') AT TIME ZONE 'Europe/Budapest', username, affected_username, CASE WHEN event_context = 'Other' THEN 'Other' ELSE split_part(event_context, ': ', 1) END AS target_type, CASE WHEN event_context = 'Other' THEN NULL ELSE split_part(event_context, ': ', 2) END AS target_name,	component, event_name, description, origin,	ip_address FROM raw_data ON CONFLICT DO NOTHING; END; 
 $BODY$;
 
 CREATE OR REPLACE PROCEDURE public.ingest_imported(

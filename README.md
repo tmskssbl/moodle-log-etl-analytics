@@ -5,11 +5,7 @@ A szakdolgozat célja olyan adatfeldolgozó infrastruktúra megtervezése és pr
 Feladatok: 
 
 1.: Tekintse át a releváns adatfeldolgozási módszereket, eszközöket és technológiákat! 
-
 2.: Mutassa be a rendelkezésre álló adatokat, azok minőségét, korlátait és felhasználásuk kihívásait!
-
 3.: Tervezzen és készítsen elemző adatbázist és adatbetöltési folyamatokat! 
-
 4.: Valósítson meg példákat az adatok elemzésére! 
-
 5.: Értékelje a megoldást, és foglalja össze a tapasztalatokat és továbbfejlesztési lehetőségeket!

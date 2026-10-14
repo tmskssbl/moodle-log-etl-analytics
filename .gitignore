@@ -1,1 +1,10 @@
 logs_24251_hash.csv
+*.csv
+DEV - ETL script testing.sql
+sql/legacy/DEV - ETL script testing.sql
+/legacy
+/logs
+/reading material
+/Scripts/.venv
+sql/legacy/DEV - row counts.sql
+/other sources

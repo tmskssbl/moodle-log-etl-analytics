@@ -1,0 +1,2727 @@
+<?xml version="1.0"?>
+<AlteryxDocument yxmdVer="2025.2" RunE2="T">
+  <Nodes>
+    <Node ToolID="184">
+      <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
+        <Position x="5598" y="54" width="235" height="195" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Caption>Rejection handling</Caption>
+          <Style TextColor="#314c4a" FillColor="#ecf2f2" BorderColor="#314c4a" Transparency="25" Margin="25" />
+          <Disabled value="False" />
+          <SuppressErrorsDesignTime>Error</SuppressErrorsDesignTime>
+          <SuppressErrorsRunTime>Error</SuppressErrorsRunTime>
+          <Folded value="False" />
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <AnnotationText>Rejection handling</AnnotationText>
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+      </Properties>
+      <ChildNodes>
+        <Node ToolID="186">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
+            <Position x="5623" y="103" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <OrderChanged value="True" />
+              <CommaDecimal value="False" />
+              <SelectFields>
+                <SelectField field="batch_id" selected="True" />
+                <SelectField field="event_time_raw" selected="True" />
+                <SelectField field="source_row_number" selected="True" />
+                <SelectField field="username_ref_raw" selected="True" rename="username_ref" />
+                <SelectField field="affected_username_ref_raw" selected="True" rename="affected_username_ref" />
+                <SelectField field="subject_name" selected="True" />
+                <SelectField field="course_key" selected="True" />
+                <SelectField field="component" selected="True" />
+                <SelectField field="target_type" selected="True" />
+                <SelectField field="target_name" selected="True" />
+                <SelectField field="event_name_raw" selected="True" />
+                <SelectField field="origin" selected="True" />
+                <SelectField field="ip_address_ref" selected="True" />
+                <SelectField field="invalid_event_time" selected="True" />
+                <SelectField field="invalid_subject_name" selected="True" />
+                <SelectField field="invalid_course_key" selected="True" />
+                <SelectField field="invalid_target_type" selected="True" />
+                <SelectField field="invalid_other_target" selected="True" />
+                <SelectField field="invalid_username" selected="True" />
+                <SelectField field="invalid_ip_origin" selected="True" />
+                <SelectField field="invalid_unknown_ip_origin" selected="True" />
+                <SelectField field="invalid_ip" selected="True" />
+                <SelectField field="invalid_origin" selected="True" />
+                <SelectField field="invalid_component" selected="True" />
+                <SelectField field="invalid_event_name_mapping" selected="True" />
+                <SelectField field="invalid_event_type_mapping" selected="True" />
+                <SelectField field="invalid_duplicate" selected="True" />
+                <SelectField field="invalid_event_metadata" selected="False" />
+                <SelectField field="invalid_type_mapping" selected="False" />
+                <SelectField field="invalid_unmapped_event_name" selected="False" />
+                <SelectField field="event_name" selected="False" />
+                <SelectField field="invalid_unmapped_event_type" selected="False" />
+                <SelectField field="has_parse_error" selected="False" />
+                <SelectField field="parse_error_reason" selected="False" />
+                <SelectField field="missing_target_name" selected="False" />
+                <SelectField field="has_target_consistency_issue" selected="False" />
+                <SelectField field="missing_origin_for_ip" selected="False" />
+                <SelectField field="invalid_row" selected="False" />
+                <SelectField field="ip_origin" selected="False" />
+                <SelectField field="description_raw" selected="False" />
+                <SelectField field="row_counter" selected="False" />
+                <SelectField field="course_details_raw" selected="False" />
+                <SelectField field="event_time" selected="False" />
+                <SelectField field="event_context_raw" selected="False" />
+                <SelectField field="deleted_target_type" selected="False" />
+                <SelectField field="deleted_target_id" selected="False" />
+                <SelectField field="target_type_confidence" selected="False" />
+                <SelectField field="event_name_confidence" selected="False" />
+                <SelectField field="raw_id" selected="True" />
+                <SelectField field="source_file_id" selected="True" />
+                <SelectField field="*Unknown" selected="True" />
+              </SelectFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
+        </Node>
+        <Node ToolID="189">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.DbFileOutput.DbFileOutput">
+            <Position x="5707" y="103" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <File />
+              <Passwords />
+              <Disable>False</Disable>
+              <FormatSpecificOptions UseDcm="true" MaxRecords="" Format="23">
+                <SpatialObjSize>8000</SpatialObjSize>
+                <TableStyle>Quoted</TableStyle>
+                <TransactionMessages>False</TransactionMessages>
+                <Table>etl_rejected_rows</Table>
+                <IgnoreDropTableSQLErrors>False</IgnoreDropTableSQLErrors>
+                <OutputOption>Append</OutputOption>
+                <Connection DcmType="ConnectionId" DcmTitle="etl_test1 — postgres" DcmSchemaId="database-odbc-dsn-postgresql">aa12eb01-3fa1-421e-af55-2aa233a65e6a</Connection>
+                <Projection />
+                <PostSQL />
+                <TransactionSize>10000</TransactionSize>
+                <PreSQL />
+              </FormatSpecificOptions>
+              <MultiFile value="False" />
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText>dcm:etl_test1 — postgres
+Table=etl_rejected_rows</DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDbFileOutput" />
+        </Node>
+      </ChildNodes>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxCtrlContainer" />
+    </Node>
+    <Node ToolID="168">
+      <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
+        <Position x="379" y="65" width="734" height="439" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Caption>Input &amp; Batch setup</Caption>
+          <Style TextColor="#314c4a" FillColor="#ecf2f2" BorderColor="#314c4a" Transparency="25" Margin="25" />
+          <Disabled value="False" />
+          <SuppressErrorsDesignTime>Error</SuppressErrorsDesignTime>
+          <SuppressErrorsRunTime>Error</SuppressErrorsRunTime>
+          <Folded value="False" />
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <AnnotationText>Input &amp; Batch setup</AnnotationText>
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+      </Properties>
+      <ChildNodes>
+        <Node ToolID="106">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
+            <Position x="834" y="187" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <InputConfiguration>
+                <Configuration>
+                  <Passwords />
+                  <File />
+                  <FormatSpecificOptions UseDcm="true" Format="23" RecordLimit="">
+                    <ReadCentroids>False</ReadCentroids>
+                    <Query>select "created_batch_id",
+	"created_source_file" 
+from "public"."create_batch"('__SOURCE_FILE__')</Query>
+                    <TableStyle>Quoted</TableStyle>
+                    <PostSQL />
+                    <CacheData>False</CacheData>
+                    <Table />
+                    <SessionReadOnly>True</SessionReadOnly>
+                    <ReadUncommitted>False</ReadUncommitted>
+                    <Connection DcmType="ConnectionId" DcmTitle="etl_test1 — postgres" DcmSchemaId="database-odbc-dsn-postgresql">aa12eb01-3fa1-421e-af55-2aa233a65e6a</Connection>
+                    <NoProgress>True</NoProgress>
+                    <PreSQLOnConfig>True</PreSQLOnConfig>
+                    <PreSQL />
+                  </FormatSpecificOptions>
+                </Configuration>
+              </InputConfiguration>
+              <Mode>ModifySQL</Mode>
+              <Modifications>
+                <Modify Action="ReplaceString" Annotation="__SOURCE_FILE_ID__">
+                  <Field>FileName</Field>
+                  <ReplaceText>__SOURCE_FILE_ID__</ReplaceText>
+                </Modify>
+              </Modifications>
+              <ErrorBehaviour>Error</ErrorBehaviour>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name>Create batch record</Name>
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDynamicInput" />
+        </Node>
+        <Node ToolID="100">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Directory.Directory">
+            <Position x="404" y="186" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <Directory>D:\itk\Szakdolgozat\logs\Landing</Directory>
+              <FileSpec>logs_*.csv</FileSpec>
+              <IncludeSubDirs value="False" />
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText>dir D:\itk\Szakdolgozat\logs\Landing\logs_*.csv</DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDirectory" />
+        </Node>
+        <Node ToolID="102">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
+            <Position x="489" y="186" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <OrderChanged value="False" />
+              <CommaDecimal value="False" />
+              <SelectFields>
+                <SelectField field="FullPath" selected="True" />
+                <SelectField field="FileName" selected="True" />
+                <SelectField field="Size" selected="True" />
+                <SelectField field="*Unknown" selected="False" />
+              </SelectFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name>Select file path/name</Name>
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
+        </Node>
+        <Node ToolID="206">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.DbFileInput.DbFileInput">
+            <Position x="405" y="305" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <Passwords />
+              <File />
+              <FormatSpecificOptions UseDcm="true" Format="23" RecordLimit="">
+                <ReadCentroids>False</ReadCentroids>
+                <Query />
+                <TableStyle>Quoted</TableStyle>
+                <PostSQL />
+                <CacheData>False</CacheData>
+                <Table>"public"."raw_source_files"</Table>
+                <SessionReadOnly>True</SessionReadOnly>
+                <ReadUncommitted>False</ReadUncommitted>
+                <Connection DcmType="ConnectionId" DcmTitle="etl_test1 — postgres" DcmSchemaId="database-odbc-dsn-postgresql">aa12eb01-3fa1-421e-af55-2aa233a65e6a</Connection>
+                <NoProgress>True</NoProgress>
+                <PreSQLOnConfig>True</PreSQLOnConfig>
+                <PreSQL />
+              </FormatSpecificOptions>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText>dcm:etl_test1 — postgres
+Table="public"."raw_source_files"</DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+            <MetaInfo connection="Output">
+              <RecordInfo>
+                <Field description="PrimaryKey" name="source_file_id" source="File: &quot;public&quot;.&quot;raw_source_files&quot;" type="Int64" />
+                <Field name="original_filename" size="8190" source="File: &quot;public&quot;.&quot;raw_source_files&quot;" type="V_WString" />
+                <Field name="archive_path" size="8190" source="File: &quot;public&quot;.&quot;raw_source_files&quot;" type="V_WString" />
+                <Field name="sha256" size="64" source="File: &quot;public&quot;.&quot;raw_source_files&quot;" type="WString" />
+                <Field name="file_size_bytes" source="File: &quot;public&quot;.&quot;raw_source_files&quot;" type="Int64" />
+                <Field name="archived_at" size="19" source="File: &quot;public&quot;.&quot;raw_source_files&quot;" type="DateTime" />
+                <Field name="ingestion_status" size="8190" source="File: &quot;public&quot;.&quot;raw_source_files&quot;" type="V_WString" />
+                <Field name="imported_row_count" source="File: &quot;public&quot;.&quot;raw_source_files&quot;" type="Int64" />
+                <Field name="ingestion_started_at" size="19" source="File: &quot;public&quot;.&quot;raw_source_files&quot;" type="DateTime" />
+                <Field name="ingestion_finished_at" size="19" source="File: &quot;public&quot;.&quot;raw_source_files&quot;" type="DateTime" />
+                <Field name="ingestion_error" size="8190" source="File: &quot;public&quot;.&quot;raw_source_files&quot;" type="V_WString" />
+              </RecordInfo>
+            </MetaInfo>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDbFileInput" />
+        </Node>
+        <Node ToolID="207">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
+            <Position x="489" y="306" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <OrderChanged value="False" />
+              <CommaDecimal value="False" />
+              <SelectFields>
+                <SelectField field="source_file_id" selected="True" />
+                <SelectField field="original_filename" selected="True" />
+                <SelectField field="archive_path" selected="True" />
+                <SelectField field="sha256" selected="True" />
+                <SelectField field="file_size_bytes" selected="True" />
+                <SelectField field="ingestion_status" selected="True" />
+                <SelectField field="*Unknown" selected="False" />
+              </SelectFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
+        </Node>
+        <Node ToolID="208">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Join.Join">
+            <Position x="645" y="198" />
+          </GuiSettings>
+          <Properties>
+            <Configuration joinByRecordPos="False">
+              <JoinInfo connection="Left">
+                <Field field="FullPath" />
+              </JoinInfo>
+              <JoinInfo connection="Right">
+                <Field field="archive_path" />
+              </JoinInfo>
+              <SelectConfiguration>
+                <Configuration outputConnection="Join">
+                  <OrderChanged value="False" />
+                  <CommaDecimal value="False" />
+                  <SelectFields>
+                    <SelectField field="*Unknown" selected="True" />
+                  </SelectFields>
+                </Configuration>
+              </SelectConfiguration>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxJoin" />
+        </Node>
+        <Node ToolID="211">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
+            <Position x="741" y="198" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <Mode>Simple</Mode>
+              <Simple>
+                <Operator>=</Operator>
+                <Field>ingestion_status</Field>
+                <Operands>
+                  <IgnoreTimeInDateTime>True</IgnoreTimeInDateTime>
+                  <DateType>fixed</DateType>
+                  <PeriodDate>2026-09-30 02:00:31</PeriodDate>
+                  <PeriodType>
+                  </PeriodType>
+                  <PeriodCount>0</PeriodCount>
+                  <Operand>completed</Operand>
+                  <StartDate>2026-09-30 02:00:31</StartDate>
+                  <EndDate>2026-09-30 02:00:31</EndDate>
+                </Operands>
+              </Simple>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText>[ingestion_status] = "completed"</DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFilter" />
+        </Node>
+        <Node ToolID="212">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.DbFileInput.DbFileInput">
+            <Position x="933" y="114" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <Passwords />
+              <File />
+              <FormatSpecificOptions UseDcm="true" Format="23" RecordLimit="">
+                <ReadCentroids>False</ReadCentroids>
+                <Query />
+                <TableStyle>Quoted</TableStyle>
+                <PostSQL />
+                <CacheData>False</CacheData>
+                <Table>"public"."raw_data"</Table>
+                <SessionReadOnly>True</SessionReadOnly>
+                <ReadUncommitted>False</ReadUncommitted>
+                <Connection DcmType="ConnectionId" DcmTitle="etl_test1 — postgres" DcmSchemaId="database-odbc-dsn-postgresql">aa12eb01-3fa1-421e-af55-2aa233a65e6a</Connection>
+                <NoProgress>True</NoProgress>
+                <PreSQLOnConfig>True</PreSQLOnConfig>
+                <PreSQL />
+              </FormatSpecificOptions>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <AnnotationText>Read raw lines</AnnotationText>
+              <DefaultAnnotationText>dcm:etl_test1 — postgres
+Table="public"."raw_data"</DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+            <MetaInfo connection="Output">
+              <RecordInfo>
+                <Field description="PrimaryKey" name="raw_id" source="File: &quot;public&quot;.&quot;raw_data&quot;" type="Int64" />
+                <Field name="source_file_id" source="File: &quot;public&quot;.&quot;raw_data&quot;" type="Int64" />
+                <Field name="source_row_number" source="File: &quot;public&quot;.&quot;raw_data&quot;" type="Int64" />
+                <Field name="course_name" size="8190" source="File: &quot;public&quot;.&quot;raw_data&quot;" type="V_WString" />
+                <Field name="event_time_raw" size="8190" source="File: &quot;public&quot;.&quot;raw_data&quot;" type="V_WString" />
+                <Field name="user_full_name" size="8190" source="File: &quot;public&quot;.&quot;raw_data&quot;" type="V_WString" />
+                <Field name="affected_user" size="8190" source="File: &quot;public&quot;.&quot;raw_data&quot;" type="V_WString" />
+                <Field name="event_context" size="8190" source="File: &quot;public&quot;.&quot;raw_data&quot;" type="V_WString" />
+                <Field name="component" size="8190" source="File: &quot;public&quot;.&quot;raw_data&quot;" type="V_WString" />
+                <Field name="event_name" size="8190" source="File: &quot;public&quot;.&quot;raw_data&quot;" type="V_WString" />
+                <Field name="description" size="8190" source="File: &quot;public&quot;.&quot;raw_data&quot;" type="V_WString" />
+                <Field name="origin" size="8190" source="File: &quot;public&quot;.&quot;raw_data&quot;" type="V_WString" />
+                <Field name="ip_address" size="8190" source="File: &quot;public&quot;.&quot;raw_data&quot;" type="V_WString" />
+                <Field name="ip_origin" size="8190" source="File: &quot;public&quot;.&quot;raw_data&quot;" type="V_WString" />
+                <Field name="ingested_at" size="19" source="File: &quot;public&quot;.&quot;raw_data&quot;" type="DateTime" />
+              </RecordInfo>
+            </MetaInfo>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDbFileInput" />
+        </Node>
+        <Node ToolID="214">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.AppendFields.AppendFields">
+            <Position x="1029" y="174" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <CartesianMode>Error</CartesianMode>
+              <SelectConfiguration>
+                <Configuration outputConnection="Output">
+                  <OrderChanged value="False" />
+                  <CommaDecimal value="False" />
+                  <SelectFields>
+                    <SelectField field="Target_raw_id" selected="True" input="Target_" />
+                    <SelectField field="Target_source_file_id" selected="True" input="Target_" />
+                    <SelectField field="Target_source_row_number" selected="True" input="Target_" />
+                    <SelectField field="Target_course_name" selected="True" input="Target_" />
+                    <SelectField field="Target_event_time_raw" selected="True" input="Target_" />
+                    <SelectField field="Target_user_full_name" selected="True" input="Target_" />
+                    <SelectField field="Target_affected_user" selected="True" input="Target_" />
+                    <SelectField field="Target_event_context" selected="True" input="Target_" />
+                    <SelectField field="Target_component" selected="True" input="Target_" />
+                    <SelectField field="Target_event_name" selected="True" input="Target_" />
+                    <SelectField field="Target_description" selected="True" input="Target_" />
+                    <SelectField field="Target_origin" selected="True" input="Target_" />
+                    <SelectField field="Target_ip_address" selected="True" input="Target_" />
+                    <SelectField field="Target_ip_origin" selected="True" input="Target_" />
+                    <SelectField field="Target_ingested_at" selected="True" input="Target_" />
+                    <SelectField field="Source_created_batch_id" selected="True" input="Source_" />
+                    <SelectField field="*Unknown" selected="False" />
+                  </SelectFields>
+                </Configuration>
+              </SelectConfiguration>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxAppendFields" />
+        </Node>
+        <Node ToolID="225">
+          <GuiSettings Plugin="PortfolioPluginsGui.Email.Email">
+            <Position x="1002" y="343" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <SMTPServerName />
+              <ToIsField value="False" />
+              <To>tamaskiss332@gmail.com</To>
+              <CcIsField value="False" />
+              <Cc />
+              <BccIsField value="False" />
+              <Bcc />
+              <FromIsField value="False" />
+              <From>kiss.tamas.bela@hallgato.ppke.hu</From>
+              <SubjectIsField value="False" />
+              <Subject>Moodle ETL Run has started</Subject>
+              <BodyIsField value="True" />
+              <Body>body</Body>
+              <UserName />
+              <MipSensitivity />
+              <MipTenantId />
+              <Enabled>True</Enabled>
+              <Connection DcmType="ConnectionId" DcmTitle="PPKE SMTP — ppke_mail" DcmSchemaId="email-smtp">9fbc7069-ce28-4035-b2fc-a578a10f5ab7</Connection>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="PortfolioPluginsEngine.dll" EngineDllEntryPoint="AlteryxComposerEmail" />
+        </Node>
+        <Node ToolID="226">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+            <Position x="930" y="343" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <FormulaFields>
+                <FormulaField expression="&quot;Processing batch no. &quot; + ToString([created_batch_id])" field="body" size="1073741823" type="V_WString" enabled="true" />
+              </FormulaFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText><![CDATA[body = "Processing batch no. " + ToString([created_batch_id])
+]]></DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+        </Node>
+        <Node ToolID="227">
+          <GuiSettings Plugin="AlteryxSpatialPluginsGui.Summarize.Summarize">
+            <Position x="858" y="343" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <SummarizeFields>
+                <SummarizeField field="created_batch_id" action="GroupBy" rename="created_batch_id" />
+              </SummarizeFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxSpatialPluginsEngine.dll" EngineDllEntryPoint="AlteryxSummarize" />
+        </Node>
+      </ChildNodes>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxCtrlContainer" />
+    </Node>
+    <Node ToolID="169">
+      <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
+        <Position x="1206" y="65" width="1256" height="181" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Caption>Parsing &amp; Standardization</Caption>
+          <Style TextColor="#314c4a" FillColor="#ecf2f2" BorderColor="#314c4a" Transparency="25" Margin="25" />
+          <Disabled value="False" />
+          <SuppressErrorsDesignTime>Error</SuppressErrorsDesignTime>
+          <SuppressErrorsRunTime>Error</SuppressErrorsRunTime>
+          <Folded value="False" />
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <AnnotationText>Parsing &amp; Standardization</AnnotationText>
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+      </Properties>
+      <ChildNodes>
+        <Node ToolID="3">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
+            <Position x="1303" y="115" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <OrderChanged value="True" />
+              <CommaDecimal value="False" />
+              <SelectFields>
+                <SelectField field="created_batch_id" selected="True" rename="batch_id" />
+                <SelectField field="source_row_number" selected="True" />
+                <SelectField field="Component" selected="True" rename="component" />
+                <SelectField field="Description" selected="True" rename="description" />
+                <SelectField field="Origin" selected="True" rename="origin" />
+                <SelectField field="ip_origin" selected="True" />
+                <SelectField field="row_counter" selected="True" />
+                <SelectField field="raw_id" selected="True" />
+                <SelectField field="source_file_id" selected="True" />
+                <SelectField field="course_name" selected="True" rename="course_details_raw" />
+                <SelectField field="event_time_raw" selected="True" />
+                <SelectField field="user_full_name" selected="True" rename="username_ref_raw" />
+                <SelectField field="affected_user" selected="True" rename="affected_username_ref_raw" />
+                <SelectField field="event_context" selected="True" rename="event_context_raw" />
+                <SelectField field="event_name" selected="True" rename="event_name_raw" />
+                <SelectField field="ip_address" selected="True" rename="ip_address_ref" />
+                <SelectField field="Time" selected="False" />
+                <SelectField field="Event context" selected="False" rename="event_context_raw" size="245" />
+                <SelectField field="Course name" selected="False" rename="course_details_raw" />
+                <SelectField field="created_source_file" selected="False" />
+                <SelectField field="User full name" selected="False" rename="username_ref_raw" />
+                <SelectField field="Event name" selected="False" rename="event_name_raw" />
+                <SelectField field="IP address" selected="False" rename="ip_address_ref" />
+                <SelectField field="Affected user" selected="False" rename="affected_username_ref_raw" />
+                <SelectField field="FileName" selected="False" />
+                <SelectField field="batch_id" selected="False" />
+                <SelectField field="source_row_number2" selected="False" />
+                <SelectField field="ingested_at" selected="False" />
+                <SelectField field="*Unknown" selected="False" />
+              </SelectFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name>Select raw</Name>
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
+        </Node>
+        <Node ToolID="4">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+            <Position x="1578" y="114" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <FormulaFields>
+                <FormulaField expression="IF [affected_username_ref_raw] = '-' THEN&#xA;Null()&#xA;ELSE [affected_username_ref_raw]&#xA;ENDIF" field="affected_username_ref_raw" size="8190" type="V_WString" enabled="true" />
+                <FormulaField expression="IF [username_ref_raw] = '-' THEN&#xA;Null()&#xA;ELSE [username_ref_raw]&#xA;ENDIF" field="username_ref_raw" size="8190" type="V_WString" enabled="true" />
+                <FormulaField expression="IF [ip_address_ref] = '-' THEN&#xA;Null()&#xA;ELSE [ip_address_ref]&#xA;ENDIF" field="ip_address_ref" size="8190" type="V_WString" enabled="true" />
+              </FormulaFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name>Normalize missing values</Name>
+              <AnnotationText>Replace '-' with NULL</AnnotationText>
+              <DefaultAnnotationText>affected_username_ref_raw = IF [affected_username_ref_raw] = '-' THEN
+Null()
+ELS...</DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+        </Node>
+        <Node ToolID="6">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.DateTime.DateTime">
+            <Position x="1674" y="114" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <IsFrom value="False" />
+              <InputFieldName>event_time_raw</InputFieldName>
+              <Language>English</Language>
+              <Format>dd/MM/yy, hh:mm:ss</Format>
+              <OutputFieldName>event_time</OutputFieldName>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name>Convert event time</Name>
+              <DefaultAnnotationText>Convert event time</DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDateTime" />
+        </Node>
+        <Node ToolID="7">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.RegEx.RegEx">
+            <Position x="1770" y="114" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <Field>course_details_raw</Field>
+              <RegExExpression value="^(.*?)\s*\((P[-_][^\(\)]*)\)\s*(.*)$" />
+              <CaseInsensitve value="True" />
+              <Method>ParseComplex</Method>
+              <Replace expression="">
+                <CopyUnmatched value="False" />
+              </Replace>
+              <ParseSimple>
+                <SplitToRows value="False" />
+                <RootName>course_details_raw</RootName>
+                <NumFields value="3" />
+                <ErrorHandling>Warn</ErrorHandling>
+              </ParseSimple>
+              <ParseComplex>
+                <Field field="subject_name" type="V_WString" size="254" />
+                <Field field="course_key" type="V_WString" size="254" />
+                <Field field="leftover" type="V_WString" size="254" />
+              </ParseComplex>
+              <Match>
+                <Field>course_details_raw_Matched</Field>
+                <ErrorUnmatched value="False" />
+              </Match>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name>Extract course details</Name>
+              <DefaultAnnotationText>Extract course details</DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxRegEx" />
+        </Node>
+        <Node ToolID="8">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+            <Position x="1866" y="114" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <FormulaFields>
+                <FormulaField expression="Trim(Trim([subject_name]) + &quot; &quot; + Trim([leftover]))" field="subject_name" size="254" type="V_WString" enabled="true" />
+              </FormulaFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name>Reconstruct course details</Name>
+              <AnnotationText>Reconstruct course details</AnnotationText>
+              <DefaultAnnotationText>Reconstruct course details</DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+        </Node>
+        <Node ToolID="10">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.RegEx.RegEx">
+            <Position x="2071" y="115" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <Field>event_context_raw</Field>
+              <RegExExpression value="^\s*([^:]+?)(?::\s*(.*))?\s*$" />
+              <CaseInsensitve value="True" />
+              <Method>ParseComplex</Method>
+              <Replace expression="">
+                <CopyUnmatched value="True" />
+              </Replace>
+              <ParseSimple>
+                <SplitToRows value="False" />
+                <RootName>event_context_raw</RootName>
+                <NumFields value="3" />
+                <ErrorHandling>Warn</ErrorHandling>
+              </ParseSimple>
+              <ParseComplex>
+                <Field field="target_type" type="V_WString" size="254" />
+                <Field field="target_name" type="V_WString" size="254" />
+              </ParseComplex>
+              <Match>
+                <Field>course_details_raw_Matched</Field>
+                <ErrorUnmatched value="False" />
+              </Match>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name>Extract event details</Name>
+              <AnnotationText>Extract event details</AnnotationText>
+              <DefaultAnnotationText>Extract event details</DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxRegEx" />
+        </Node>
+        <Node ToolID="26">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+            <Position x="1231" y="114" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <FormulaFields>
+                <FormulaField expression="1" field="row_counter" size="8" type="Int64" enabled="true" />
+              </FormulaFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name>Add row counter</Name>
+              <DefaultAnnotationText>Add row counter</DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+        </Node>
+        <Node ToolID="143">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+            <Position x="2155" y="115" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <FormulaFields>
+                <FormulaField expression="[target_type]" field="source_target_type" size="1073741823" type="V_WString" enabled="true" />
+                <FormulaField expression="[event_name_raw]" field="source_event_name" size="1073741823" type="V_WString" enabled="true" />
+              </FormulaFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name>Set source details</Name>
+              <AnnotationText>Set source details for mapping</AnnotationText>
+              <DefaultAnnotationText>Set source details</DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+        </Node>
+        <Node ToolID="160">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.RegEx.RegEx">
+            <Position x="2275" y="115" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <Field>target_type</Field>
+              <RegExExpression value="^Deleted ([A-Za-z]+) \(id '([0-9]+)'\)$" />
+              <CaseInsensitve value="True" />
+              <Method>ParseComplex</Method>
+              <Replace expression="">
+                <CopyUnmatched value="True" />
+              </Replace>
+              <ParseSimple>
+                <SplitToRows value="False" />
+                <RootName>target_type</RootName>
+                <NumFields value="3" />
+                <ErrorHandling>Warn</ErrorHandling>
+              </ParseSimple>
+              <ParseComplex>
+                <Field field="deleted_target_type" type="V_WString" size="1024" />
+                <Field field="deleted_target_id" type="V_WString" size="1024" />
+              </ParseComplex>
+              <Match>
+                <Field>course_details_raw_Matched</Field>
+                <ErrorUnmatched value="False" />
+              </Match>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name>Issue: Extracting deleted target types</Name>
+              <AnnotationText>Issue: Extracting deleted target types</AnnotationText>
+              <DefaultAnnotationText>Issue: Extracting deleted target types</DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxRegEx" />
+        </Node>
+        <Node ToolID="161">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+            <Position x="2347" y="115" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <FormulaFields>
+                <FormulaField expression="IF NOT IsNull([deleted_target_type])&#xA;THEN 'Deleted'&#xA;ELSE [source_target_type]&#xA;ENDIF" field="source_target_type" size="1073741823" type="V_WString" enabled="true" />
+                <FormulaField expression="IF NOT IsNull([deleted_target_id])&#xA;THEN 'Deleted ' + [deleted_target_type] +' ID: ' + [deleted_target_id]&#xA;ELSE [target_name]&#xA;ENDIF" field="target_name" size="254" type="V_WString" enabled="true" />
+              </FormulaFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name>Setting type as deleted</Name>
+              <AnnotationText>Setting type as deleted</AnnotationText>
+              <DefaultAnnotationText>Setting type as deleted</DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+        </Node>
+        <Node ToolID="165">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+            <Position x="1962" y="114" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <FormulaFields>
+                <FormulaField expression="IF [course_details_raw] &#xA;    = &quot;Multiscale Modeling of Biological Systems&quot; &#xA;THEN &quot;P-MISSING&quot;&#xA;ELSE [course_key]&#xA;ENDIF" field="course_key" size="254" type="V_WString" enabled="true" />
+                <FormulaField expression="IF [course_details_raw] &#xA;    = &quot;Multiscale Modeling of Biological Systems&quot; &#xA;THEN &quot;Multiscale Modeling of Biological Systems&quot;&#xA;ELSE [subject_name]&#xA;ENDIF" field="subject_name" size="254" type="V_WString" enabled="true" />
+              </FormulaFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name>Issue: MMoBS course key</Name>
+              <AnnotationText>Issue: MMoBS course key</AnnotationText>
+              <DefaultAnnotationText>Issue: MMoBS course key</DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+        </Node>
+        <Node ToolID="235">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.RegEx.RegEx">
+            <Position x="1410" y="114" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <Field>description</Field>
+              <RegExExpression value="^The user with id '([-]?[0-9]+)'" />
+              <CaseInsensitve value="True" />
+              <Method>ParseComplex</Method>
+              <Replace expression="XXX">
+                <CopyUnmatched value="True" />
+              </Replace>
+              <ParseSimple>
+                <SplitToRows value="False" />
+                <RootName>description</RootName>
+                <NumFields value="3" />
+                <ErrorHandling>Warn</ErrorHandling>
+              </ParseSimple>
+              <ParseComplex>
+                <Field field="internal_moodle_id" type="V_WString" size="8190" />
+              </ParseComplex>
+              <Match>
+                <Field>event_name_Matched</Field>
+                <ErrorUnmatched value="False" />
+              </Match>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxRegEx" />
+        </Node>
+      </ChildNodes>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxCtrlContainer" />
+    </Node>
+    <Node ToolID="170">
+      <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
+        <Position x="2514" y="66" width="1073" height="372" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Caption>Mapping</Caption>
+          <Style TextColor="#314c4a" FillColor="#ecf2f2" BorderColor="#314c4a" Transparency="25" Margin="25" />
+          <Disabled value="False" />
+          <SuppressErrorsDesignTime>Error</SuppressErrorsDesignTime>
+          <SuppressErrorsRunTime>Error</SuppressErrorsRunTime>
+          <Folded value="False" />
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <AnnotationText>Parsing &amp; Standardization</AnnotationText>
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+      </Properties>
+      <ChildNodes>
+        <Node ToolID="144">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.DbFileInput.DbFileInput">
+            <Position x="2539" y="187" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <Passwords />
+              <File OutputFileName="" RecordLimit="" SearchSubDirs="False" FileFormat="0">D:\itk\Szakdolgozat\mapping sources\event_name_mapping.csv</File>
+              <FormatSpecificOptions>
+                <CodePage>28591</CodePage>
+                <Delimeter>,</Delimeter>
+                <IgnoreErrors>False</IgnoreErrors>
+                <FieldLen>254</FieldLen>
+                <AllowShareWrite>False</AllowShareWrite>
+                <HeaderRow>True</HeaderRow>
+                <IgnoreQuotes>DoubleQuotes</IgnoreQuotes>
+                <ImportLine>1</ImportLine>
+              </FormatSpecificOptions>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText>event_name_mapping.csv</DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+            <MetaInfo connection="Output">
+              <RecordInfo>
+                <Field name="source_event_name" size="254" source="File: D:\itk\Szakdolgozat\mapping sources\event_name_mapping.csv" type="V_WString" />
+                <Field name="canonical_event_name" size="254" source="File: D:\itk\Szakdolgozat\mapping sources\event_name_mapping.csv" type="V_WString" />
+                <Field name="confidence" size="254" source="File: D:\itk\Szakdolgozat\mapping sources\event_name_mapping.csv" type="V_WString" />
+                <Field name="evidence" size="254" source="File: D:\itk\Szakdolgozat\mapping sources\event_name_mapping.csv" type="V_WString" />
+              </RecordInfo>
+            </MetaInfo>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDbFileInput" />
+        </Node>
+        <Node ToolID="147">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.DbFileInput.DbFileInput">
+            <Position x="2851" y="175" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <Passwords />
+              <File OutputFileName="" RecordLimit="" SearchSubDirs="False" FileFormat="0">D:\itk\Szakdolgozat\mapping sources\target_type_mapping.csv</File>
+              <FormatSpecificOptions>
+                <CodePage>28591</CodePage>
+                <Delimeter>,</Delimeter>
+                <IgnoreErrors>False</IgnoreErrors>
+                <FieldLen>254</FieldLen>
+                <AllowShareWrite>False</AllowShareWrite>
+                <HeaderRow>True</HeaderRow>
+                <IgnoreQuotes>DoubleQuotes</IgnoreQuotes>
+                <ImportLine>1</ImportLine>
+              </FormatSpecificOptions>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText>target_type_mapping.csv</DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+            <MetaInfo connection="Output">
+              <RecordInfo>
+                <Field name="source_target_type" size="254" source="File: D:\itk\Szakdolgozat\mapping sources\target_type_mapping.csv" type="V_String" />
+                <Field name="canonical_target_type" size="254" source="File: D:\itk\Szakdolgozat\mapping sources\target_type_mapping.csv" type="V_String" />
+                <Field name="confidence" size="254" source="File: D:\itk\Szakdolgozat\mapping sources\target_type_mapping.csv" type="V_String" />
+              </RecordInfo>
+            </MetaInfo>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDbFileInput" />
+        </Node>
+        <Node ToolID="149">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Join.Join">
+            <Position x="2635" y="115" />
+          </GuiSettings>
+          <Properties>
+            <Configuration joinByRecordPos="False">
+              <JoinInfo connection="Left">
+                <Field field="source_event_name" />
+              </JoinInfo>
+              <JoinInfo connection="Right">
+                <Field field="source_event_name" />
+              </JoinInfo>
+              <SelectConfiguration>
+                <Configuration outputConnection="Join">
+                  <OrderChanged value="False" />
+                  <CommaDecimal value="False" />
+                  <SelectFields>
+                    <SelectField field="Right_source_event_name" selected="False" rename="Right_source_event_name" input="Right_" />
+                    <SelectField field="Right_confidence" selected="True" rename="event_name_confidence" input="Right_" />
+                    <SelectField field="Right_evidence" selected="False" input="Right_" />
+                    <SelectField field="Right_source_event_name_id" selected="False" input="Right_" />
+                    <SelectField field="Right_canonical_event_name_id" selected="False" input="Right_" />
+                    <SelectField field="*Unknown" selected="True" />
+                  </SelectFields>
+                </Configuration>
+              </SelectConfiguration>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxJoin" />
+        </Node>
+        <Node ToolID="150">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Join.Join">
+            <Position x="2935" y="115" />
+          </GuiSettings>
+          <Properties>
+            <Configuration joinByRecordPos="False">
+              <JoinInfo connection="Left">
+                <Field field="source_target_type" />
+              </JoinInfo>
+              <JoinInfo connection="Right">
+                <Field field="source_target_type" />
+              </JoinInfo>
+              <SelectConfiguration>
+                <Configuration outputConnection="Join">
+                  <OrderChanged value="False" />
+                  <CommaDecimal value="False" />
+                  <SelectFields>
+                    <SelectField field="Right_source_target_type" selected="True" rename="Right_source_target_type" input="Right_" />
+                    <SelectField field="Right_confidence" selected="True" rename="target_type_confidence" input="Right_" />
+                    <SelectField field="*Unknown" selected="True" />
+                  </SelectFields>
+                </Configuration>
+              </SelectConfiguration>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxJoin" />
+        </Node>
+        <Node ToolID="152">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
+            <Position x="3391" y="115" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <OrderChanged value="False" />
+              <CommaDecimal value="False" />
+              <SelectFields>
+                <SelectField field="leftover" selected="False" />
+                <SelectField field="target_type" selected="False" />
+                <SelectField field="source_target_type" selected="False" />
+                <SelectField field="source_event_name" selected="False" />
+                <SelectField field="deleted_target_type" selected="False" />
+                <SelectField field="deleted_target_id" selected="False" />
+                <SelectField field="canonical_event_name" selected="True" rename="event_name" />
+                <SelectField field="Right_source_target_type" selected="False" />
+                <SelectField field="canonical_target_type" selected="True" rename="target_type" />
+                <SelectField field="english_event_name_id" selected="False" />
+                <SelectField field="english_event_name" selected="False" />
+                <SelectField field="hungarian_event_name_id" selected="False" />
+                <SelectField field="hungarian_event_name" selected="False" />
+                <SelectField field="*Unknown" selected="True" />
+              </SelectFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
+        </Node>
+        <Node ToolID="167">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+            <Position x="2779" y="307" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <FormulaFields>
+                <FormulaField expression="-1" field="invalid_unmapped_event_name" size="1" type="Bool" enabled="true" />
+              </FormulaFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText><![CDATA[invalid_unmapped_event_name = -1
+]]></DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+        </Node>
+        <Node ToolID="172">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+            <Position x="3079" y="247" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <FormulaFields>
+                <FormulaField expression="-1" field="invalid_unmapped_event_type" size="1" type="Bool" enabled="true" />
+              </FormulaFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText><![CDATA[invalid_unmapped_event_type = -1
+]]></DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+        </Node>
+        <Node ToolID="173">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Union.Union">
+            <Position x="3283" y="115" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <ByName_ErrorMode>Warning</ByName_ErrorMode>
+              <ByName_OutputMode>All</ByName_OutputMode>
+              <Mode>ByName</Mode>
+              <SetOutputOrder value="False" />
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxUnion" />
+        </Node>
+        <Node ToolID="175">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+            <Position x="2743" y="115" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <FormulaFields>
+                <FormulaField expression="0" field="invalid_unmapped_event_name" size="1" type="Bool" enabled="true" />
+              </FormulaFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText><![CDATA[invalid_unmapped_event_name = 0
+]]></DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+        </Node>
+        <Node ToolID="174">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+            <Position x="3067" y="115" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <FormulaFields>
+                <FormulaField expression="0" field="invalid_unmapped_event_type" size="1" type="Bool" enabled="true" />
+              </FormulaFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText><![CDATA[invalid_unmapped_event_type = 0
+]]></DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+        </Node>
+        <Node ToolID="205">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+            <Position x="3487" y="115" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <FormulaFields>
+                <FormulaField expression="Trim([target_type])" field="target_type" size="254" type="V_WString" enabled="true" />
+                <FormulaField expression="IF IsNull([target_name]) OR IsEmpty(Trim([target_name])) THEN&#xA;    Null()&#xA;ELSE&#xA;    Trim([target_name])&#xA;ENDIF" field="target_name" size="254" type="V_WString" enabled="true" />
+                <FormulaField expression="IF IsNull([event_name]) OR IsEmpty(Trim([event_name])) THEN&#xA;    Null()&#xA;ELSE&#xA;    Trim(Replace([event_name], '.', ''))&#xA;ENDIF" field="event_name" size="254" type="V_WString" enabled="true" />
+              </FormulaFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <AnnotationText>Clean target type/name</AnnotationText>
+              <DefaultAnnotationText>target_type = Trim([target_type])
+target_name = IF IsNull([target_name]) OR IsEm...</DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+        </Node>
+      </ChildNodes>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxCtrlContainer" />
+    </Node>
+    <Node ToolID="183">
+      <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
+        <Position x="3642" y="66" width="1585" height="284" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Caption>Validation</Caption>
+          <Style TextColor="#314c4a" FillColor="#ecf2f2" BorderColor="#314c4a" Transparency="25" Margin="25" />
+          <Disabled value="False" />
+          <SuppressErrorsDesignTime>Error</SuppressErrorsDesignTime>
+          <SuppressErrorsRunTime>Error</SuppressErrorsRunTime>
+          <Folded value="False" />
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <AnnotationText>Validation</AnnotationText>
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+      </Properties>
+      <ChildNodes>
+        <Node ToolID="13">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
+            <Position x="5071" y="115" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <OrderChanged value="True" />
+              <CommaDecimal value="False" />
+              <SelectFields>
+                <SelectField field="batch_id" selected="True" />
+                <SelectField field="event_time" selected="True" />
+                <SelectField field="username_ref_raw" selected="True" rename="username_ref" />
+                <SelectField field="affected_username_ref_raw" selected="True" rename="affected_username_ref" />
+                <SelectField field="subject_name" selected="True" />
+                <SelectField field="course_key" selected="True" />
+                <SelectField field="component" selected="True" />
+                <SelectField field="target_type" selected="True" />
+                <SelectField field="target_name" selected="True" />
+                <SelectField field="event_name_raw" selected="False" rename="event_name" />
+                <SelectField field="description_raw" selected="True" rename="description" />
+                <SelectField field="origin" selected="True" />
+                <SelectField field="ip_address_ref" selected="True" />
+                <SelectField field="ip_origin" selected="True" />
+                <SelectField field="course_details_raw" selected="False" />
+                <SelectField field="event_time_raw" selected="False" />
+                <SelectField field="event_context_raw" selected="False" />
+                <SelectField field="left_over" selected="False" />
+                <SelectField field="row_counter" selected="True" />
+                <SelectField field="leftover" selected="False" />
+                <SelectField field="invalid_event_time" selected="False" />
+                <SelectField field="invalid_subject_name" selected="False" />
+                <SelectField field="invalid_course_key" selected="False" />
+                <SelectField field="invalid_target_type" selected="False" />
+                <SelectField field="has_parse_error" selected="False" />
+                <SelectField field="parse_error_reason" selected="False" />
+                <SelectField field="invalid_other_target" selected="False" />
+                <SelectField field="missing_target_name" selected="False" />
+                <SelectField field="has_target_consistency_issue" selected="False" />
+                <SelectField field="invalid_ip_origin" selected="False" />
+                <SelectField field="invalid_unknown_ip_origin" selected="False" />
+                <SelectField field="missing_origin_for_ip" selected="False" />
+                <SelectField field="invalid_ip" selected="False" />
+                <SelectField field="invalid_origin" selected="False" />
+                <SelectField field="invalid_component" selected="False" />
+                <SelectField field="invalid_event_name" selected="False" />
+                <SelectField field="invalid_event_metadata" selected="False" />
+                <SelectField field="raw_id" selected="True" />
+                <SelectField field="source_row_number" selected="True" />
+                <SelectField field="event_name" selected="True" />
+                <SelectField field="invalid_event_name_mapping" selected="False" />
+                <SelectField field="invalid_type_mapping" selected="False" />
+                <SelectField field="deleted_target_type" selected="False" />
+                <SelectField field="deleted_target_id" selected="False" />
+                <SelectField field="event_name_confidence" selected="False" />
+                <SelectField field="invalid_unmapped_event_name" selected="False" />
+                <SelectField field="target_type_confidence" selected="False" />
+                <SelectField field="invalid_unmapped_event_type" selected="False" />
+                <SelectField field="invalid_duplicate" selected="False" />
+                <SelectField field="invalid_username" selected="False" />
+                <SelectField field="invalid_row" selected="False" />
+                <SelectField field="invalid_event_type_mapping" selected="False" />
+                <SelectField field="source_file_id" selected="True" />
+                <SelectField field="*Unknown" selected="False" />
+              </SelectFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
+        </Node>
+        <Node ToolID="19">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Unique.Unique">
+            <Position x="3667" y="138" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <UniqueFields>
+                <Field field="batch_id" />
+                <Field field="source_row_number" />
+                <Field field="component" />
+                <Field field="description" />
+                <Field field="origin" />
+                <Field field="ip_origin" />
+                <Field field="row_counter" />
+                <Field field="raw_id" />
+                <Field field="source_file_id" />
+                <Field field="course_details_raw" />
+                <Field field="event_time_raw" />
+                <Field field="username_ref_raw" />
+                <Field field="affected_username_ref_raw" />
+                <Field field="event_context_raw" />
+                <Field field="event_name_raw" />
+                <Field field="ip_address_ref" />
+                <Field field="internal_moodle_id" />
+                <Field field="event_time" />
+                <Field field="subject_name" />
+                <Field field="course_key" />
+                <Field field="target_name" />
+                <Field field="event_name" />
+                <Field field="event_name_confidence" />
+                <Field field="invalid_unmapped_event_name" />
+                <Field field="target_type" />
+                <Field field="target_type_confidence" />
+                <Field field="invalid_unmapped_event_type" />
+              </UniqueFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name>Duplicate validation</Name>
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxUnique" />
+        </Node>
+        <Node ToolID="32">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
+            <Position x="5143" y="115" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <OrderChanged value="True" />
+              <CommaDecimal value="False" />
+              <SelectFields>
+                <SelectField field="source_file_id" selected="True" />
+                <SelectField field="raw_id" selected="True" />
+                <SelectField field="batch_id" selected="True" />
+                <SelectField field="source_row_number" selected="True" />
+                <SelectField field="event_time" selected="True" />
+                <SelectField field="username_ref" selected="True" />
+                <SelectField field="affected_username_ref" selected="True" />
+                <SelectField field="subject_name" selected="True" />
+                <SelectField field="course_key" selected="True" />
+                <SelectField field="component" selected="True" />
+                <SelectField field="target_type" selected="True" />
+                <SelectField field="target_name" selected="True" />
+                <SelectField field="event_name" selected="True" />
+                <SelectField field="description" selected="True" />
+                <SelectField field="origin" selected="True" />
+                <SelectField field="ip_address_ref" selected="True" />
+                <SelectField field="ip_origin" selected="True" />
+                <SelectField field="clean_id" selected="False" />
+                <SelectField field="row_counter" selected="False" />
+                <SelectField field="*Unknown" selected="False" />
+              </SelectFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
+        </Node>
+        <Node ToolID="47">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+            <Position x="4003" y="127" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <FormulaFields>
+                <FormulaField expression="IsNull([event_time])" field="invalid_event_time" size="1" type="Bool" enabled="true" />
+                <FormulaField expression="IsNull([subject_name])&#xA;OR IsEmpty(Trim([subject_name]))" field="invalid_subject_name" size="1" type="Bool" enabled="true" />
+                <FormulaField expression="IsNull([course_key])&#xA;OR IsEmpty(Trim([course_key]))" field="invalid_course_key" size="1" type="Bool" enabled="true" />
+                <FormulaField expression="IsNull([target_type])&#xA;OR IsEmpty(Trim([target_type]))" field="invalid_target_type" size="1" type="Bool" enabled="true" />
+                <FormulaField expression="[invalid_event_time]&#xA;OR [invalid_subject_name]&#xA;OR [invalid_course_key]&#xA;OR [invalid_target_type]" field="has_parse_error" size="1" type="Bool" enabled="true" />
+                <FormulaField expression="Trim(&#xA;    IF [invalid_event_time] THEN &quot;event_time; &quot; ELSE &quot;&quot; ENDIF&#xA;    +&#xA;    IF [invalid_subject_name] THEN &quot;subject_name; &quot; ELSE &quot;&quot; ENDIF&#xA;    +&#xA;    IF [invalid_course_key] THEN &quot;course_key; &quot; ELSE &quot;&quot; ENDIF&#xA;    +&#xA;    IF [invalid_target_type] THEN &quot;target_type; &quot; ELSE &quot;&quot; ENDIF&#xA;)" field="parse_error_reason" size="1073741823" type="V_WString" enabled="true" />
+              </FormulaFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name>Parse check</Name>
+              <AnnotationText>Parse check</AnnotationText>
+              <DefaultAnnotationText>invalid_event_time = IsNull([event_time])
+invalid_subject_name = IsNull([subject...</DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+        </Node>
+        <Node ToolID="58">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+            <Position x="4087" y="127" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <FormulaFields>
+                <FormulaField expression="[target_type] = &quot;Other&quot;&#xA;AND NOT IsNull([target_name])&#xA;AND NOT IsEmpty(Trim([target_name]))" field="invalid_other_target" size="1" type="Bool" enabled="true" />
+                <FormulaField expression="IsNull([username_ref_raw])" field="invalid_username" size="1" type="Bool" enabled="true" />
+              </FormulaFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name>Consistency check for "Other" target type</Name>
+              <AnnotationText>Consistency check for "Other" target type</AnnotationText>
+              <DefaultAnnotationText>invalid_other_target = [target_type] = "Other"
+AND NOT IsNull([target_name])
+AND...</DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+        </Node>
+        <Node ToolID="65">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+            <Position x="4207" y="127" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <FormulaFields>
+                <FormulaField expression="IsNull([ip_origin])&#xA;OR IsEmpty(Trim([ip_origin]))&#xA;OR (&#xA;    [ip_origin] != &quot;internal&quot;&#xA;    AND [ip_origin] != &quot;external&quot;&#xA;    AND [ip_origin] != &quot;unknown&quot;&#xA;)" field="invalid_ip_origin" size="1" type="Bool" enabled="true" />
+                <FormulaField expression="[ip_origin] = &quot;unknown&quot;&#xA;AND NOT (&#xA;    IsNull([ip_address_ref])&#xA;    OR IsEmpty(Trim([ip_address_ref]))&#xA;)" field="invalid_unknown_ip_origin" size="1" type="Bool" enabled="true" />
+                <FormulaField expression="[ip_origin] != &quot;unknown&quot;&#xA;AND (&#xA;    IsNull([ip_address_ref])&#xA;    OR IsEmpty(Trim([ip_address_ref]))&#xA;)" field="missing_origin_for_ip" size="1" type="Bool" enabled="true" />
+                <FormulaField expression="[invalid_ip_origin] OR&#xA;[invalid_unknown_ip_origin] OR&#xA;[missing_origin_for_ip]" field="invalid_ip" size="1" type="Bool" enabled="true" />
+              </FormulaFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name>Consistency check for IP</Name>
+              <AnnotationText>Consistency check for IP</AnnotationText>
+              <DefaultAnnotationText>Consistency check for IP</DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+        </Node>
+        <Node ToolID="71">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+            <Position x="4327" y="127" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <FormulaFields>
+                <FormulaField expression="IsNull([origin])&#xA;OR IsEmpty(Trim([origin]))&#xA;OR (&#xA;    [origin] != &quot;cli&quot;&#xA;    AND [origin] != &quot;restore&quot;&#xA;    AND [origin] != &quot;ws&quot;&#xA;    AND [origin] != &quot;web&quot;&#xA;)" field="invalid_origin" size="1" type="Bool" enabled="true" />
+              </FormulaFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name>Consistency check for Origin</Name>
+              <AnnotationText>Consistency check for Origin</AnnotationText>
+              <DefaultAnnotationText>Consistency check for Origin</DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+        </Node>
+        <Node ToolID="81">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+            <Position x="4447" y="127" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <FormulaFields>
+                <FormulaField expression="IsNull([component])&#xA;OR IsEmpty(Trim([component]))" field="invalid_component" size="1" type="Bool" enabled="true" />
+              </FormulaFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name>Consistency check for Component</Name>
+              <AnnotationText>Consistency check for Component</AnnotationText>
+              <DefaultAnnotationText><![CDATA[invalid_component = IsNull([component])
+OR IsEmpty(Trim([component]))
+]]></DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+        </Node>
+        <Node ToolID="176">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+            <Position x="4795" y="127" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <FormulaFields>
+                <FormulaField expression="[invalid_unmapped_event_name]&#xA;OR [invalid_unmapped_event_type]&#xA;OR [invalid_event_time]&#xA;OR [invalid_subject_name]&#xA;OR [invalid_course_key]&#xA;OR [invalid_target_type]&#xA;OR [invalid_other_target]&#xA;OR [invalid_username]&#xA;OR [invalid_ip_origin]&#xA;OR [invalid_unknown_ip_origin]&#xA;OR [invalid_ip]&#xA;OR [invalid_origin]&#xA;OR [invalid_component]&#xA;OR [invalid_event_type_mapping]&#xA;OR [invalid_event_name_mapping]&#xA;OR [invalid_duplicate]" field="invalid_row" size="1" type="Bool" enabled="true" />
+              </FormulaFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name>Validity check</Name>
+              <AnnotationText>Validity check</AnnotationText>
+              <DefaultAnnotationText>Validity check</DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+        </Node>
+        <Node ToolID="177">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+            <Position x="3751" y="127" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <FormulaFields>
+                <FormulaField expression="0" field="invalid_duplicate" size="1" type="Bool" enabled="true" />
+              </FormulaFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText><![CDATA[invalid_duplicate = 0
+]]></DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+        </Node>
+        <Node ToolID="179">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Union.Union">
+            <Position x="3871" y="127" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <ByName_ErrorMode>Warning</ByName_ErrorMode>
+              <ByName_OutputMode>All</ByName_OutputMode>
+              <Mode>ByName</Mode>
+              <SetOutputOrder value="False" />
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxUnion" />
+        </Node>
+        <Node ToolID="180">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
+            <Position x="4963" y="127" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <Mode>Simple</Mode>
+              <Simple>
+                <Operator>IsFalse</Operator>
+                <Field>invalid_row</Field>
+                <Operands>
+                  <IgnoreTimeInDateTime>True</IgnoreTimeInDateTime>
+                  <DateType>fixed</DateType>
+                  <PeriodDate>2026-09-08 14:55:23</PeriodDate>
+                  <PeriodType>
+                  </PeriodType>
+                  <PeriodCount>0</PeriodCount>
+                  <Operand>
+                  </Operand>
+                  <StartDate>2026-09-08 14:55:23</StartDate>
+                  <EndDate>2026-09-08 14:55:23</EndDate>
+                </Operands>
+              </Simple>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText>[invalid_row] = 0</DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFilter" />
+        </Node>
+        <Node ToolID="151">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+            <Position x="4567" y="127" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <FormulaFields>
+                <FormulaField expression="IF ([target_type_confidence] = &quot;exact&quot;&#xA;OR [target_type_confidence] = &quot;high&quot;&#xA;OR [target_type_confidence] = &quot;reviewed&quot;) &#xA;AND NOT [invalid_unmapped_event_type]&#xA;THEN 0&#xA;ELSE -1&#xA;ENDIF" field="invalid_event_type_mapping" size="1" type="Bool" enabled="true" />
+              </FormulaFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name>Type Mapping check</Name>
+              <AnnotationText>Event type mapping confidence check</AnnotationText>
+              <DefaultAnnotationText>invalid_event_type_mapping = IF ([target_type_confidence] = "exact"
+OR [target_t...</DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+        </Node>
+        <Node ToolID="145">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+            <Position x="4687" y="127" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <FormulaFields>
+                <FormulaField expression="IF ([event_name_confidence] = &quot;exact&quot;&#xA;OR [event_name_confidence] = &quot;high&quot;&#xA;OR [event_name_confidence] = &quot;reviewed&quot;)&#xA;AND NOT [invalid_unmapped_event_name]&#xA;THEN 0&#xA;ELSE -1&#xA;ENDIF" field="invalid_event_name_mapping" size="1" type="Bool" enabled="true" />
+              </FormulaFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name>Name Mapping check</Name>
+              <AnnotationText>Name Mapping check</AnnotationText>
+              <DefaultAnnotationText>invalid_event_name_mapping = IF ([event_name_confidence] = "exact"
+OR [event_nam...</DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+        </Node>
+        <Node ToolID="178">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+            <Position x="3751" y="234" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <FormulaFields>
+                <FormulaField expression="-1" field="invalid_duplicate" size="1" type="Bool" enabled="true" />
+              </FormulaFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText><![CDATA[invalid_duplicate = -1
+]]></DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+        </Node>
+      </ChildNodes>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxCtrlContainer" />
+    </Node>
+    <Node ToolID="224">
+      <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
+        <Position x="54" y="66" width="201" height="149" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Caption>Control Container 224</Caption>
+          <Style TextColor="#314c4a" FillColor="#ecf2f2" BorderColor="#314c4a" Transparency="25" Margin="25" />
+          <Disabled value="False" />
+          <SuppressErrorsDesignTime>Error</SuppressErrorsDesignTime>
+          <SuppressErrorsRunTime>Error</SuppressErrorsRunTime>
+          <Folded value="False" />
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+      </Properties>
+      <ChildNodes>
+        <Node ToolID="223">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.RunCommand.RunCommand">
+            <Position x="79" y="115" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <OutputConfiguration>
+                <Configuration>
+                  <File MaxRecords="" FileFormat="0">D:\itk\Szakdolgozat\Scripts\ingestion\ingestion_output.csv</File>
+                  <Passwords />
+                  <Disable>False</Disable>
+                  <FormatSpecificOptions>
+                    <LineEndStyle>CRLF</LineEndStyle>
+                    <Delimeter>,</Delimeter>
+                    <ForceQuotes>False</ForceQuotes>
+                    <HeaderRow>True</HeaderRow>
+                    <CodePage>28591</CodePage>
+                    <WriteBOM>True</WriteBOM>
+                    <SuppressBlankFile>False</SuppressBlankFile>
+                  </FormatSpecificOptions>
+                  <MultiFile value="False" />
+                </Configuration>
+              </OutputConfiguration>
+              <InputConfiguration>
+                <Configuration />
+              </InputConfiguration>
+              <ProgramName>D:\itk\Szakdolgozat\Scripts\.venv\Scripts\python.exe</ProgramName>
+              <Arguments>""D:\itk\Szakdolgozat\Scripts\ingestion\ingest_raw.py"</Arguments>
+              <WorkingDir>D:\itk\Szakdolgozat\logs</WorkingDir>
+              <RunMinimized value="False" />
+              <RunSilent value="False" />
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText>Run python.exe</DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxRunCommand" />
+        </Node>
+      </ChildNodes>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxCtrlContainer" />
+    </Node>
+    <Node ToolID="191">
+      <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
+        <Position x="6317" y="114" width="997" height="438" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Caption>Reconciliaton &amp; batch statistics</Caption>
+          <Style TextColor="#314c4a" FillColor="#ecf2f2" BorderColor="#314c4a" Transparency="25" Margin="25" />
+          <Disabled value="False" />
+          <SuppressErrorsDesignTime>Error</SuppressErrorsDesignTime>
+          <SuppressErrorsRunTime>Error</SuppressErrorsRunTime>
+          <Folded value="False" />
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <AnnotationText>Reconciliaton &amp; batch statistics</AnnotationText>
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+      </Properties>
+      <ChildNodes>
+        <Node ToolID="192">
+          <GuiSettings Plugin="AlteryxSpatialPluginsGui.Summarize.Summarize">
+            <Position x="6342" y="163" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <SummarizeFields>
+                <SummarizeField field="batch_id" action="GroupBy" rename="batch_id" />
+                <SummarizeField field="row_counter" action="Count" rename="raw_count" />
+              </SummarizeFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxSpatialPluginsEngine.dll" EngineDllEntryPoint="AlteryxSummarize" />
+        </Node>
+        <Node ToolID="193">
+          <GuiSettings Plugin="AlteryxSpatialPluginsGui.Summarize.Summarize">
+            <Position x="6342" y="235" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <SummarizeFields>
+                <SummarizeField field="batch_id" action="GroupBy" rename="batch_id" />
+                <SummarizeField field="row_counter" action="Count" rename="clean_count" />
+              </SummarizeFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxSpatialPluginsEngine.dll" EngineDllEntryPoint="AlteryxSummarize" />
+        </Node>
+        <Node ToolID="194">
+          <GuiSettings Plugin="AlteryxSpatialPluginsGui.Summarize.Summarize">
+            <Position x="6342" y="307" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <SummarizeFields>
+                <SummarizeField field="batch_id" action="GroupBy" rename="batch_id" />
+                <SummarizeField field="row_counter" action="Count" rename="rejected_count" />
+              </SummarizeFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxSpatialPluginsEngine.dll" EngineDllEntryPoint="AlteryxSummarize" />
+        </Node>
+        <Node ToolID="195">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.JoinMultiple.JoinMultiple">
+            <Position x="6450" y="235" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <JoinByRecPos value="False" />
+              <JoinFields>
+                <JoinInfo connection="#1">
+                  <Field field="batch_id" />
+                </JoinInfo>
+                <JoinInfo connection="#2">
+                  <Field field="batch_id" />
+                </JoinInfo>
+                <JoinInfo connection="#3">
+                  <Field field="batch_id" />
+                </JoinInfo>
+              </JoinFields>
+              <CartesianMode>Error</CartesianMode>
+              <OutputJoinOnly value="False" />
+              <SelectConfiguration>
+                <Configuration outputConnection="Output">
+                  <OrderChanged value="True" />
+                  <CommaDecimal value="False" />
+                  <SelectFields>
+                    <SelectField field="Input_#1_batch_id" selected="True" />
+                    <SelectField field="Input_#2_raw_count" selected="True" rename="raw_row_count" />
+                    <SelectField field="Input_#1_clean_count" selected="True" rename="clean_row_count" />
+                    <SelectField field="Input_#2_batch_id" selected="False" rename="Input_#2_batch_id" />
+                    <SelectField field="Input_#3_batch_id" selected="False" rename="Input_#3_batch_id" />
+                    <SelectField field="Input_#3_rejected_count" selected="True" rename="invalid_row_count" />
+                    <SelectField field="*Unknown" selected="True" />
+                  </SelectFields>
+                </Configuration>
+              </SelectConfiguration>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxJoinMultiple" />
+        </Node>
+        <Node ToolID="199">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+            <Position x="6534" y="306" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <FormulaFields>
+                <FormulaField expression="IF IsNull([raw_row_count]) THEN 0 ELSE [raw_row_count] ENDIF" field="raw_row_count" size="8" type="Int64" enabled="true" />
+                <FormulaField expression="IF IsNull([clean_row_count]) THEN 0 ELSE [clean_row_count] ENDIF" field="clean_row_count" size="8" type="Int64" enabled="true" />
+                <FormulaField expression="IF IsNull([invalid_row_count]) THEN 0 ELSE [invalid_row_count] ENDIF" field="invalid_row_count" size="8" type="Int64" enabled="true" />
+                <FormulaField expression="IF [raw_row_count] ==&#xA;[clean_row_count] +  [invalid_row_count]&#xA;THEN 'OK'&#xA;ELSE 'NOK'&#xA;ENDIF" field="reconciliation" size="1073741823" type="V_WString" enabled="true" />
+              </FormulaFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText>raw_row_count = IF IsNull([raw_row_count]) THEN 0 ELSE [raw_row_count] ENDIF
+cle...</DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+        </Node>
+        <Node ToolID="200">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
+            <Position x="6846" y="307" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <Mode>Simple</Mode>
+              <Simple>
+                <Operator>=</Operator>
+                <Field>reconciliation</Field>
+                <Operands>
+                  <IgnoreTimeInDateTime>True</IgnoreTimeInDateTime>
+                  <DateType>fixed</DateType>
+                  <PeriodDate>2026-09-08 20:16:13</PeriodDate>
+                  <PeriodType>
+                  </PeriodType>
+                  <PeriodCount>0</PeriodCount>
+                  <Operand>OK</Operand>
+                  <StartDate>2026-09-08 20:16:13</StartDate>
+                  <EndDate>2026-09-08 20:16:13</EndDate>
+                </Operands>
+              </Simple>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText>[reconciliation] = "OK"</DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFilter" />
+        </Node>
+        <Node ToolID="201">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
+            <Position x="6942" y="223" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <InputConfiguration>
+                <Configuration>
+                  <Passwords />
+                  <File />
+                  <FormatSpecificOptions UseDcm="true" RecordLimit="" Format="23">
+                    <ReadCentroids>False</ReadCentroids>
+                    <Query>select * from "public"."complete_batch"(11111)</Query>
+                    <TableStyle>Quoted</TableStyle>
+                    <Table />
+                    <SessionReadOnly>True</SessionReadOnly>
+                    <ReadUncommitted>False</ReadUncommitted>
+                    <Connection DcmType="ConnectionId" DcmTitle="etl_test1 — postgres" DcmSchemaId="database-odbc-dsn-postgresql">aa12eb01-3fa1-421e-af55-2aa233a65e6a</Connection>
+                    <PostSQL />
+                    <NoProgress>True</NoProgress>
+                    <PreSQLOnConfig>True</PreSQLOnConfig>
+                    <PreSQL />
+                  </FormatSpecificOptions>
+                </Configuration>
+              </InputConfiguration>
+              <Mode>ModifySQL</Mode>
+              <Modifications>
+                <Modify Action="ReplaceString" Annotation="11111">
+                  <Field>batch_id</Field>
+                  <ReplaceText>11111</ReplaceText>
+                </Modify>
+              </Modifications>
+              <ErrorBehaviour>Error</ErrorBehaviour>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDynamicInput" />
+        </Node>
+        <Node ToolID="202">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
+            <Position x="6954" y="391" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <InputConfiguration>
+                <Configuration>
+                  <Passwords />
+                  <File />
+                  <FormatSpecificOptions UseDcm="true" RecordLimit="" Format="23">
+                    <ReadCentroids>False</ReadCentroids>
+                    <Query>select * from "public"."fail_batch"(-999999999, 'reconciliation', 'Failed at reconciliation') as "failed_batch_id"</Query>
+                    <TableStyle>Quoted</TableStyle>
+                    <Table />
+                    <SessionReadOnly>True</SessionReadOnly>
+                    <ReadUncommitted>False</ReadUncommitted>
+                    <Connection DcmType="ConnectionId" DcmTitle="etl_test1 — postgres" DcmSchemaId="database-odbc-dsn-postgresql">aa12eb01-3fa1-421e-af55-2aa233a65e6a</Connection>
+                    <PostSQL />
+                    <NoProgress>True</NoProgress>
+                    <PreSQLOnConfig>True</PreSQLOnConfig>
+                    <PreSQL />
+                  </FormatSpecificOptions>
+                </Configuration>
+              </InputConfiguration>
+              <Mode>ModifySQL</Mode>
+              <Modifications>
+                <Modify Action="ReplaceString" Annotation="-999999999">
+                  <Field>batch_id</Field>
+                  <ReplaceText>-999999999</ReplaceText>
+                </Modify>
+              </Modifications>
+              <ErrorBehaviour>Error</ErrorBehaviour>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDynamicInput" />
+        </Node>
+        <Node ToolID="203">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
+            <Position x="6618" y="307" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <InputConfiguration>
+                <Configuration>
+                  <Passwords />
+                  <File />
+                  <FormatSpecificOptions UseDcm="true" RecordLimit="" Format="23">
+                    <ReadCentroids>False</ReadCentroids>
+                    <Query>select * from "public"."update_batch_statistics"(11111, 333333, 222222, 444444) as "batch_id"</Query>
+                    <TableStyle>Quoted</TableStyle>
+                    <Table />
+                    <SessionReadOnly>True</SessionReadOnly>
+                    <ReadUncommitted>False</ReadUncommitted>
+                    <Connection DcmType="ConnectionId" DcmTitle="etl_test1 — postgres" DcmSchemaId="database-odbc-dsn-postgresql">aa12eb01-3fa1-421e-af55-2aa233a65e6a</Connection>
+                    <PostSQL />
+                    <NoProgress>True</NoProgress>
+                    <PreSQLOnConfig>True</PreSQLOnConfig>
+                    <PreSQL />
+                  </FormatSpecificOptions>
+                </Configuration>
+              </InputConfiguration>
+              <Mode>ModifySQL</Mode>
+              <Modifications>
+                <Modify Action="ReplaceString" Annotation="11111">
+                  <Field>batch_id</Field>
+                  <ReplaceText>11111</ReplaceText>
+                </Modify>
+                <Modify Action="ReplaceString" Annotation="22222">
+                  <Field>clean_row_count</Field>
+                  <ReplaceText>22222</ReplaceText>
+                </Modify>
+                <Modify Action="ReplaceString" Annotation="33333">
+                  <Field>raw_row_count</Field>
+                  <ReplaceText>33333</ReplaceText>
+                </Modify>
+                <Modify Action="ReplaceString" Annotation="44444">
+                  <Field>invalid_row_count</Field>
+                  <ReplaceText>44444</ReplaceText>
+                </Modify>
+              </Modifications>
+              <ErrorBehaviour>Error</ErrorBehaviour>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDynamicInput" />
+        </Node>
+        <Node ToolID="204">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Join.Join">
+            <Position x="6726" y="319" />
+          </GuiSettings>
+          <Properties>
+            <Configuration joinByRecordPos="False">
+              <JoinInfo connection="Left">
+                <Field field="batch_id" />
+              </JoinInfo>
+              <JoinInfo connection="Right">
+                <Field field="batch_id" />
+              </JoinInfo>
+              <SelectConfiguration>
+                <Configuration outputConnection="Join">
+                  <OrderChanged value="False" />
+                  <CommaDecimal value="False" />
+                  <SelectFields>
+                    <SelectField field="Right_batch_id" selected="False" rename="Right_batch_id" input="Right_" />
+                    <SelectField field="*Unknown" selected="True" />
+                  </SelectFields>
+                </Configuration>
+              </SelectConfiguration>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxJoin" />
+        </Node>
+        <Node ToolID="228">
+          <GuiSettings Plugin="PortfolioPluginsGui.Email.Email">
+            <Position x="7230" y="223" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <SMTPServerName />
+              <ToIsField value="False" />
+              <To>tamaskiss332@gmail.com</To>
+              <CcIsField value="False" />
+              <Cc />
+              <BccIsField value="False" />
+              <Bcc />
+              <FromIsField value="False" />
+              <From>kiss.tamas.bela@hallgato.ppke.hu</From>
+              <SubjectIsField value="False" />
+              <Subject>Moodle ETL Run has completed</Subject>
+              <BodyIsField value="True" />
+              <Body>body</Body>
+              <UserName />
+              <MipSensitivity />
+              <MipTenantId />
+              <Enabled>True</Enabled>
+              <Connection DcmType="ConnectionId" DcmTitle="PPKE SMTP — ppke_mail" DcmSchemaId="email-smtp">9fbc7069-ce28-4035-b2fc-a578a10f5ab7</Connection>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="PortfolioPluginsEngine.dll" EngineDllEntryPoint="AlteryxComposerEmail" />
+        </Node>
+        <Node ToolID="229">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+            <Position x="7134" y="223" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <FormulaFields>
+                <FormulaField expression="&quot;Finished batch no. &quot; + ToString([complete_batch]) + &quot; successfully!&quot;" field="body" size="1073741823" type="V_WString" enabled="true" />
+              </FormulaFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText><![CDATA[body = "Finished batch no. " + ToString([complete_batch]) + " successfully!"
+]]></DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+        </Node>
+        <Node ToolID="230">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
+            <Position x="7038" y="223" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <OrderChanged value="False" />
+              <CommaDecimal value="False" />
+              <SelectFields>
+                <SelectField field="*Unknown" selected="True" />
+              </SelectFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
+        </Node>
+        <Node ToolID="231">
+          <GuiSettings Plugin="PortfolioPluginsGui.Email.Email">
+            <Position x="7230" y="391" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <SMTPServerName />
+              <ToIsField value="False" />
+              <To>tamaskiss332@gmail.com</To>
+              <CcIsField value="False" />
+              <Cc />
+              <BccIsField value="False" />
+              <Bcc />
+              <FromIsField value="False" />
+              <From>kiss.tamas.bela@hallgato.ppke.hu</From>
+              <SubjectIsField value="False" />
+              <Subject>Moodle ETL Run has failed</Subject>
+              <BodyIsField value="True" />
+              <Body>body</Body>
+              <UserName />
+              <MipSensitivity />
+              <MipTenantId />
+              <Enabled>True</Enabled>
+              <Connection DcmType="ConnectionId" DcmTitle="PPKE SMTP — ppke_mail" DcmSchemaId="email-smtp">9fbc7069-ce28-4035-b2fc-a578a10f5ab7</Connection>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="PortfolioPluginsEngine.dll" EngineDllEntryPoint="AlteryxComposerEmail" />
+        </Node>
+        <Node ToolID="232">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+            <Position x="7134" y="391" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <FormulaFields>
+                <FormulaField expression="&quot;Failed batch no. &quot; + ToString([failed_batch_id])+ &quot;!&quot;" field="body" size="1073741823" type="V_WString" enabled="true" />
+              </FormulaFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText><![CDATA[body = "Failed batch no. " + ToString([failed_batch_id])+ "!"
+]]></DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+        </Node>
+        <Node ToolID="233">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
+            <Position x="7038" y="391" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <OrderChanged value="False" />
+              <CommaDecimal value="False" />
+              <SelectFields>
+                <SelectField field="failed_batch_id" selected="True" />
+                <SelectField field="complete_batch" selected="False" rename="batch_id" />
+                <SelectField field="*Unknown" selected="False" />
+              </SelectFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
+        </Node>
+      </ChildNodes>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxCtrlContainer" />
+    </Node>
+    <Node ToolID="135">
+      <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
+        <Position x="5873" y="114" width="325" height="133" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Caption>Schema load</Caption>
+          <Style TextColor="#314c4a" FillColor="#ecf2f2" BorderColor="#314c4a" Transparency="25" Margin="25" />
+          <Disabled value="False" />
+          <SuppressErrorsDesignTime>Error</SuppressErrorsDesignTime>
+          <SuppressErrorsRunTime>Error</SuppressErrorsRunTime>
+          <Folded value="False" />
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <AnnotationText>Schema load</AnnotationText>
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+      </Properties>
+      <ChildNodes>
+        <Node ToolID="132">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
+            <Position x="6114" y="163" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <InputConfiguration>
+                <Configuration>
+                  <Passwords />
+                  <File />
+                  <FormatSpecificOptions UseDcm="true" RecordLimit="" Format="23">
+                    <ReadCentroids>False</ReadCentroids>
+                    <Query>SELECT * FROM run_schema_load(11111);</Query>
+                    <TableStyle>Quoted</TableStyle>
+                    <Table />
+                    <SessionReadOnly>True</SessionReadOnly>
+                    <ReadUncommitted>False</ReadUncommitted>
+                    <Connection DcmType="ConnectionId" DcmTitle="etl_test1 — postgres" DcmSchemaId="database-odbc-dsn-postgresql">aa12eb01-3fa1-421e-af55-2aa233a65e6a</Connection>
+                    <PostSQL />
+                    <NoProgress>True</NoProgress>
+                    <PreSQLOnConfig>True</PreSQLOnConfig>
+                    <PreSQL />
+                  </FormatSpecificOptions>
+                </Configuration>
+              </InputConfiguration>
+              <Mode>ModifySQL</Mode>
+              <Modifications>
+                <Modify Action="ReplaceString" Annotation="11111">
+                  <Field>batch_id</Field>
+                  <ReplaceText>11111</ReplaceText>
+                </Modify>
+              </Modifications>
+              <ErrorBehaviour>Error</ErrorBehaviour>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDynamicInput" />
+        </Node>
+        <Node ToolID="136">
+          <GuiSettings Plugin="AlteryxSpatialPluginsGui.Summarize.Summarize">
+            <Position x="5898" y="163" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <SummarizeFields>
+                <SummarizeField field="batch_id" action="GroupBy" rename="batch_id" />
+              </SummarizeFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxSpatialPluginsEngine.dll" EngineDllEntryPoint="AlteryxSummarize" />
+        </Node>
+      </ChildNodes>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxCtrlContainer" />
+    </Node>
+    <Node ToolID="134">
+      <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
+        <Position x="5345" y="65" width="153" height="180" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Caption>Clean load</Caption>
+          <Style TextColor="#314c4a" FillColor="#ecf2f2" BorderColor="#314c4a" Transparency="25" Margin="25" />
+          <Disabled value="False" />
+          <SuppressErrorsDesignTime>Error</SuppressErrorsDesignTime>
+          <SuppressErrorsRunTime>Error</SuppressErrorsRunTime>
+          <Folded value="False" />
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <AnnotationText>Clean load</AnnotationText>
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+      </Properties>
+      <ChildNodes>
+        <Node ToolID="25">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.DbFileOutput.DbFileOutput">
+            <Position x="5370" y="114" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <File />
+              <Passwords />
+              <Disable>False</Disable>
+              <FormatSpecificOptions UseDcm="true" MaxRecords="" Format="23">
+                <SpatialObjSize>8000</SpatialObjSize>
+                <TableStyle>Quoted</TableStyle>
+                <TransactionMessages>False</TransactionMessages>
+                <Table>clean_data</Table>
+                <IgnoreDropTableSQLErrors>False</IgnoreDropTableSQLErrors>
+                <OutputOption>Append</OutputOption>
+                <Connection DcmType="ConnectionId" DcmTitle="etl_test1 — postgres" DcmSchemaId="database-odbc-dsn-postgresql">aa12eb01-3fa1-421e-af55-2aa233a65e6a</Connection>
+                <Projection />
+                <PostSQL />
+                <TransactionSize>10000</TransactionSize>
+                <PreSQL />
+              </FormatSpecificOptions>
+              <MultiFile value="False" />
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText>dcm:etl_test1 — postgres
+Table=clean_data</DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDbFileOutput" />
+        </Node>
+      </ChildNodes>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxCtrlContainer" />
+    </Node>
+  </Nodes>
+  <Connections>
+    <Connection>
+      <Origin ToolID="184" Connection="Log" />
+      <Destination ToolID="135" Connection="Control" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="186" Connection="Output" />
+      <Destination ToolID="189" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="168" Connection="Log" />
+      <Destination ToolID="169" Connection="Control" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="106" Connection="Output" />
+      <Destination ToolID="214" Connection="Source" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="212" Connection="Output" />
+      <Destination ToolID="214" Connection="Targets" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="106" Connection="Output" />
+      <Destination ToolID="227" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="100" Connection="Output" />
+      <Destination ToolID="102" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="102" Connection="Output" />
+      <Destination ToolID="208" Connection="Left" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="207" Connection="Output" />
+      <Destination ToolID="208" Connection="Right" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="206" Connection="Output" />
+      <Destination ToolID="207" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="208" Connection="Join" />
+      <Destination ToolID="211" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="211" Connection="True" />
+      <Destination ToolID="106" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="214" Connection="Output" />
+      <Destination ToolID="26" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="226" Connection="Output" />
+      <Destination ToolID="225" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="227" Connection="Output" />
+      <Destination ToolID="226" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="169" Connection="Log" />
+      <Destination ToolID="170" Connection="Control" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="3" Connection="Output" />
+      <Destination ToolID="192" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="3" Connection="Output" />
+      <Destination ToolID="235" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="4" Connection="Output" />
+      <Destination ToolID="6" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="6" Connection="Output" />
+      <Destination ToolID="7" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="7" Connection="Output" />
+      <Destination ToolID="8" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="8" Connection="Output" />
+      <Destination ToolID="165" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="10" Connection="Output" />
+      <Destination ToolID="143" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="26" Connection="Output" />
+      <Destination ToolID="3" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="143" Connection="Output" />
+      <Destination ToolID="160" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="160" Connection="Output" />
+      <Destination ToolID="161" Connection="Input" />
+    </Connection>
+    <Connection Wireless="True">
+      <Origin ToolID="161" Connection="Output" />
+      <Destination ToolID="149" Connection="Left" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="144" Connection="Output" />
+      <Destination ToolID="149" Connection="Right" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="165" Connection="Output" />
+      <Destination ToolID="10" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="235" Connection="Output" />
+      <Destination ToolID="4" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="170" Connection="Log" />
+      <Destination ToolID="183" Connection="Control" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="147" Connection="Output" />
+      <Destination ToolID="150" Connection="Right" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="175" Connection="Output" />
+      <Destination ToolID="150" Connection="Left" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="149" Connection="Left" />
+      <Destination ToolID="167" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="149" Connection="Join" />
+      <Destination ToolID="175" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="150" Connection="Left" />
+      <Destination ToolID="172" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="150" Connection="Join" />
+      <Destination ToolID="174" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="152" Connection="Output" />
+      <Destination ToolID="205" Connection="Input" />
+    </Connection>
+    <Connection name="#2">
+      <Origin ToolID="167" Connection="Output" />
+      <Destination ToolID="173" Connection="Input" />
+    </Connection>
+    <Connection name="#3">
+      <Origin ToolID="172" Connection="Output" />
+      <Destination ToolID="173" Connection="Input" />
+    </Connection>
+    <Connection name="#1">
+      <Origin ToolID="174" Connection="Output" />
+      <Destination ToolID="173" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="173" Connection="Output" />
+      <Destination ToolID="152" Connection="Input" />
+    </Connection>
+    <Connection Wireless="True">
+      <Origin ToolID="205" Connection="Output" />
+      <Destination ToolID="19" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="183" Connection="Log" />
+      <Destination ToolID="134" Connection="Control" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="13" Connection="Output" />
+      <Destination ToolID="32" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="19" Connection="Unique" />
+      <Destination ToolID="177" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="19" Connection="Duplicates" />
+      <Destination ToolID="178" Connection="Input" />
+    </Connection>
+    <Connection Wireless="True">
+      <Origin ToolID="32" Connection="Output" />
+      <Destination ToolID="136" Connection="Input" />
+    </Connection>
+    <Connection Wireless="True">
+      <Origin ToolID="32" Connection="Output" />
+      <Destination ToolID="25" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="47" Connection="Output" />
+      <Destination ToolID="58" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="58" Connection="Output" />
+      <Destination ToolID="65" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="65" Connection="Output" />
+      <Destination ToolID="71" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="71" Connection="Output" />
+      <Destination ToolID="81" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="81" Connection="Output" />
+      <Destination ToolID="151" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="176" Connection="Output" />
+      <Destination ToolID="180" Connection="Input" />
+    </Connection>
+    <Connection name="#2">
+      <Origin ToolID="177" Connection="Output" />
+      <Destination ToolID="179" Connection="Input" />
+    </Connection>
+    <Connection name="#1">
+      <Origin ToolID="178" Connection="Output" />
+      <Destination ToolID="179" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="179" Connection="Output" />
+      <Destination ToolID="47" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="180" Connection="True" />
+      <Destination ToolID="13" Connection="Input" />
+    </Connection>
+    <Connection Wireless="True">
+      <Origin ToolID="180" Connection="False" />
+      <Destination ToolID="186" Connection="Input" />
+    </Connection>
+    <Connection Wireless="True">
+      <Origin ToolID="180" Connection="True" />
+      <Destination ToolID="193" Connection="Input" />
+    </Connection>
+    <Connection Wireless="True">
+      <Origin ToolID="180" Connection="False" />
+      <Destination ToolID="194" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="151" Connection="Output" />
+      <Destination ToolID="145" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="145" Connection="Output" />
+      <Destination ToolID="176" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="224" Connection="Log" />
+      <Destination ToolID="168" Connection="Control" />
+    </Connection>
+    <Connection name="#2">
+      <Origin ToolID="192" Connection="Output" />
+      <Destination ToolID="195" Connection="Input" />
+    </Connection>
+    <Connection name="#1">
+      <Origin ToolID="193" Connection="Output" />
+      <Destination ToolID="195" Connection="Input" />
+    </Connection>
+    <Connection name="#3">
+      <Origin ToolID="194" Connection="Output" />
+      <Destination ToolID="195" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="195" Connection="Output" />
+      <Destination ToolID="199" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="199" Connection="Output" />
+      <Destination ToolID="203" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="199" Connection="Output" />
+      <Destination ToolID="204" Connection="Right" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="203" Connection="Output" />
+      <Destination ToolID="204" Connection="Left" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="200" Connection="False" />
+      <Destination ToolID="202" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="200" Connection="True" />
+      <Destination ToolID="201" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="201" Connection="Output" />
+      <Destination ToolID="230" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="202" Connection="Output" />
+      <Destination ToolID="233" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="204" Connection="Join" />
+      <Destination ToolID="200" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="229" Connection="Output" />
+      <Destination ToolID="228" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="230" Connection="Output" />
+      <Destination ToolID="229" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="232" Connection="Output" />
+      <Destination ToolID="231" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="233" Connection="Output" />
+      <Destination ToolID="232" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="135" Connection="Log" />
+      <Destination ToolID="191" Connection="Control" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="136" Connection="Output" />
+      <Destination ToolID="132" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="134" Connection="Log" />
+      <Destination ToolID="184" Connection="Control" />
+    </Connection>
+  </Connections>
+  <Properties>
+    <Memory default="True" />
+    <GlobalRecordLimit value="0" />
+    <TempFiles default="True" />
+    <Annotation on="True" includeToolName="False" />
+    <ConvErrorLimit value="10" />
+    <ConvErrorLimit_Stop value="False" />
+    <CancelOnError value="False" />
+    <DisableBrowse value="False" />
+    <EnablePerformanceProfiling value="False" />
+    <RunWithE2 value="True" />
+    <DefaultTZ value="Local" />
+    <PredictiveToolsCodePage value="1252" />
+    <DisableAllOutput value="False" />
+    <ShowAllMacroMessages value="False" />
+    <ShowConnectionStatusIsOn value="True" />
+    <ShowConnectionStatusOnlyWhenRunning value="True" />
+    <ZoomLevel value="0" />
+    <LayoutType>Horizontal</LayoutType>
+    <IsTemplate value="False" />
+    <MetaInfo>
+      <NameIsFileName value="True" />
+      <Name>moodle_etl</Name>
+      <Description />
+      <RootToolName />
+      <ToolVersion />
+      <ToolInDb value="False" />
+      <CategoryName />
+      <SearchTags />
+      <Author />
+      <Company />
+      <Copyright />
+      <DescriptionLink actual="" displayed="" />
+      <Example>
+        <Description />
+        <File />
+      </Example>
+      <WorkflowId value="323b4259-8181-4ead-b2c4-dc7848e39e63" />
+      <Telemetry>
+        <PreviousWorkflowId value="604c38fb-8247-4753-9f66-cf8dc9731f30" />
+        <OriginWorkflowId value="83ed81d3-38fb-468a-ab9f-02b95bf2c2c7" />
+      </Telemetry>
+      <PlatformWorkflowId value="" />
+    </MetaInfo>
+    <Events>
+      <Enabled value="True" />
+    </Events>
+  </Properties>
+</AlteryxDocument>

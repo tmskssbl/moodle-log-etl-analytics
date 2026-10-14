@@ -47,6 +47,7 @@ def process(input_path, output_path, salt, delimiter=None,
                     row.pop(last)
                     row.pop(first)
                     row['username_ref'] = anonymize_value(full_name, salt)
+                    row['Neptun ID'] = anonymize_value(row['Neptun ID'], salt)
                     writer.writerow(row)
                     count += 1
         os.replace(temp_path, output_path)

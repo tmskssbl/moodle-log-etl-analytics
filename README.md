@@ -1,4 +1,5 @@
 Adatfeldolgozó infrastruktúra készítése a hallgatók előrehaladásának követésére és támogatására 
+
 A szakdolgozat célja olyan adatfeldolgozó infrastruktúra megtervezése és prototípusának elkészítése, amely különböző forrásokból származó adatok integrálását, feldolgozását és elemzését támogatja. A megoldás alkalmazási esettanulmányaként a felsőoktatásban keletkező tanulmányi és oktatási adatok szolgálnak, amelyek elemzése hozzájárulhat a hallgatók előrehaladásának jobb megértéséhez és támogatásához. 
 
 Feladatok: 

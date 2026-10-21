@@ -167,7 +167,6 @@ CREATE FUNCTION public.run_schema_load(p_batch_id bigint) RETURNS bigint
     LANGUAGE plpgsql
     AS $$
 BEGIN
-	CALL ingest_alteryx_clean(p_batch_id);
     CALL public.load_schema(p_batch_id);
     RETURN p_batch_id;
 END;

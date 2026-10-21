@@ -1,42 +1,4 @@
 --
--- Name: alteryx_clean_stage; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.alteryx_clean_stage (
-    clean_id bigint NOT NULL,
-    batch_id bigint NOT NULL,
-    source_row_number bigint NOT NULL,
-    event_time timestamp with time zone,
-    username_ref text,
-    affected_username_ref text,
-    subject_name text,
-    course_key text,
-    component text,
-    target_type text,
-    target_name text,
-    event_name text,
-    description text,
-    origin text,
-    ip_address_ref text,
-    ip_origin text
-);
-
-
---
--- Name: alteryx_clean_stage_clean_id_seq; Type: SEQUENCE; Schema: public; Owner: -
---
-
-ALTER TABLE public.alteryx_clean_stage ALTER COLUMN clean_id ADD GENERATED ALWAYS AS IDENTITY (
-    SEQUENCE NAME public.alteryx_clean_stage_clean_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1
-);
-
-
---
 -- Name: batches; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -103,13 +65,20 @@ ALTER TABLE public.batches ALTER COLUMN batch_id ADD GENERATED ALWAYS AS IDENTIT
 
 CREATE TABLE public.clean_data (
     clean_id bigint NOT NULL,
+    raw_id bigint,
     batch_id bigint NOT NULL,
+    source_file_id bigint,
     source_row_number bigint NOT NULL,
+    academic_year text,
+    semester text,
     event_time timestamp with time zone,
     username_ref text,
+    internal_user_id bigint,
     affected_username_ref text,
+    internal_aff_user_id bigint,
     subject_name text,
-    course_key text,
+    subject_key text,
+    internal_course_id bigint,
     component text,
     target_type text,
     target_name text,
@@ -137,38 +106,25 @@ ALTER TABLE public.clean_data ALTER COLUMN clean_id ADD GENERATED ALWAYS AS IDEN
 
 
 --
--- Name: course_batch_status; Type: TABLE; Schema: public; Owner: -
+-- Name: clean_participants_data; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.course_batch_status (
-    batch_id bigint NOT NULL,
-    subject_id bigint NOT NULL,
-    enrolled_users integer,
-    total_events integer,
-    active_weeks integer,
-    is_inactive boolean,
-    calculated_at timestamp with time zone DEFAULT now() NOT NULL,
-    course_key text,
-    course_version_id bigint NOT NULL,
-    activity_pattern text,
-    activity_pattern_reason text,
-    activity_peak_week_count integer,
-    activity_peak_to_avg_ratio numeric(12,6),
-    first_half_event_share numeric(12,6),
-    second_half_event_share numeric(12,6),
-    active_week_share numeric(12,6),
-    activity_intensity text,
-    activity_intensity_reason text,
-    total_events_per_enrolled_student numeric(12,6)
+CREATE TABLE public.clean_participants_data (
+    participant_id bigint NOT NULL,
+    username_ref text,
+    neptun_code text,
+    internal_course_id bigint,
+    course_code text,
+    course_type text
 );
 
 
 --
--- Name: course_batch_status_course_version_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: clean_participants_data_participant_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
-ALTER TABLE public.course_batch_status ALTER COLUMN course_version_id ADD GENERATED ALWAYS AS IDENTITY (
-    SEQUENCE NAME public.course_batch_status_course_version_id_seq
+ALTER TABLE public.clean_participants_data ALTER COLUMN participant_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.clean_participants_data_participant_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -178,18 +134,106 @@ ALTER TABLE public.course_batch_status ALTER COLUMN course_version_id ADD GENERA
 
 
 --
--- Name: course_enrollment_fact; Type: TABLE; Schema: public; Owner: -
+-- Name: clean_results_data; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.course_enrollment_fact (
-    user_id bigint NOT NULL,
-    enrolled_at timestamp with time zone,
-    unenrolled_at timestamp with time zone,
-    is_currently_enrolled boolean DEFAULT true NOT NULL,
-    source_event_count integer DEFAULT 0 NOT NULL,
-    calculated_at timestamp with time zone DEFAULT now() NOT NULL,
-    course_version_id bigint NOT NULL,
-    role_id integer
+CREATE TABLE public.clean_results_data (
+    clean_result_id bigint NOT NULL,
+    subject_key text,
+    academic_year text,
+    semester text,
+    username_ref text,
+    neptun_code text,
+    value text,
+    type text,
+    date date
+);
+
+
+--
+-- Name: clean_results_data_clean_result_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.clean_results_data ALTER COLUMN clean_result_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.clean_results_data_clean_result_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: clean_timetable_data; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.clean_timetable_data (
+    clean_timetable_id bigint NOT NULL,
+    academic_year text,
+    semester text,
+    start_time timestamp without time zone NOT NULL,
+    end_time timestamp without time zone NOT NULL,
+    week_number integer,
+    day_of_week text,
+    duration integer,
+    subject_key text,
+    subject_name text,
+    course_code text,
+    course_type text,
+    instructor text,
+    neptun_code text,
+    classroom text,
+    classroom_capacity integer,
+    timetable text,
+    timetable_code text,
+    intended_year text,
+    intended_semester text,
+    level text,
+    major text,
+    language text,
+    filename text,
+    CONSTRAINT timetable_time_check CHECK ((end_time > start_time))
+);
+
+
+--
+-- Name: clean_timetable_data_clean_timetable_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.clean_timetable_data ALTER COLUMN clean_timetable_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.clean_timetable_data_clean_timetable_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: course_groups; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.course_groups (
+    course_group_id bigint NOT NULL,
+    course_id bigint NOT NULL,
+    course_code text,
+    course_type text
+);
+
+
+--
+-- Name: course_groups_course_group_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.course_groups ALTER COLUMN course_group_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.course_groups_course_group_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
 );
 
 
@@ -198,7 +242,7 @@ CREATE TABLE public.course_enrollment_fact (
 --
 
 CREATE TABLE public.course_student_activity_summary (
-    course_version_id bigint NOT NULL,
+    course_id bigint NOT NULL,
     user_id bigint NOT NULL,
     total_events integer NOT NULL,
     active_weeks integer NOT NULL,
@@ -215,7 +259,7 @@ CREATE TABLE public.course_student_activity_summary (
 --
 
 CREATE TABLE public.course_weekly_activity (
-    course_version_id bigint NOT NULL,
+    course_id bigint NOT NULL,
     week_start timestamp with time zone NOT NULL,
     event_count integer NOT NULL,
     currently_enrolled_students integer,
@@ -233,31 +277,38 @@ CREATE TABLE public.course_weekly_activity (
 
 
 --
--- Name: csv_import; Type: TABLE; Schema: public; Owner: -
+-- Name: courses; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.csv_import (
-    source_row_number bigint NOT NULL,
-    course_name text,
-    event_time_raw text,
-    user_full_name text,
-    affected_user text,
-    event_context text,
-    component text,
-    event_name text,
-    description text,
-    origin text,
-    ip_address text,
-    ip_origin text
+CREATE TABLE public.courses (
+    subject_id bigint NOT NULL,
+    semester_id bigint NOT NULL,
+    internal_course_id bigint,
+    enrolled_users integer,
+    total_events integer,
+    active_weeks integer,
+    is_inactive boolean,
+    calculated_at timestamp with time zone DEFAULT now() NOT NULL,
+    course_id bigint NOT NULL,
+    activity_pattern text,
+    activity_pattern_reason text,
+    activity_peak_week_count integer,
+    activity_peak_to_avg_ratio numeric(12,6),
+    first_half_event_share numeric(12,6),
+    second_half_event_share numeric(12,6),
+    active_week_share numeric(12,6),
+    activity_intensity text,
+    activity_intensity_reason text,
+    total_events_per_enrolled_student numeric(12,6)
 );
 
 
 --
--- Name: csv_import_source_row_number_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: courses_course_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
-ALTER TABLE public.csv_import ALTER COLUMN source_row_number ADD GENERATED ALWAYS AS IDENTITY (
-    SEQUENCE NAME public.csv_import_source_row_number_seq
+ALTER TABLE public.courses ALTER COLUMN course_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.courses_course_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -369,12 +420,27 @@ ALTER TABLE public.dim_origin ALTER COLUMN origin_id ADD GENERATED ALWAYS AS IDE
 --
 
 CREATE TABLE public.dim_semester (
+    semester_id bigint NOT NULL,
+    source_file_id bigint NOT NULL,
     semester_code text NOT NULL,
-    academic_year text NOT NULL,
-    semester text NOT NULL,
-    start_date date,
-    end_date date,
-    batch_id bigint NOT NULL
+    academic_year text,
+    semester text,
+    start_date timestamp with time zone,
+    end_date timestamp with time zone
+);
+
+
+--
+-- Name: dim_semester_semester_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.dim_semester ALTER COLUMN semester_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.dim_semester_semester_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
 );
 
 
@@ -385,7 +451,13 @@ CREATE TABLE public.dim_semester (
 CREATE TABLE public.dim_subject (
     subject_id bigint NOT NULL,
     subject_name text,
+    subject_key text,
     subject_category text,
+    intended_year text,
+    intended_semester text,
+    level text,
+    major text,
+    language text,
     is_relevant boolean
 );
 
@@ -412,7 +484,7 @@ CREATE TABLE public.dim_target (
     target_id bigint NOT NULL,
     target_type text NOT NULL,
     target_name text,
-    parent_course_version_id bigint NOT NULL
+    parent_course_id bigint NOT NULL
 );
 
 
@@ -436,8 +508,10 @@ ALTER TABLE public.dim_target ALTER COLUMN target_id ADD GENERATED ALWAYS AS IDE
 
 CREATE TABLE public.dim_user (
     user_id bigint NOT NULL,
-    username_ref text CONSTRAINT dim_user_user_ref_not_null NOT NULL,
-    user_role text
+    username_ref text NOT NULL,
+    user_role text,
+    internal_user_id bigint,
+    neptun_code text
 );
 
 
@@ -456,27 +530,92 @@ ALTER TABLE public.dim_user ALTER COLUMN user_id ADD GENERATED ALWAYS AS IDENTIT
 
 
 --
+-- Name: enrollment_groups; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.enrollment_groups (
+    group_enrollment_id bigint NOT NULL,
+    enrollment_id bigint NOT NULL,
+    course_group_id bigint NOT NULL
+);
+
+
+--
+-- Name: enrollment_groups_group_enrollment_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.enrollment_groups ALTER COLUMN group_enrollment_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.enrollment_groups_group_enrollment_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: enrollments; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.enrollments (
+    enrollment_id bigint NOT NULL,
+    user_id bigint NOT NULL,
+    course_id bigint NOT NULL,
+    role_id integer,
+    enrolled_at timestamp with time zone,
+    unenrolled_at timestamp with time zone,
+    is_currently_enrolled boolean DEFAULT true NOT NULL,
+    source_event_count integer DEFAULT 0 NOT NULL,
+    calculated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
+-- Name: enrollments_enrollment_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.enrollments ALTER COLUMN enrollment_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.enrollments_enrollment_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
 -- Name: etl_rejected_rows; Type: TABLE; Schema: public; Owner: -
 --
 
 CREATE TABLE public.etl_rejected_rows (
     rejection_id bigint NOT NULL,
+    raw_id bigint,
+    source_file_id bigint,
     batch_id bigint NOT NULL,
     source_row_number bigint NOT NULL,
     event_time_raw text,
     username_ref text,
+    internal_user_id bigint,
+    raw_internal_user_id text,
     affected_username_ref text,
+    internal_aff_user_id bigint,
+    raw_internal_aff_user_id text,
     subject_name text,
-    course_key text,
+    subject_key text,
+    internal_course_id bigint,
+    raw_internal_course_id text,
     component text,
     target_type text,
     target_name text,
     event_name_raw text,
     origin text,
     ip_address_ref text,
+    description text,
     invalid_event_time boolean DEFAULT false NOT NULL,
     invalid_subject_name boolean DEFAULT false NOT NULL,
-    invalid_course_key boolean DEFAULT false NOT NULL,
+    invalid_subject_key boolean DEFAULT false NOT NULL,
     invalid_target_type boolean DEFAULT false NOT NULL,
     invalid_other_target boolean DEFAULT false NOT NULL,
     invalid_username boolean DEFAULT false NOT NULL,
@@ -496,19 +635,14 @@ CREATE TABLE public.etl_rejected_rows (
 -- Name: etl_rejected_rows_rejection_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
-CREATE SEQUENCE public.etl_rejected_rows_rejection_id_seq
+ALTER TABLE public.etl_rejected_rows ALTER COLUMN rejection_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.etl_rejected_rows_rejection_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
     NO MAXVALUE
-    CACHE 1;
-
-
---
--- Name: etl_rejected_rows_rejection_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
---
-
-ALTER SEQUENCE public.etl_rejected_rows_rejection_id_seq OWNED BY public.etl_rejected_rows.rejection_id;
+    CACHE 1
+);
 
 
 --
@@ -520,15 +654,17 @@ CREATE TABLE public.event_fact (
     clean_id bigint,
     batch_id bigint,
     event_time timestamp with time zone,
+    semester_id bigint,
     user_id bigint,
     affected_user_id bigint,
     subject_id bigint,
-    course_version_id bigint,
+    course_id bigint,
     component_id bigint,
     target_id bigint,
     event_name_id bigint,
     origin_id bigint,
-    address_id bigint
+    address_id bigint,
+    source_file_id bigint
 );
 
 
@@ -599,6 +735,7 @@ CREATE TABLE public.raw_source_files (
     ingestion_started_at timestamp with time zone,
     ingestion_finished_at timestamp with time zone,
     ingestion_error text,
+    batch_id bigint,
     CONSTRAINT chk_raw_ingestion_status CHECK ((ingestion_status = ANY (ARRAY['registered'::text, 'importing'::text, 'completed'::text, 'failed'::text]))),
     CONSTRAINT chk_sha256_lowercase CHECK (((sha256)::text = lower((sha256)::text)))
 );
@@ -619,11 +756,39 @@ ALTER TABLE public.raw_source_files ALTER COLUMN source_file_id ADD GENERATED AL
 
 
 --
+-- Name: results; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.results (
+    result_id bigint NOT NULL,
+    course_id bigint NOT NULL,
+    user_id bigint NOT NULL,
+    value text,
+    type text,
+    date date
+);
+
+
+--
+-- Name: results_result_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.results ALTER COLUMN result_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.results_result_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
 -- Name: student_course_component_activity; Type: TABLE; Schema: public; Owner: -
 --
 
 CREATE TABLE public.student_course_component_activity (
-    course_version_id bigint NOT NULL,
+    course_id bigint NOT NULL,
     user_id bigint NOT NULL,
     day_start timestamp with time zone NOT NULL,
     component_id bigint NOT NULL,
@@ -633,7 +798,11 @@ CREATE TABLE public.student_course_component_activity (
     active_days integer,
     first_event_time timestamp with time zone,
     last_event_time timestamp with time zone,
-    calculated_at timestamp with time zone DEFAULT now() NOT NULL
+    calculated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT scca_active_days_check CHECK (((active_days >= 0) AND (active_days <= 1))),
+    CONSTRAINT scca_distinct_event_names_check CHECK (((distinct_event_names >= 0) AND (distinct_event_names <= event_count))),
+    CONSTRAINT scca_event_count_check CHECK ((event_count >= 0)),
+    CONSTRAINT scca_event_time_check CHECK ((first_event_time <= last_event_time))
 );
 
 
@@ -658,9 +827,38 @@ CREATE TABLE public.target_activity_summary (
 
 
 --
--- Name: etl_rejected_rows rejection_id; Type: DEFAULT; Schema: public; Owner: -
+-- Name: timetable; Type: TABLE; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.etl_rejected_rows ALTER COLUMN rejection_id SET DEFAULT nextval('public.etl_rejected_rows_rejection_id_seq'::regclass);
+CREATE TABLE public.timetable (
+    timetable_id bigint NOT NULL,
+    clean_timetable_id bigint,
+    course_id bigint,
+    course_group_id bigint,
+    start_time timestamp without time zone NOT NULL,
+    end_time timestamp without time zone NOT NULL,
+    week_number integer,
+    day_of_week text,
+    duration integer,
+    instructor text,
+    neptun_code text,
+    classroom text,
+    classroom_capacity integer,
+    CONSTRAINT timetable_time_bound_check CHECK ((end_time > start_time))
+);
+
+
+--
+-- Name: timetable_timetable_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.timetable ALTER COLUMN timetable_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.timetable_timetable_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
 
 

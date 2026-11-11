@@ -23,6 +23,19 @@ $$;
 
 
 --
+-- Name: create_batch(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.create_batch() RETURNS bigint
+    LANGUAGE sql
+    AS $$
+    INSERT INTO public.batches (status, current_step, load_started_at, updated_at)
+    VALUES ('created', 'batch_created', clock_timestamp(), clock_timestamp())
+    RETURNING batch_id;
+$$;
+
+
+--
 -- Name: create_batch(bigint); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -59,25 +72,10 @@ BEGIN
                 ERRCODE = '22023';
     END IF;
 
-    -- Create a new ETL processing batch.
-    INSERT INTO public.batches (
-        source_file_id,
-        source_file,
-        status,
-        current_step,
-        load_started_at,
-        updated_at
-    )
-    VALUES (
-        p_source_file_id,
-        v_source_file,
-        'created',
-        'batch_created',
-        clock_timestamp(),
-        clock_timestamp()
-    )
-    RETURNING batch_id
-    INTO v_batch_id;
+    v_batch_id := public.create_batch();
+
+    INSERT INTO public.batch_source_files (batch_id, source_file_id)
+    VALUES (v_batch_id, p_source_file_id);
 
     RETURN QUERY
     SELECT
@@ -105,27 +103,94 @@ BEGIN
                 ERRCODE = '22023';
     END IF;
 
-    INSERT INTO public.batches (
-        source_file,
-        status,
-        current_step,
-        load_started_at,
-        updated_at
-    )
-    VALUES (
-        p_source_file,
-        'created',
-        'batch_created',
-        clock_timestamp(),
-        clock_timestamp()
-    )
-    RETURNING batch_id
-    INTO v_batch_id;
+    v_batch_id := public.create_batch();
 
     RETURN QUERY
     SELECT
         v_batch_id,
         p_source_file;
+END;
+$$;
+
+
+--
+-- Claim one Moodle processing attempt after raw ingestion completes.
+--
+CREATE FUNCTION public.claim_moodle_batch(p_source_file_id bigint) RETURNS bigint
+    LANGUAGE plpgsql
+    AS $$
+DECLARE
+    v_batch_id bigint;
+BEGIN
+    -- Serialize claims for the same file, including retries after a failure.
+    PERFORM 1
+    FROM public.raw_source_files AS f
+    WHERE f.source_file_id = p_source_file_id
+      AND f.ingestion_status = 'completed'
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Source file % does not exist or raw ingestion is incomplete', p_source_file_id
+            USING ERRCODE = '22023';
+    END IF;
+
+    IF EXISTS (
+        SELECT 1
+        FROM public.batch_source_files AS link
+        JOIN public.batches AS b ON b.batch_id = link.batch_id
+        WHERE link.source_file_id = p_source_file_id
+          AND b.status IN ('created', 'loading', 'processing', 'completed')
+    ) THEN
+        RETURN NULL;
+    END IF;
+
+    SELECT created_batch_id INTO STRICT v_batch_id
+    FROM public.create_batch(p_source_file_id);
+
+    RETURN v_batch_id;
+END;
+$$;
+
+
+--
+-- Claim a processing batch for an already-staged supplementary file.
+--
+CREATE FUNCTION public.claim_supplementary_batch(p_supplementary_file_id bigint) RETURNS bigint
+    LANGUAGE plpgsql
+    AS $$
+DECLARE
+    v_clean_count integer;
+    v_batch_id bigint;
+BEGIN
+    -- Serialize processing claims for a staged file.
+    SELECT f.clean_output_row_count
+    INTO v_clean_count
+    FROM public.supplementary_source_files AS f
+    WHERE f.supplementary_file_id = p_supplementary_file_id
+      AND f.ingestion_status = 'completed'
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Supplementary file % does not exist or raw staging is incomplete',
+            p_supplementary_file_id USING ERRCODE = '22023';
+    END IF;
+
+    IF v_clean_count IS NOT NULL OR EXISTS (
+        SELECT 1
+        FROM public.batch_supplementary_files AS link
+        JOIN public.batches AS b ON b.batch_id = link.batch_id
+        WHERE link.supplementary_file_id = p_supplementary_file_id
+          AND b.status IN ('created', 'loading', 'processing', 'completed')
+    ) THEN
+        RETURN NULL;
+    END IF;
+
+    v_batch_id := public.create_batch();
+
+    INSERT INTO public.batch_supplementary_files (batch_id, supplementary_file_id)
+    VALUES (v_batch_id, p_supplementary_file_id);
+
+    RETURN v_batch_id;
 END;
 $$;
 
@@ -248,5 +313,3 @@ BEGIN
     RETURN p_batch_id;
 END;
 $$;
-
-

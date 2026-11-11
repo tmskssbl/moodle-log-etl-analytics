@@ -4,7 +4,6 @@
 
 CREATE TABLE public.batches (
     batch_id bigint NOT NULL,
-    source_file text NOT NULL,
     load_started_at timestamp with time zone DEFAULT now() CONSTRAINT batches_loaded_at_not_null NOT NULL,
     raw_row_count integer,
     clean_row_count integer,
@@ -18,7 +17,6 @@ CREATE TABLE public.batches (
     error_hint text,
     error_context text,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    source_file_id bigint,
     CONSTRAINT batches_clean_row_count_check CHECK (((clean_row_count IS NULL) OR (clean_row_count >= 0))),
     CONSTRAINT batches_invalid_row_count_check CHECK ((invalid_row_count >= 0)),
     CONSTRAINT batches_raw_row_count_check CHECK (((raw_row_count IS NULL) OR (raw_row_count >= 0))),
@@ -60,10 +58,10 @@ ALTER TABLE public.batches ALTER COLUMN batch_id ADD GENERATED ALWAYS AS IDENTIT
 
 
 --
--- Name: clean_data; Type: TABLE; Schema: public; Owner: -
+-- Name: clean_logs_data; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.clean_data (
+CREATE TABLE public.clean_logs_data (
     clean_id bigint NOT NULL,
     raw_id bigint,
     batch_id bigint NOT NULL,
@@ -95,7 +93,7 @@ CREATE TABLE public.clean_data (
 -- Name: clean_data_clean_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
-ALTER TABLE public.clean_data ALTER COLUMN clean_id ADD GENERATED ALWAYS AS IDENTITY (
+ALTER TABLE public.clean_logs_data ALTER COLUMN clean_id ADD GENERATED ALWAYS AS IDENTITY (
     SEQUENCE NAME public.clean_data_clean_id_seq
     START WITH 1
     INCREMENT BY 1
@@ -115,7 +113,11 @@ CREATE TABLE public.clean_participants_data (
     neptun_code text,
     internal_course_id bigint,
     course_code text,
-    course_type text
+    course_type text,
+    supplementary_file_id bigint,
+    source_row_number bigint,
+    source_item_number integer,
+    batch_id bigint NOT NULL
 );
 
 
@@ -146,7 +148,11 @@ CREATE TABLE public.clean_results_data (
     neptun_code text,
     value text,
     type text,
-    date date
+    date date,
+    supplementary_file_id bigint,
+    source_row_number bigint,
+    source_item_number integer,
+    batch_id bigint NOT NULL
 );
 
 
@@ -193,6 +199,10 @@ CREATE TABLE public.clean_timetable_data (
     major text,
     language text,
     filename text,
+    supplementary_file_id bigint,
+    source_row_number bigint,
+    source_item_number integer,
+    batch_id bigint NOT NULL,
     CONSTRAINT timetable_time_check CHECK ((end_time > start_time))
 );
 
@@ -445,38 +455,6 @@ ALTER TABLE public.dim_semester ALTER COLUMN semester_id ADD GENERATED ALWAYS AS
 
 
 --
--- Name: dim_subject; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.dim_subject (
-    subject_id bigint NOT NULL,
-    subject_name text,
-    subject_key text,
-    subject_category text,
-    intended_year text,
-    intended_semester text,
-    level text,
-    major text,
-    language text,
-    is_relevant boolean
-);
-
-
---
--- Name: dim_subject_subject_id_seq; Type: SEQUENCE; Schema: public; Owner: -
---
-
-ALTER TABLE public.dim_subject ALTER COLUMN subject_id ADD GENERATED ALWAYS AS IDENTITY (
-    SEQUENCE NAME public.dim_subject_subject_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1
-);
-
-
---
 -- Name: dim_target; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -683,10 +661,10 @@ ALTER TABLE public.event_fact ALTER COLUMN event_id ADD GENERATED ALWAYS AS IDEN
 
 
 --
--- Name: raw_data; Type: TABLE; Schema: public; Owner: -
+-- Name: raw_logs_data; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.raw_data (
+CREATE TABLE public.raw_logs_data (
     raw_id bigint NOT NULL,
     source_file_id bigint NOT NULL,
     source_row_number bigint NOT NULL,
@@ -709,7 +687,7 @@ CREATE TABLE public.raw_data (
 -- Name: raw_data_raw_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
-ALTER TABLE public.raw_data ALTER COLUMN raw_id ADD GENERATED ALWAYS AS IDENTITY (
+ALTER TABLE public.raw_logs_data ALTER COLUMN raw_id ADD GENERATED ALWAYS AS IDENTITY (
     SEQUENCE NAME public.raw_data_raw_id_seq
     START WITH 1
     INCREMENT BY 1
@@ -735,7 +713,6 @@ CREATE TABLE public.raw_source_files (
     ingestion_started_at timestamp with time zone,
     ingestion_finished_at timestamp with time zone,
     ingestion_error text,
-    batch_id bigint,
     CONSTRAINT chk_raw_ingestion_status CHECK ((ingestion_status = ANY (ARRAY['registered'::text, 'importing'::text, 'completed'::text, 'failed'::text]))),
     CONSTRAINT chk_sha256_lowercase CHECK (((sha256)::text = lower((sha256)::text)))
 );
@@ -752,6 +729,59 @@ ALTER TABLE public.raw_source_files ALTER COLUMN source_file_id ADD GENERATED AL
     NO MINVALUE
     NO MAXVALUE
     CACHE 1
+);
+
+
+--
+-- Supplementary source registration and raw rows.
+--
+
+CREATE TABLE public.supplementary_source_files (
+    supplementary_file_id bigint GENERATED ALWAYS AS IDENTITY,
+    source_type text NOT NULL CHECK (source_type IN ('participants', 'results', 'timetable')),
+    original_filename text NOT NULL,
+    archive_path text NOT NULL,
+    sha256 character(64) NOT NULL CHECK (sha256 ~ '^[0-9a-f]{64}$'),
+    file_size_bytes bigint NOT NULL CHECK (file_size_bytes >= 0),
+    registered_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    ingestion_status text NOT NULL DEFAULT 'registered'
+        CHECK (ingestion_status IN ('registered', 'importing', 'completed', 'failed')),
+    imported_row_count integer CHECK (imported_row_count >= 0),
+    clean_output_row_count integer CHECK (clean_output_row_count >= 0),
+    ingestion_started_at timestamptz,
+    ingestion_finished_at timestamptz,
+    ingestion_error text
+);
+
+CREATE TABLE public.batch_source_files (
+    batch_id bigint NOT NULL,
+    source_file_id bigint NOT NULL
+);
+
+CREATE TABLE public.batch_supplementary_files (
+    batch_id bigint NOT NULL,
+    supplementary_file_id bigint NOT NULL
+);
+
+CREATE TABLE public.raw_participants_data (
+    supplementary_file_id bigint NOT NULL,
+    source_row_number bigint NOT NULL CHECK (source_row_number > 0),
+    payload jsonb NOT NULL CHECK (jsonb_typeof(payload) = 'object'),
+    rejection_reason text
+);
+
+CREATE TABLE public.raw_results_data (
+    supplementary_file_id bigint NOT NULL,
+    source_row_number bigint NOT NULL CHECK (source_row_number > 0),
+    payload jsonb NOT NULL CHECK (jsonb_typeof(payload) = 'object'),
+    rejection_reason text
+);
+
+CREATE TABLE public.raw_timetable_data (
+    supplementary_file_id bigint NOT NULL,
+    source_row_number bigint NOT NULL CHECK (source_row_number > 0),
+    payload jsonb NOT NULL CHECK (jsonb_typeof(payload) = 'object'),
+    rejection_reason text
 );
 
 
@@ -803,6 +833,38 @@ CREATE TABLE public.student_course_component_activity (
     CONSTRAINT scca_distinct_event_names_check CHECK (((distinct_event_names >= 0) AND (distinct_event_names <= event_count))),
     CONSTRAINT scca_event_count_check CHECK ((event_count >= 0)),
     CONSTRAINT scca_event_time_check CHECK ((first_event_time <= last_event_time))
+);
+
+
+--
+-- Name: subjects; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.subjects (
+    subject_id bigint NOT NULL,
+    subject_name text,
+    subject_key text,
+    subject_category text,
+    intended_year text,
+    intended_semester text,
+    level text,
+    major text,
+    language text,
+    is_relevant boolean
+);
+
+
+--
+-- Name: subjects_subject_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.subjects ALTER COLUMN subject_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.subjects_subject_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
 );
 
 
@@ -860,5 +922,3 @@ ALTER TABLE public.timetable ALTER COLUMN timetable_id ADD GENERATED ALWAYS AS I
     NO MAXVALUE
     CACHE 1
 );
-
-

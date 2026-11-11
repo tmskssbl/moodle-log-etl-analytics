@@ -1,0 +1,585 @@
+<?xml version="1.0"?>
+<AlteryxDocument yxmdVer="2025.2" RunE2="T">
+  <Nodes>
+    <Node ToolID="1">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.Directory.Directory">
+        <Position x="186" y="102" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Directory>D:\itk\Szakdolgozat\Datasources\Landing</Directory>
+          <FileSpec>*.*</FileSpec>
+          <IncludeSubDirs value="False" />
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText>dir D:\itk\Szakdolgozat\Datasources\Landing\*.*</DefaultAnnotationText>
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="FullPath" size="32767" type="V_WString" />
+            <Field name="Directory" size="32767" type="V_WString" />
+            <Field name="FileName" size="260" type="V_WString" />
+            <Field name="ShortFileName" size="14" type="V_WString" />
+            <Field name="CreationTime" size="19" type="DateTime" />
+            <Field name="LastAccessTime" size="19" type="DateTime" />
+            <Field name="LastWriteTime" size="19" type="DateTime" />
+            <Field name="Size" type="Int64" />
+            <Field name="AttributeArchive" type="Bool" />
+            <Field name="AttributeCompressed" type="Bool" />
+            <Field name="AttributeEncrypted" type="Bool" />
+            <Field name="AttributeHidden" type="Bool" />
+            <Field name="AttributeNormal" type="Bool" />
+            <Field name="AttributeOffline" type="Bool" />
+            <Field name="AttributeReadonly" type="Bool" />
+            <Field name="AttributeReparsePoint" type="Bool" />
+            <Field name="AttributeSparseFile" type="Bool" />
+            <Field name="AttributeSystem" type="Bool" />
+            <Field name="AttributeTemporary" type="Bool" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDirectory" />
+    </Node>
+    <Node ToolID="4">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+        <Position x="354" y="102" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <FormulaFields>
+            <FormulaField expression="IF REGEX_Match([FileName], &quot;^logs_.+_hash\.csv$&quot;) THEN &quot;moodle_logs&quot;&#xA;ELSEIF REGEX_Match([FileName], &quot;^courseid_[0-9]+_participants_hash\.csv$&quot;) THEN &quot;participants&quot;&#xA;ELSEIF REGEX_Match([FileName], &quot;^.+_[0-9]{4}[12]_eredmenyek_hash\.csv$&quot;) THEN &quot;results&quot;&#xA;ELSEIF REGEX_Match([FileName], &quot;^itk_orarend_[0-9]{4}_[12]felev\.xlsx$&quot;) THEN &quot;timetable&quot;&#xA;ELSE &quot;unknown&quot;&#xA;ENDIF" field="source_type" size="1073741823" type="V_WString" enabled="true" />
+          </FormulaFields>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText>source_type = IF REGEX_Match([FileName], "^logs_.+_hash\.csv$") THEN "moodle_log...</DefaultAnnotationText>
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="FullPath" size="32767" type="V_WString" />
+            <Field name="Directory" size="32767" type="V_WString" />
+            <Field name="FileName" size="260" type="V_WString" />
+            <Field name="Size" type="Int64" />
+            <Field name="source_type" size="1073741823" source="Formula: IF REGEX_Match([FileName], &quot;^logs_.+_hash\.csv$&quot;) THEN &quot;moodle_logs&quot;&#xA;ELSEIF REGEX_Match([FileName], &quot;^courseid_[0-9]+_participants_hash\.csv$&quot;) THEN &quot;participants&quot;&#xA;ELSEIF REGEX_Match([FileName], &quot;^.+_[0-9]{4}[12]_eredmenyek_hash\.csv$&quot;) THEN &quot;results&quot;&#xA;ELSEIF REGEX_Match([FileName], &quot;^itk_orarend_[0-9]{4}_[12]felev\.xlsx$&quot;) THEN &quot;timetable&quot;&#xA;ELSE &quot;unknown&quot;&#xA;ENDIF" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+    </Node>
+    <Node ToolID="5">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
+        <Position x="270" y="102" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <OrderChanged value="False" />
+          <CommaDecimal value="False" />
+          <SelectFields>
+            <SelectField field="FullPath" selected="True" />
+            <SelectField field="Directory" selected="True" />
+            <SelectField field="FileName" selected="True" />
+            <SelectField field="Size" selected="True" />
+            <SelectField field="*Unknown" selected="False" />
+          </SelectFields>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="FullPath" size="32767" type="V_WString" />
+            <Field name="Directory" size="32767" type="V_WString" />
+            <Field name="FileName" size="260" type="V_WString" />
+            <Field name="Size" type="Int64" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
+    </Node>
+    <Node ToolID="7">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
+        <Position x="450" y="102" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Mode>Simple</Mode>
+          <Simple>
+            <Operator>=</Operator>
+            <Field>source_type</Field>
+            <Operands>
+              <IgnoreTimeInDateTime>True</IgnoreTimeInDateTime>
+              <DateType>fixed</DateType>
+              <PeriodDate>2026-11-08 03:15:11</PeriodDate>
+              <PeriodType>
+              </PeriodType>
+              <PeriodCount>0</PeriodCount>
+              <StartDate>2026-11-08 03:15:11</StartDate>
+              <EndDate>2026-11-08 03:15:11</EndDate>
+              <Operand>moodle_logs</Operand>
+            </Operands>
+          </Simple>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText>[source_type] = "moodle_logs"</DefaultAnnotationText>
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="True">
+          <RecordInfo>
+            <Field name="FullPath" size="32767" type="V_WString" />
+            <Field name="Directory" size="32767" type="V_WString" />
+            <Field name="FileName" size="260" type="V_WString" />
+            <Field name="Size" type="Int64" />
+            <Field name="source_type" size="1073741823" source="Formula: IF REGEX_Match([FileName], &quot;^logs_.+_hash\.csv$&quot;) THEN &quot;moodle_logs&quot;&#xA;ELSEIF REGEX_Match([FileName], &quot;^courseid_[0-9]+_participants_hash\.csv$&quot;) THEN &quot;participants&quot;&#xA;ELSEIF REGEX_Match([FileName], &quot;^.+_[0-9]{4}[12]_eredmenyek_hash\.csv$&quot;) THEN &quot;results&quot;&#xA;ELSEIF REGEX_Match([FileName], &quot;^itk_orarend_[0-9]{4}_[12]felev\.xlsx$&quot;) THEN &quot;timetable&quot;&#xA;ELSE &quot;unknown&quot;&#xA;ENDIF" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+        <MetaInfo connection="False">
+          <RecordInfo>
+            <Field name="FullPath" size="32767" type="V_WString" />
+            <Field name="Directory" size="32767" type="V_WString" />
+            <Field name="FileName" size="260" type="V_WString" />
+            <Field name="Size" type="Int64" />
+            <Field name="source_type" size="1073741823" source="Formula: IF REGEX_Match([FileName], &quot;^logs_.+_hash\.csv$&quot;) THEN &quot;moodle_logs&quot;&#xA;ELSEIF REGEX_Match([FileName], &quot;^courseid_[0-9]+_participants_hash\.csv$&quot;) THEN &quot;participants&quot;&#xA;ELSEIF REGEX_Match([FileName], &quot;^.+_[0-9]{4}[12]_eredmenyek_hash\.csv$&quot;) THEN &quot;results&quot;&#xA;ELSEIF REGEX_Match([FileName], &quot;^itk_orarend_[0-9]{4}_[12]felev\.xlsx$&quot;) THEN &quot;timetable&quot;&#xA;ELSE &quot;unknown&quot;&#xA;ENDIF" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFilter" />
+    </Node>
+    <Node ToolID="8">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
+        <Position x="558" y="114" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Mode>Simple</Mode>
+          <Simple>
+            <Operator>=</Operator>
+            <Field>source_type</Field>
+            <Operands>
+              <IgnoreTimeInDateTime>True</IgnoreTimeInDateTime>
+              <DateType>fixed</DateType>
+              <PeriodDate>2026-11-08 03:15:26</PeriodDate>
+              <PeriodType>
+              </PeriodType>
+              <PeriodCount>0</PeriodCount>
+              <Operand>participants</Operand>
+              <StartDate>2026-11-08 03:15:26</StartDate>
+              <EndDate>2026-11-08 03:15:26</EndDate>
+            </Operands>
+          </Simple>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText>[source_type] = participants</DefaultAnnotationText>
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="True">
+          <RecordInfo>
+            <Field name="FullPath" size="32767" type="V_WString" />
+            <Field name="Directory" size="32767" type="V_WString" />
+            <Field name="FileName" size="260" type="V_WString" />
+            <Field name="Size" type="Int64" />
+            <Field name="source_type" size="1073741823" source="Formula: IF REGEX_Match([FileName], &quot;^logs_.+_hash\.csv$&quot;) THEN &quot;moodle_logs&quot;&#xA;ELSEIF REGEX_Match([FileName], &quot;^courseid_[0-9]+_participants_hash\.csv$&quot;) THEN &quot;participants&quot;&#xA;ELSEIF REGEX_Match([FileName], &quot;^.+_[0-9]{4}[12]_eredmenyek_hash\.csv$&quot;) THEN &quot;results&quot;&#xA;ELSEIF REGEX_Match([FileName], &quot;^itk_orarend_[0-9]{4}_[12]felev\.xlsx$&quot;) THEN &quot;timetable&quot;&#xA;ELSE &quot;unknown&quot;&#xA;ENDIF" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+        <MetaInfo connection="False">
+          <RecordInfo>
+            <Field name="FullPath" size="32767" type="V_WString" />
+            <Field name="Directory" size="32767" type="V_WString" />
+            <Field name="FileName" size="260" type="V_WString" />
+            <Field name="Size" type="Int64" />
+            <Field name="source_type" size="1073741823" source="Formula: IF REGEX_Match([FileName], &quot;^logs_.+_hash\.csv$&quot;) THEN &quot;moodle_logs&quot;&#xA;ELSEIF REGEX_Match([FileName], &quot;^courseid_[0-9]+_participants_hash\.csv$&quot;) THEN &quot;participants&quot;&#xA;ELSEIF REGEX_Match([FileName], &quot;^.+_[0-9]{4}[12]_eredmenyek_hash\.csv$&quot;) THEN &quot;results&quot;&#xA;ELSEIF REGEX_Match([FileName], &quot;^itk_orarend_[0-9]{4}_[12]felev\.xlsx$&quot;) THEN &quot;timetable&quot;&#xA;ELSE &quot;unknown&quot;&#xA;ENDIF" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFilter" />
+    </Node>
+    <Node ToolID="9">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
+        <Position x="666" y="126" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Mode>Simple</Mode>
+          <Simple>
+            <Operator>=</Operator>
+            <Field>source_type</Field>
+            <Operands>
+              <IgnoreTimeInDateTime>True</IgnoreTimeInDateTime>
+              <DateType>fixed</DateType>
+              <PeriodDate>2026-11-08 03:15:40</PeriodDate>
+              <PeriodType>
+              </PeriodType>
+              <PeriodCount>0</PeriodCount>
+              <Operand>results</Operand>
+              <StartDate>2026-11-08 03:15:40</StartDate>
+              <EndDate>2026-11-08 03:15:40</EndDate>
+            </Operands>
+          </Simple>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText>[source_type] = "results"</DefaultAnnotationText>
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="True">
+          <RecordInfo>
+            <Field name="FullPath" size="32767" type="V_WString" />
+            <Field name="Directory" size="32767" type="V_WString" />
+            <Field name="FileName" size="260" type="V_WString" />
+            <Field name="Size" type="Int64" />
+            <Field name="source_type" size="1073741823" source="Formula: IF REGEX_Match([FileName], &quot;^logs_.+_hash\.csv$&quot;) THEN &quot;moodle_logs&quot;&#xA;ELSEIF REGEX_Match([FileName], &quot;^courseid_[0-9]+_participants_hash\.csv$&quot;) THEN &quot;participants&quot;&#xA;ELSEIF REGEX_Match([FileName], &quot;^.+_[0-9]{4}[12]_eredmenyek_hash\.csv$&quot;) THEN &quot;results&quot;&#xA;ELSEIF REGEX_Match([FileName], &quot;^itk_orarend_[0-9]{4}_[12]felev\.xlsx$&quot;) THEN &quot;timetable&quot;&#xA;ELSE &quot;unknown&quot;&#xA;ENDIF" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+        <MetaInfo connection="False">
+          <RecordInfo>
+            <Field name="FullPath" size="32767" type="V_WString" />
+            <Field name="Directory" size="32767" type="V_WString" />
+            <Field name="FileName" size="260" type="V_WString" />
+            <Field name="Size" type="Int64" />
+            <Field name="source_type" size="1073741823" source="Formula: IF REGEX_Match([FileName], &quot;^logs_.+_hash\.csv$&quot;) THEN &quot;moodle_logs&quot;&#xA;ELSEIF REGEX_Match([FileName], &quot;^courseid_[0-9]+_participants_hash\.csv$&quot;) THEN &quot;participants&quot;&#xA;ELSEIF REGEX_Match([FileName], &quot;^.+_[0-9]{4}[12]_eredmenyek_hash\.csv$&quot;) THEN &quot;results&quot;&#xA;ELSEIF REGEX_Match([FileName], &quot;^itk_orarend_[0-9]{4}_[12]felev\.xlsx$&quot;) THEN &quot;timetable&quot;&#xA;ELSE &quot;unknown&quot;&#xA;ENDIF" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFilter" />
+    </Node>
+    <Node ToolID="10">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
+        <Position x="774" y="138" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Mode>Simple</Mode>
+          <Simple>
+            <Operator>=</Operator>
+            <Field>source_type</Field>
+            <Operands>
+              <IgnoreTimeInDateTime>True</IgnoreTimeInDateTime>
+              <DateType>fixed</DateType>
+              <PeriodDate>2026-11-08 03:17:10</PeriodDate>
+              <PeriodType>
+              </PeriodType>
+              <PeriodCount>0</PeriodCount>
+              <StartDate>2026-11-08 03:17:10</StartDate>
+              <EndDate>2026-11-08 03:17:10</EndDate>
+              <Operand>timetable</Operand>
+            </Operands>
+          </Simple>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText>[source_type] = "timetable"</DefaultAnnotationText>
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="True">
+          <RecordInfo>
+            <Field name="FullPath" size="32767" type="V_WString" />
+            <Field name="Directory" size="32767" type="V_WString" />
+            <Field name="FileName" size="260" type="V_WString" />
+            <Field name="Size" type="Int64" />
+            <Field name="source_type" size="1073741823" source="Formula: IF REGEX_Match([FileName], &quot;^logs_.+_hash\.csv$&quot;) THEN &quot;moodle_logs&quot;&#xA;ELSEIF REGEX_Match([FileName], &quot;^courseid_[0-9]+_participants_hash\.csv$&quot;) THEN &quot;participants&quot;&#xA;ELSEIF REGEX_Match([FileName], &quot;^.+_[0-9]{4}[12]_eredmenyek_hash\.csv$&quot;) THEN &quot;results&quot;&#xA;ELSEIF REGEX_Match([FileName], &quot;^itk_orarend_[0-9]{4}_[12]felev\.xlsx$&quot;) THEN &quot;timetable&quot;&#xA;ELSE &quot;unknown&quot;&#xA;ENDIF" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+        <MetaInfo connection="False">
+          <RecordInfo>
+            <Field name="FullPath" size="32767" type="V_WString" />
+            <Field name="Directory" size="32767" type="V_WString" />
+            <Field name="FileName" size="260" type="V_WString" />
+            <Field name="Size" type="Int64" />
+            <Field name="source_type" size="1073741823" source="Formula: IF REGEX_Match([FileName], &quot;^logs_.+_hash\.csv$&quot;) THEN &quot;moodle_logs&quot;&#xA;ELSEIF REGEX_Match([FileName], &quot;^courseid_[0-9]+_participants_hash\.csv$&quot;) THEN &quot;participants&quot;&#xA;ELSEIF REGEX_Match([FileName], &quot;^.+_[0-9]{4}[12]_eredmenyek_hash\.csv$&quot;) THEN &quot;results&quot;&#xA;ELSEIF REGEX_Match([FileName], &quot;^itk_orarend_[0-9]{4}_[12]felev\.xlsx$&quot;) THEN &quot;timetable&quot;&#xA;ELSE &quot;unknown&quot;&#xA;ENDIF" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFilter" />
+    </Node>
+    <Node ToolID="12">
+      <GuiSettings Plugin="JupyterCode">
+        <Position x="546" y="18" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Notebook><![CDATA[{"cells":[{"cell_type":"markdown","metadata":{"ayx":{"cell_css":"border: 3px solid #357; margin: 4px; background: #fbffff","contents_keyword":"Alteryx.help()","label":"info"}},"source":["Run `Alteryx.help()` for info about useful functions.  \n","i.e., `Alteryx.read(\"#1\")`, `Alteryx.write(df,1)`, `Alteryx.getWorkflowConstant(\"Engine.WorkflowDirectory\")`"]},{"cell_type":"code","execution_count":1,"metadata":{"ayx":{"cell_css":"border: 1px solid #58a; margin: 2px;","contents_keyword":"installPackages","label":"deps"},"execution":{"iopub.execute_input":"2026-11-08T03:04:00.493317Z","iopub.status.busy":"2026-11-08T03:04:00.491773Z","iopub.status.idle":"2026-11-08T03:04:11.942257Z","shell.execute_reply":"2026-11-08T03:04:11.938226Z"}},"outputs":[],"source":["from ayx import Alteryx\n","from pathlib import Path\n","import subprocess\n","\n","files = Alteryx.read(\"#1\")\n","paths = files[\"FullPath\"].dropna().drop_duplicates().tolist()\n","\n","if paths:\n","    scripts = Path(r\"D:\\itk\\Szakdolgozat\\Scripts\")\n","    python = scripts / \".venv\" / \"Scripts\" / \"python.exe\"\n","    loader = scripts / \"ingestion\" / \"ingest_logs.py\"\n","\n","    subprocess.run([str(python), str(loader), *paths], check=True)\n","\n","Alteryx.write(files, 1)"]},{"cell_type":"code","execution_count":2,"metadata":{"execution":{"iopub.execute_input":"2026-11-08T02:23:37.182499Z","iopub.status.busy":"2026-11-08T02:23:37.180240Z","iopub.status.idle":"2026-11-08T02:23:37.197704Z","shell.execute_reply":"2026-11-08T02:23:37.193695Z"}},"outputs":[],"source":[]}],"metadata":{"kernelspec":{"display_name":"designerbasetools_venv","language":"python","name":"designerbasetools_venv"},"language_info":{"codemirror_mode":{"name":"ipython","version":3},"file_extension":".py","mimetype":"text/x-python","name":"python","nbconvert_exporter":"python","pygments_lexer":"ipython3","version":"3.10.18"}},"nbformat":4,"nbformat_minor":2}]]></Notebook>
+          <WorkflowName>d:\program files\alteryx\bin\new workflow2</WorkflowName>
+          <JupyterProduction>false</JupyterProduction>
+          <vEnvName>designerbasetools_venv</vEnvName>
+          <DefaultVenv>1</DefaultVenv>
+          <productionModeScript>#################################
+from ayx import Alteryx
+from pathlib import Path
+import subprocess
+
+files = Alteryx.read("#1")
+paths = files["FullPath"].dropna().drop_duplicates().tolist()
+
+if paths:
+    scripts = Path(r"D:\itk\Szakdolgozat\Scripts")
+    python = scripts / ".venv" / "Scripts" / "python.exe"
+    loader = scripts / "ingestion" / "ingest_logs.py"
+
+    subprocess.run([str(python), str(loader), *paths], check=True)
+
+Alteryx.write(files, 1)
+
+
+#################################
+from ayx import Alteryx
+
+</productionModeScript>
+          <Port>53287</Port>
+          <JupyterGuidDir>8a3e5796a05eafc3d43f925a5e028138</JupyterGuidDir>
+          <JupyterGuidCopy />
+          <LastExecutedByEngineVersion>2025.2.1.145</LastExecutedByEngineVersion>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output1">
+          <RecordInfo>
+            <Field name="FullPath" size="1073741823" source="PythonTool:" type="V_WString" />
+            <Field name="Directory" size="1073741823" source="PythonTool:" type="V_WString" />
+            <Field name="FileName" size="1073741823" source="PythonTool:" type="V_WString" />
+            <Field name="Size" source="PythonTool:" type="Int64" />
+            <Field name="source_type" size="1073741823" source="PythonTool:" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxJupyterPluginEngine.dll" EngineDllEntryPoint="AlteryxJupyter" />
+    </Node>
+    <Node ToolID="13">
+      <GuiSettings Plugin="JupyterCode">
+        <Position x="642" y="54" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Notebook><![CDATA[{"cells":[{"cell_type":"markdown","metadata":{"ayx":{"cell_css":"border: 3px solid #357; margin: 4px; background: #fbffff","contents_keyword":"Alteryx.help()","label":"info"}},"source":["Run `Alteryx.help()` for info about useful functions.  \n","i.e., `Alteryx.read(\"#1\")`, `Alteryx.write(df,1)`, `Alteryx.getWorkflowConstant(\"Engine.WorkflowDirectory\")`"]},{"cell_type":"code","execution_count":1,"metadata":{"ayx":{"cell_css":"border: 1px solid #58a; margin: 2px;","contents_keyword":"installPackages","label":"deps"},"execution":{"iopub.execute_input":"2026-11-08T03:04:42.668158Z","iopub.status.busy":"2026-11-08T03:04:42.665634Z","iopub.status.idle":"2026-11-08T03:04:54.645233Z","shell.execute_reply":"2026-11-08T03:04:54.639584Z"}},"outputs":[],"source":["from ayx import Alteryx\n","from pathlib import Path\n","import subprocess\n","\n","files = Alteryx.read(\"#1\")\n","paths = files[\"FullPath\"].dropna().drop_duplicates().tolist()\n","\n","if paths:\n","    scripts = Path(r\"D:\\itk\\Szakdolgozat\\Scripts\")\n","    python = scripts / \".venv\" / \"Scripts\" / \"python.exe\"\n","    loader = scripts / \"ingestion\" / \"ingest_participants.py\"\n","\n","    subprocess.run([str(python), str(loader), *paths], check=True)\n","\n","Alteryx.write(files, 1)"]},{"cell_type":"code","execution_count":2,"metadata":{"execution":{"iopub.execute_input":"2026-11-08T03:04:54.855833Z","iopub.status.busy":"2026-11-08T03:04:54.853813Z","iopub.status.idle":"2026-11-08T03:04:54.876588Z","shell.execute_reply":"2026-11-08T03:04:54.873476Z"}},"outputs":[],"source":["from ayx import Alteryx\n","\n"]}],"metadata":{"kernelspec":{"display_name":"designerbasetools_venv","language":"python","name":"designerbasetools_venv"},"language_info":{"codemirror_mode":{"name":"ipython","version":3},"file_extension":".py","mimetype":"text/x-python","name":"python","nbconvert_exporter":"python","pygments_lexer":"ipython3","version":"3.10.18"}},"nbformat":4,"nbformat_minor":2}]]></Notebook>
+          <WorkflowName>d:\program files\alteryx\bin\new workflow2</WorkflowName>
+          <JupyterProduction>false</JupyterProduction>
+          <vEnvName>designerbasetools_venv</vEnvName>
+          <DefaultVenv>1</DefaultVenv>
+          <productionModeScript />
+          <Port>53287</Port>
+          <JupyterGuidDir>dc1d5d979dd6d2ee880ace6276c78f37</JupyterGuidDir>
+          <JupyterGuidCopy />
+          <LastExecutedByEngineVersion>2025.2.1.145</LastExecutedByEngineVersion>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output1">
+          <RecordInfo>
+            <Field name="FullPath" size="1073741823" source="PythonTool:" type="V_WString" />
+            <Field name="Directory" size="1073741823" source="PythonTool:" type="V_WString" />
+            <Field name="FileName" size="1073741823" source="PythonTool:" type="V_WString" />
+            <Field name="Size" source="PythonTool:" type="Int64" />
+            <Field name="source_type" size="1073741823" source="PythonTool:" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxJupyterPluginEngine.dll" EngineDllEntryPoint="AlteryxJupyter" />
+    </Node>
+    <Node ToolID="14">
+      <GuiSettings Plugin="JupyterCode">
+        <Position x="762" y="78" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Notebook><![CDATA[{"cells":[{"cell_type":"markdown","metadata":{"ayx":{"cell_css":"border: 3px solid #357; margin: 4px; background: #fbffff","contents_keyword":"Alteryx.help()","label":"info"}},"source":["Run `Alteryx.help()` for info about useful functions.  \n","i.e., `Alteryx.read(\"#1\")`, `Alteryx.write(df,1)`, `Alteryx.getWorkflowConstant(\"Engine.WorkflowDirectory\")`"]},{"cell_type":"code","execution_count":1,"metadata":{"ayx":{"cell_css":"border: 1px solid #58a; margin: 2px;","contents_keyword":"installPackages","label":"deps"},"execution":{"iopub.execute_input":"2026-11-08T03:05:26.474853Z","iopub.status.busy":"2026-11-08T03:05:26.472631Z","iopub.status.idle":"2026-11-08T03:05:37.189846Z","shell.execute_reply":"2026-11-08T03:05:37.184285Z"}},"outputs":[],"source":["from ayx import Alteryx\n","from pathlib import Path\n","import subprocess\n","\n","files = Alteryx.read(\"#1\")\n","paths = files[\"FullPath\"].dropna().drop_duplicates().tolist()\n","\n","if paths:\n","    scripts = Path(r\"D:\\itk\\Szakdolgozat\\Scripts\")\n","    python = scripts / \".venv\" / \"Scripts\" / \"python.exe\"\n","    loader = scripts / \"ingestion\" / \"ingest_results.py\"\n","\n","    subprocess.run([str(python), str(loader), *paths], check=True)\n","\n","Alteryx.write(files, 1)"]},{"cell_type":"code","execution_count":2,"metadata":{"execution":{"iopub.execute_input":"2026-11-08T03:05:37.426215Z","iopub.status.busy":"2026-11-08T03:05:37.425212Z","iopub.status.idle":"2026-11-08T03:05:37.454183Z","shell.execute_reply":"2026-11-08T03:05:37.447072Z"}},"outputs":[],"source":["from ayx import Alteryx\n","\n"]}],"metadata":{"kernelspec":{"display_name":"designerbasetools_venv","language":"python","name":"designerbasetools_venv"},"language_info":{"codemirror_mode":{"name":"ipython","version":3},"file_extension":".py","mimetype":"text/x-python","name":"python","nbconvert_exporter":"python","pygments_lexer":"ipython3","version":"3.10.18"}},"nbformat":4,"nbformat_minor":2}]]></Notebook>
+          <WorkflowName>d:\program files\alteryx\bin\new workflow2</WorkflowName>
+          <JupyterProduction>false</JupyterProduction>
+          <vEnvName>designerbasetools_venv</vEnvName>
+          <DefaultVenv>1</DefaultVenv>
+          <productionModeScript />
+          <Port>53287</Port>
+          <JupyterGuidDir>abd5839d2bcb189ce9e9b55536c7ee5f</JupyterGuidDir>
+          <JupyterGuidCopy />
+          <LastExecutedByEngineVersion>2025.2.1.145</LastExecutedByEngineVersion>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output1">
+          <RecordInfo>
+            <Field name="FullPath" size="1073741823" source="PythonTool:" type="V_WString" />
+            <Field name="Directory" size="1073741823" source="PythonTool:" type="V_WString" />
+            <Field name="FileName" size="1073741823" source="PythonTool:" type="V_WString" />
+            <Field name="Size" source="PythonTool:" type="Int64" />
+            <Field name="source_type" size="1073741823" source="PythonTool:" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxJupyterPluginEngine.dll" EngineDllEntryPoint="AlteryxJupyter" />
+    </Node>
+    <Node ToolID="15">
+      <GuiSettings Plugin="JupyterCode">
+        <Position x="882" y="102" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Notebook><![CDATA[{"cells":[{"cell_type":"markdown","metadata":{"ayx":{"cell_css":"border: 3px solid #357; margin: 4px; background: #fbffff","contents_keyword":"Alteryx.help()","label":"info"}},"source":["Run `Alteryx.help()` for info about useful functions.  \n","i.e., `Alteryx.read(\"#1\")`, `Alteryx.write(df,1)`, `Alteryx.getWorkflowConstant(\"Engine.WorkflowDirectory\")`"]},{"cell_type":"code","execution_count":1,"metadata":{"ayx":{"cell_css":"border: 1px solid #58a; margin: 2px;","contents_keyword":"installPackages","label":"deps"},"execution":{"iopub.execute_input":"2026-11-08T03:06:12.288243Z","iopub.status.busy":"2026-11-08T03:06:12.287239Z","iopub.status.idle":"2026-11-08T03:06:31.127632Z","shell.execute_reply":"2026-11-08T03:06:31.125634Z"}},"outputs":[],"source":["from ayx import Alteryx\n","from pathlib import Path\n","import subprocess\n","\n","files = Alteryx.read(\"#1\")\n","paths = files[\"FullPath\"].dropna().drop_duplicates().tolist()\n","\n","if paths:\n","    scripts = Path(r\"D:\\itk\\Szakdolgozat\\Scripts\")\n","    python = scripts / \".venv\" / \"Scripts\" / \"python.exe\"\n","    loader = scripts / \"ingestion\" / \"ingest_timetable.py\"\n","\n","    subprocess.run([str(python), str(loader), *paths], check=True)\n","\n","Alteryx.write(files, 1)"]},{"cell_type":"code","execution_count":2,"metadata":{"execution":{"iopub.execute_input":"2026-11-08T03:06:31.142270Z","iopub.status.busy":"2026-11-08T03:06:31.139553Z","iopub.status.idle":"2026-11-08T03:06:31.159937Z","shell.execute_reply":"2026-11-08T03:06:31.156379Z"}},"outputs":[],"source":["from ayx import Alteryx\n","\n"]}],"metadata":{"kernelspec":{"display_name":"designerbasetools_venv","language":"python","name":"designerbasetools_venv"},"language_info":{"codemirror_mode":{"name":"ipython","version":3},"file_extension":".py","mimetype":"text/x-python","name":"python","nbconvert_exporter":"python","pygments_lexer":"ipython3","version":"3.10.18"}},"nbformat":4,"nbformat_minor":2}]]></Notebook>
+          <WorkflowName>d:\program files\alteryx\bin\new workflow2</WorkflowName>
+          <JupyterProduction>false</JupyterProduction>
+          <vEnvName>designerbasetools_venv</vEnvName>
+          <DefaultVenv>1</DefaultVenv>
+          <productionModeScript />
+          <Port>53287</Port>
+          <JupyterGuidDir>6ca8135f8486ab60ef8b80e076419abe</JupyterGuidDir>
+          <JupyterGuidCopy />
+          <LastExecutedByEngineVersion>2025.2.1.145</LastExecutedByEngineVersion>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output1">
+          <RecordInfo>
+            <Field name="FullPath" size="1073741823" source="PythonTool:" type="V_WString" />
+            <Field name="Directory" size="1073741823" source="PythonTool:" type="V_WString" />
+            <Field name="FileName" size="1073741823" source="PythonTool:" type="V_WString" />
+            <Field name="Size" source="PythonTool:" type="Int64" />
+            <Field name="source_type" size="1073741823" source="PythonTool:" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxJupyterPluginEngine.dll" EngineDllEntryPoint="AlteryxJupyter" />
+    </Node>
+    <Node ToolID="16">
+      <GuiSettings Plugin="AlteryxGuiToolkit.Questions.Tab.Tab">
+        <Position x="0" y="0" width="59" height="59" />
+      </GuiSettings>
+      <Properties>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+      </Properties>
+    </Node>
+  </Nodes>
+  <Connections>
+    <Connection>
+      <Origin ToolID="1" Connection="Output" />
+      <Destination ToolID="5" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="4" Connection="Output" />
+      <Destination ToolID="7" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="5" Connection="Output" />
+      <Destination ToolID="4" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="7" Connection="False" />
+      <Destination ToolID="8" Connection="Input" />
+    </Connection>
+    <Connection name="#1">
+      <Origin ToolID="7" Connection="True" />
+      <Destination ToolID="12" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="8" Connection="False" />
+      <Destination ToolID="9" Connection="Input" />
+    </Connection>
+    <Connection name="#1">
+      <Origin ToolID="8" Connection="True" />
+      <Destination ToolID="13" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="9" Connection="False" />
+      <Destination ToolID="10" Connection="Input" />
+    </Connection>
+    <Connection name="#1">
+      <Origin ToolID="9" Connection="True" />
+      <Destination ToolID="14" Connection="Input" />
+    </Connection>
+    <Connection name="#1">
+      <Origin ToolID="10" Connection="True" />
+      <Destination ToolID="15" Connection="Input" />
+    </Connection>
+  </Connections>
+  <Properties>
+    <Memory default="True" />
+    <GlobalRecordLimit value="0" />
+    <TempFiles default="True" />
+    <Annotation on="True" includeToolName="False" />
+    <ConvErrorLimit value="10" />
+    <ConvErrorLimit_Stop value="False" />
+    <CancelOnError value="False" />
+    <DisableBrowse value="False" />
+    <EnablePerformanceProfiling value="False" />
+    <RunWithE2 value="True" />
+    <DefaultTZ value="Local" />
+    <PredictiveToolsCodePage value="1252" />
+    <DisableAllOutput value="False" />
+    <ShowAllMacroMessages value="False" />
+    <ShowConnectionStatusIsOn value="True" />
+    <ShowConnectionStatusOnlyWhenRunning value="True" />
+    <ZoomLevel value="0" />
+    <LayoutType>Horizontal</LayoutType>
+    <IsTemplate value="False" />
+    <MetaInfo>
+      <NameIsFileName value="True" />
+      <Name>ingest_source_files</Name>
+      <Description />
+      <RootToolName />
+      <ToolVersion />
+      <ToolInDb value="False" />
+      <CategoryName />
+      <SearchTags />
+      <Author />
+      <Company />
+      <Copyright />
+      <DescriptionLink actual="" displayed="" />
+      <Example>
+        <Description />
+        <File />
+      </Example>
+      <WorkflowId value="73c403e0-282a-49c1-8711-8bd50fb50c74" />
+      <Telemetry>
+        <PreviousWorkflowId value="20acb870-9a75-43f1-8e6e-39ba6d629034" />
+        <OriginWorkflowId value="20acb870-9a75-43f1-8e6e-39ba6d629034" />
+      </Telemetry>
+      <PlatformWorkflowId value="" />
+    </MetaInfo>
+    <Events>
+      <Enabled value="True" />
+    </Events>
+    <RuntimeProperties>
+      <Actions />
+      <Questions>
+        <Question>
+          <Type>Tab</Type>
+          <Description>Questions</Description>
+          <Name>Tab (16)</Name>
+          <ToolId value="16" />
+          <Questions />
+        </Question>
+      </Questions>
+      <ModuleType>Macro</ModuleType>
+      <MacroCustomHelp value="False" />
+      <MacroDynamicOutputFields value="False" />
+      <MacroImageStd value="39" />
+      <MacroInputs />
+      <MacroOutputs />
+      <Wiz_CustomHelp value="False" />
+      <Wiz_CustomGraphic value="False" />
+      <Wiz_ShowOutput value="True" />
+      <Wiz_OpenOutputTools />
+      <Wiz_OutputMessage />
+      <Wiz_NoOutputFilesMessage />
+      <Wiz_ChainRunWizard />
+    </RuntimeProperties>
+  </Properties>
+</AlteryxDocument>

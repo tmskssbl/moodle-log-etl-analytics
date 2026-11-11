@@ -1,0 +1,1235 @@
+<?xml version="1.0"?>
+<AlteryxDocument yxmdVer="2025.2" RunE2="T">
+  <Nodes>
+    <Node ToolID="15">
+      <GuiSettings Plugin="AlteryxGuiToolkit.Questions.Tab.Tab">
+        <Position x="0" y="0" width="59" height="59" />
+      </GuiSettings>
+      <Properties>
+        <Configuration />
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+      </Properties>
+    </Node>
+    <Node ToolID="2">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+        <Position x="510" y="54" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <FormulaFields>
+            <FormulaField expression="IF [affected_username_ref_raw] = '-' THEN&#xA;Null()&#xA;ELSE [affected_username_ref_raw]&#xA;ENDIF" field="affected_username_ref_raw" size="254" type="V_WString" enabled="true" />
+            <FormulaField expression="IF [username_ref_raw] = '-' THEN&#xA;Null()&#xA;ELSE [username_ref_raw]&#xA;ENDIF" field="username_ref_raw" size="8190" type="V_WString" enabled="true" />
+            <FormulaField expression="IF [ip_address_ref] = '-' THEN&#xA;Null()&#xA;ELSE [ip_address_ref]&#xA;ENDIF" field="ip_address_ref" size="8190" type="V_WString" enabled="true" />
+            <FormulaField expression="IF IsNull([raw_internal_user_id])&#xA;   OR Trim([raw_internal_user_id]) = &quot;&quot; THEN&#xA;    Null()&#xA;ELSE&#xA;    ToNumber([raw_internal_user_id])&#xA;ENDIF" field="internal_user_id" size="8" type="Int64" enabled="true" />
+            <FormulaField expression="IF IsNull([raw_internal_aff_user_id])&#xA;   OR Trim([raw_internal_aff_user_id]) = &quot;&quot; THEN&#xA;    Null()&#xA;ELSE&#xA;    ToNumber([raw_internal_aff_user_id])&#xA;ENDIF" field="internal_aff_user_id" size="8" type="Int64" enabled="true" />
+            <FormulaField expression="IF !IsNull([year1]) AND !IsNull([year2]) &#xA;THEN [year1] + &quot;/&quot; + [year2] &#xA;ELSE Null() &#xA;ENDIF" field="academic_year" size="1073741823" type="V_WString" enabled="true" />
+            <FormulaField expression="IF !IsNull([parsed_semester]) AND [parsed_semester] = &quot;1&quot;&#xA;THEN &quot;I.&quot;&#xA;ELSEIF !IsNull([parsed_semester]) AND [parsed_semester] = &quot;2&quot;&#xA;THEN &quot;II.&quot;&#xA;ELSE Null()&#xA;ENDIF" field="semester" size="1073741823" type="V_WString" enabled="true" />
+          </FormulaFields>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <AnnotationText>Replace '-' with NULL</AnnotationText>
+          <DefaultAnnotationText>affected_username_ref_raw = IF [affected_username_ref_raw] = '-' THEN
+Null()
+ELS...</DefaultAnnotationText>
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="raw_id" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="source_file_id" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="source_row_number" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="course_details_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="event_time_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="username_ref_raw" size="8190" source="Formula: IF [username_ref_raw] = '-' THEN&#xA;Null()&#xA;ELSE [username_ref_raw]&#xA;ENDIF" type="V_WString" />
+            <Field name="affected_username_ref_raw" size="8190" source="Formula: IF [affected_username_ref_raw] = '-' THEN&#xA;Null()&#xA;ELSE [affected_username_ref_raw]&#xA;ENDIF" type="V_WString" />
+            <Field name="event_context_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="component" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="event_name_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="description" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="origin" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="ip_address_ref" size="8190" source="Formula: IF [ip_address_ref] = '-' THEN&#xA;Null()&#xA;ELSE [ip_address_ref]&#xA;ENDIF" type="V_WString" />
+            <Field name="ip_origin" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="ingested_at" size="19" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="DateTime" />
+            <Field name="batch_id" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="original_filename" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field description="RegEx: Parsed from description" name="raw_internal_user_id" size="254" source="RegEx: Parsed from description" type="V_WString" />
+            <Field description="RegEx: Parsed from description" name="raw_internal_aff_user_id" size="254" source="RegEx: Parsed from description" type="V_WString" />
+            <Field description="RegEx: Parsed from original_filename" name="year1" size="254" source="RegEx: Parsed from original_filename" type="V_WString" />
+            <Field description="RegEx: Parsed from original_filename" name="year2" size="254" source="RegEx: Parsed from original_filename" type="V_WString" />
+            <Field description="RegEx: Parsed from original_filename" name="parsed_semester" size="254" source="RegEx: Parsed from original_filename" type="V_WString" />
+            <Field name="internal_user_id" source="Formula: IF IsNull([raw_internal_user_id])&#xA;   OR Trim([raw_internal_user_id]) = &quot;&quot; THEN&#xA;    Null()&#xA;ELSE&#xA;    ToNumber([raw_internal_user_id])&#xA;ENDIF" type="Int64" />
+            <Field name="internal_aff_user_id" source="Formula: IF IsNull([raw_internal_aff_user_id])&#xA;   OR Trim([raw_internal_aff_user_id]) = &quot;&quot; THEN&#xA;    Null()&#xA;ELSE&#xA;    ToNumber([raw_internal_aff_user_id])&#xA;ENDIF" type="Int64" />
+            <Field name="academic_year" size="1073741823" source="Formula: IF !IsNull([year1]) AND !IsNull([year2]) &#xA;THEN [year1] + &quot;/&quot; + [year2] &#xA;ELSE Null() &#xA;ENDIF" type="V_WString" />
+            <Field name="semester" size="1073741823" source="Formula: IF !IsNull([parsed_semester]) AND [parsed_semester] = &quot;1&quot;&#xA;THEN &quot;I.&quot;&#xA;ELSEIF !IsNull([parsed_semester]) AND [parsed_semester] = &quot;2&quot;&#xA;THEN &quot;II.&quot;&#xA;ELSE Null()&#xA;ENDIF" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+    </Node>
+    <Node ToolID="3">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.DateTime.DateTime">
+        <Position x="606" y="54" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <IsFrom value="False" />
+          <InputFieldName>event_time_raw</InputFieldName>
+          <Language>English</Language>
+          <Format>dd/MM/yy, hh:mm:ss</Format>
+          <OutputFieldName>event_time</OutputFieldName>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText>Convert event time</DefaultAnnotationText>
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="raw_id" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="source_file_id" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="source_row_number" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="course_details_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="event_time_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="username_ref_raw" size="8190" source="Formula: IF [username_ref_raw] = '-' THEN&#xA;Null()&#xA;ELSE [username_ref_raw]&#xA;ENDIF" type="V_WString" />
+            <Field name="affected_username_ref_raw" size="8190" source="Formula: IF [affected_username_ref_raw] = '-' THEN&#xA;Null()&#xA;ELSE [affected_username_ref_raw]&#xA;ENDIF" type="V_WString" />
+            <Field name="event_context_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="component" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="event_name_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="description" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="origin" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="ip_address_ref" size="8190" source="Formula: IF [ip_address_ref] = '-' THEN&#xA;Null()&#xA;ELSE [ip_address_ref]&#xA;ENDIF" type="V_WString" />
+            <Field name="ip_origin" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="ingested_at" size="19" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="DateTime" />
+            <Field name="batch_id" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="original_filename" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field description="RegEx: Parsed from description" name="raw_internal_user_id" size="254" source="RegEx: Parsed from description" type="V_WString" />
+            <Field description="RegEx: Parsed from description" name="raw_internal_aff_user_id" size="254" source="RegEx: Parsed from description" type="V_WString" />
+            <Field description="RegEx: Parsed from original_filename" name="year1" size="254" source="RegEx: Parsed from original_filename" type="V_WString" />
+            <Field description="RegEx: Parsed from original_filename" name="year2" size="254" source="RegEx: Parsed from original_filename" type="V_WString" />
+            <Field description="RegEx: Parsed from original_filename" name="parsed_semester" size="254" source="RegEx: Parsed from original_filename" type="V_WString" />
+            <Field name="internal_user_id" source="Formula: IF IsNull([raw_internal_user_id])&#xA;   OR Trim([raw_internal_user_id]) = &quot;&quot; THEN&#xA;    Null()&#xA;ELSE&#xA;    ToNumber([raw_internal_user_id])&#xA;ENDIF" type="Int64" />
+            <Field name="internal_aff_user_id" source="Formula: IF IsNull([raw_internal_aff_user_id])&#xA;   OR Trim([raw_internal_aff_user_id]) = &quot;&quot; THEN&#xA;    Null()&#xA;ELSE&#xA;    ToNumber([raw_internal_aff_user_id])&#xA;ENDIF" type="Int64" />
+            <Field name="academic_year" size="1073741823" source="Formula: IF !IsNull([year1]) AND !IsNull([year2]) &#xA;THEN [year1] + &quot;/&quot; + [year2] &#xA;ELSE Null() &#xA;ENDIF" type="V_WString" />
+            <Field name="semester" size="1073741823" source="Formula: IF !IsNull([parsed_semester]) AND [parsed_semester] = &quot;1&quot;&#xA;THEN &quot;I.&quot;&#xA;ELSEIF !IsNull([parsed_semester]) AND [parsed_semester] = &quot;2&quot;&#xA;THEN &quot;II.&quot;&#xA;ELSE Null()&#xA;ENDIF" type="V_WString" />
+            <Field name="event_time" size="19" source="DateTime: To dd/MM/yy, hh:mm:ss" type="DateTime" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDateTime" />
+    </Node>
+    <Node ToolID="4">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.RegEx.RegEx">
+        <Position x="702" y="54" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Field>course_details_raw</Field>
+          <RegExExpression value="^(.*?)\s*\((P[-_][^\(\)]*)\)\s*(.*)$" />
+          <CaseInsensitve value="True" />
+          <Method>ParseComplex</Method>
+          <Replace expression="">
+            <CopyUnmatched value="False" />
+          </Replace>
+          <ParseSimple>
+            <SplitToRows value="False" />
+            <RootName>course_details_raw</RootName>
+            <NumFields value="3" />
+            <ErrorHandling>Warn</ErrorHandling>
+          </ParseSimple>
+          <ParseComplex>
+            <Field field="subject_name" type="V_WString" size="254" />
+            <Field field="subject_key" type="V_WString" size="254" />
+            <Field field="leftover" type="V_WString" size="254" />
+          </ParseComplex>
+          <Match>
+            <Field>course_details_raw_Matched</Field>
+            <ErrorUnmatched value="False" />
+          </Match>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="raw_id" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="source_file_id" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="source_row_number" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="course_details_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="event_time_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="username_ref_raw" size="8190" source="Formula: IF [username_ref_raw] = '-' THEN&#xA;Null()&#xA;ELSE [username_ref_raw]&#xA;ENDIF" type="V_WString" />
+            <Field name="affected_username_ref_raw" size="8190" source="Formula: IF [affected_username_ref_raw] = '-' THEN&#xA;Null()&#xA;ELSE [affected_username_ref_raw]&#xA;ENDIF" type="V_WString" />
+            <Field name="event_context_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="component" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="event_name_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="description" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="origin" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="ip_address_ref" size="8190" source="Formula: IF [ip_address_ref] = '-' THEN&#xA;Null()&#xA;ELSE [ip_address_ref]&#xA;ENDIF" type="V_WString" />
+            <Field name="ip_origin" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="ingested_at" size="19" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="DateTime" />
+            <Field name="batch_id" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="original_filename" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field description="RegEx: Parsed from description" name="raw_internal_user_id" size="254" source="RegEx: Parsed from description" type="V_WString" />
+            <Field description="RegEx: Parsed from description" name="raw_internal_aff_user_id" size="254" source="RegEx: Parsed from description" type="V_WString" />
+            <Field description="RegEx: Parsed from original_filename" name="year1" size="254" source="RegEx: Parsed from original_filename" type="V_WString" />
+            <Field description="RegEx: Parsed from original_filename" name="year2" size="254" source="RegEx: Parsed from original_filename" type="V_WString" />
+            <Field description="RegEx: Parsed from original_filename" name="parsed_semester" size="254" source="RegEx: Parsed from original_filename" type="V_WString" />
+            <Field name="internal_user_id" source="Formula: IF IsNull([raw_internal_user_id])&#xA;   OR Trim([raw_internal_user_id]) = &quot;&quot; THEN&#xA;    Null()&#xA;ELSE&#xA;    ToNumber([raw_internal_user_id])&#xA;ENDIF" type="Int64" />
+            <Field name="internal_aff_user_id" source="Formula: IF IsNull([raw_internal_aff_user_id])&#xA;   OR Trim([raw_internal_aff_user_id]) = &quot;&quot; THEN&#xA;    Null()&#xA;ELSE&#xA;    ToNumber([raw_internal_aff_user_id])&#xA;ENDIF" type="Int64" />
+            <Field name="academic_year" size="1073741823" source="Formula: IF !IsNull([year1]) AND !IsNull([year2]) &#xA;THEN [year1] + &quot;/&quot; + [year2] &#xA;ELSE Null() &#xA;ENDIF" type="V_WString" />
+            <Field name="semester" size="1073741823" source="Formula: IF !IsNull([parsed_semester]) AND [parsed_semester] = &quot;1&quot;&#xA;THEN &quot;I.&quot;&#xA;ELSEIF !IsNull([parsed_semester]) AND [parsed_semester] = &quot;2&quot;&#xA;THEN &quot;II.&quot;&#xA;ELSE Null()&#xA;ENDIF" type="V_WString" />
+            <Field name="event_time" size="19" source="DateTime: To dd/MM/yy, hh:mm:ss" type="DateTime" />
+            <Field description="RegEx: Parsed from course_details_raw" name="subject_name" size="254" source="RegEx: Parsed from course_details_raw" type="V_WString" />
+            <Field description="RegEx: Parsed from course_details_raw" name="subject_key" size="254" source="RegEx: Parsed from course_details_raw" type="V_WString" />
+            <Field description="RegEx: Parsed from course_details_raw" name="leftover" size="254" source="RegEx: Parsed from course_details_raw" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxRegEx" />
+    </Node>
+    <Node ToolID="5">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+        <Position x="894" y="54" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <FormulaFields>
+            <FormulaField expression="Trim(Trim([subject_name]) + &quot; &quot; + Trim([leftover]))" field="subject_name" size="254" type="V_WString" enabled="true" />
+            <FormulaField expression="IF IsNull([raw_internal_course_id])&#xA;   OR Trim([raw_internal_course_id]) = &quot;&quot; THEN&#xA;    Null()&#xA;ELSE&#xA;    ToNumber([raw_internal_course_id])&#xA;ENDIF" field="internal_course_id" size="254" type="V_WString" enabled="true" />
+          </FormulaFields>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <AnnotationText>Reconstruct course details</AnnotationText>
+          <DefaultAnnotationText>subject_name = Trim(Trim([subject_name]) + " " + Trim([leftover]))
+internal_cour...</DefaultAnnotationText>
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="raw_id" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="source_file_id" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="source_row_number" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="course_details_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="event_time_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="username_ref_raw" size="8190" source="Formula: IF [username_ref_raw] = '-' THEN&#xA;Null()&#xA;ELSE [username_ref_raw]&#xA;ENDIF" type="V_WString" />
+            <Field name="affected_username_ref_raw" size="8190" source="Formula: IF [affected_username_ref_raw] = '-' THEN&#xA;Null()&#xA;ELSE [affected_username_ref_raw]&#xA;ENDIF" type="V_WString" />
+            <Field name="event_context_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="component" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="event_name_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="description" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="origin" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="ip_address_ref" size="8190" source="Formula: IF [ip_address_ref] = '-' THEN&#xA;Null()&#xA;ELSE [ip_address_ref]&#xA;ENDIF" type="V_WString" />
+            <Field name="ip_origin" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="ingested_at" size="19" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="DateTime" />
+            <Field name="batch_id" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="original_filename" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field description="RegEx: Parsed from description" name="raw_internal_user_id" size="254" source="RegEx: Parsed from description" type="V_WString" />
+            <Field description="RegEx: Parsed from description" name="raw_internal_aff_user_id" size="254" source="RegEx: Parsed from description" type="V_WString" />
+            <Field description="RegEx: Parsed from original_filename" name="year1" size="254" source="RegEx: Parsed from original_filename" type="V_WString" />
+            <Field description="RegEx: Parsed from original_filename" name="year2" size="254" source="RegEx: Parsed from original_filename" type="V_WString" />
+            <Field description="RegEx: Parsed from original_filename" name="parsed_semester" size="254" source="RegEx: Parsed from original_filename" type="V_WString" />
+            <Field name="internal_user_id" source="Formula: IF IsNull([raw_internal_user_id])&#xA;   OR Trim([raw_internal_user_id]) = &quot;&quot; THEN&#xA;    Null()&#xA;ELSE&#xA;    ToNumber([raw_internal_user_id])&#xA;ENDIF" type="Int64" />
+            <Field name="internal_aff_user_id" source="Formula: IF IsNull([raw_internal_aff_user_id])&#xA;   OR Trim([raw_internal_aff_user_id]) = &quot;&quot; THEN&#xA;    Null()&#xA;ELSE&#xA;    ToNumber([raw_internal_aff_user_id])&#xA;ENDIF" type="Int64" />
+            <Field name="academic_year" size="1073741823" source="Formula: IF !IsNull([year1]) AND !IsNull([year2]) &#xA;THEN [year1] + &quot;/&quot; + [year2] &#xA;ELSE Null() &#xA;ENDIF" type="V_WString" />
+            <Field name="semester" size="1073741823" source="Formula: IF !IsNull([parsed_semester]) AND [parsed_semester] = &quot;1&quot;&#xA;THEN &quot;I.&quot;&#xA;ELSEIF !IsNull([parsed_semester]) AND [parsed_semester] = &quot;2&quot;&#xA;THEN &quot;II.&quot;&#xA;ELSE Null()&#xA;ENDIF" type="V_WString" />
+            <Field name="event_time" size="19" source="DateTime: To dd/MM/yy, hh:mm:ss" type="DateTime" />
+            <Field description="RegEx: Parsed from course_details_raw" name="subject_name" size="254" source="Formula: Trim(Trim([subject_name]) + &quot; &quot; + Trim([leftover]))" type="V_WString" />
+            <Field description="RegEx: Parsed from course_details_raw" name="subject_key" size="254" source="RegEx: Parsed from course_details_raw" type="V_WString" />
+            <Field description="RegEx: Parsed from course_details_raw" name="leftover" size="254" source="RegEx: Parsed from course_details_raw" type="V_WString" />
+            <Field description="RegEx: Parsed from description" name="raw_internal_course_id" size="254" source="RegEx: Parsed from description" type="V_WString" />
+            <Field name="internal_course_id" size="254" source="Formula: IF IsNull([raw_internal_course_id])&#xA;   OR Trim([raw_internal_course_id]) = &quot;&quot; THEN&#xA;    Null()&#xA;ELSE&#xA;    ToNumber([raw_internal_course_id])&#xA;ENDIF" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+    </Node>
+    <Node ToolID="6">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.RegEx.RegEx">
+        <Position x="1086" y="54" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Field>event_context_raw</Field>
+          <RegExExpression value="^\s*([^:]+?)(?::\s*(.*))?\s*$" />
+          <CaseInsensitve value="True" />
+          <Method>ParseComplex</Method>
+          <Replace expression="">
+            <CopyUnmatched value="True" />
+          </Replace>
+          <ParseSimple>
+            <SplitToRows value="False" />
+            <RootName>event_context_raw</RootName>
+            <NumFields value="3" />
+            <ErrorHandling>Warn</ErrorHandling>
+          </ParseSimple>
+          <ParseComplex>
+            <Field field="target_type" type="V_WString" size="254" />
+            <Field field="target_name" type="V_WString" size="254" />
+          </ParseComplex>
+          <Match>
+            <Field>course_details_raw_Matched</Field>
+            <ErrorUnmatched value="False" />
+          </Match>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <AnnotationText>Extract event details</AnnotationText>
+          <DefaultAnnotationText>Extract event details</DefaultAnnotationText>
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="raw_id" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="source_file_id" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="source_row_number" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="course_details_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="event_time_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="username_ref_raw" size="8190" source="Formula: IF [username_ref_raw] = '-' THEN&#xA;Null()&#xA;ELSE [username_ref_raw]&#xA;ENDIF" type="V_WString" />
+            <Field name="affected_username_ref_raw" size="8190" source="Formula: IF [affected_username_ref_raw] = '-' THEN&#xA;Null()&#xA;ELSE [affected_username_ref_raw]&#xA;ENDIF" type="V_WString" />
+            <Field name="event_context_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="component" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="event_name_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="description" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="origin" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="ip_address_ref" size="8190" source="Formula: IF [ip_address_ref] = '-' THEN&#xA;Null()&#xA;ELSE [ip_address_ref]&#xA;ENDIF" type="V_WString" />
+            <Field name="ip_origin" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="ingested_at" size="19" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="DateTime" />
+            <Field name="batch_id" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="original_filename" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field description="RegEx: Parsed from description" name="raw_internal_user_id" size="254" source="RegEx: Parsed from description" type="V_WString" />
+            <Field description="RegEx: Parsed from description" name="raw_internal_aff_user_id" size="254" source="RegEx: Parsed from description" type="V_WString" />
+            <Field description="RegEx: Parsed from original_filename" name="year1" size="254" source="RegEx: Parsed from original_filename" type="V_WString" />
+            <Field description="RegEx: Parsed from original_filename" name="year2" size="254" source="RegEx: Parsed from original_filename" type="V_WString" />
+            <Field description="RegEx: Parsed from original_filename" name="parsed_semester" size="254" source="RegEx: Parsed from original_filename" type="V_WString" />
+            <Field name="internal_user_id" source="Formula: IF IsNull([raw_internal_user_id])&#xA;   OR Trim([raw_internal_user_id]) = &quot;&quot; THEN&#xA;    Null()&#xA;ELSE&#xA;    ToNumber([raw_internal_user_id])&#xA;ENDIF" type="Int64" />
+            <Field name="internal_aff_user_id" source="Formula: IF IsNull([raw_internal_aff_user_id])&#xA;   OR Trim([raw_internal_aff_user_id]) = &quot;&quot; THEN&#xA;    Null()&#xA;ELSE&#xA;    ToNumber([raw_internal_aff_user_id])&#xA;ENDIF" type="Int64" />
+            <Field name="academic_year" size="1073741823" source="Formula: IF !IsNull([year1]) AND !IsNull([year2]) &#xA;THEN [year1] + &quot;/&quot; + [year2] &#xA;ELSE Null() &#xA;ENDIF" type="V_WString" />
+            <Field name="semester" size="1073741823" source="Formula: IF !IsNull([parsed_semester]) AND [parsed_semester] = &quot;1&quot;&#xA;THEN &quot;I.&quot;&#xA;ELSEIF !IsNull([parsed_semester]) AND [parsed_semester] = &quot;2&quot;&#xA;THEN &quot;II.&quot;&#xA;ELSE Null()&#xA;ENDIF" type="V_WString" />
+            <Field name="event_time" size="19" source="DateTime: To dd/MM/yy, hh:mm:ss" type="DateTime" />
+            <Field description="RegEx: Parsed from course_details_raw" name="subject_name" size="254" source="Formula: IF [course_details_raw] &#xA;    = &quot;Multiscale Modeling of Biological Systems&quot; &#xA;THEN &quot;Multiscale Modeling of Biological Systems&quot;&#xA;ELSE [subject_name]&#xA;ENDIF" type="V_WString" />
+            <Field description="RegEx: Parsed from course_details_raw" name="subject_key" size="254" source="RegEx: Parsed from course_details_raw" type="V_WString" />
+            <Field description="RegEx: Parsed from course_details_raw" name="leftover" size="254" source="RegEx: Parsed from course_details_raw" type="V_WString" />
+            <Field description="RegEx: Parsed from description" name="raw_internal_course_id" size="254" source="RegEx: Parsed from description" type="V_WString" />
+            <Field name="internal_course_id" size="254" source="Formula: IF IsNull([raw_internal_course_id])&#xA;   OR Trim([raw_internal_course_id]) = &quot;&quot; THEN&#xA;    Null()&#xA;ELSE&#xA;    ToNumber([raw_internal_course_id])&#xA;ENDIF" type="V_WString" />
+            <Field name="course_key" size="254" source="Formula: IF [course_details_raw] &#xA;    = &quot;Multiscale Modeling of Biological Systems&quot; &#xA;THEN &quot;P-MISSING&quot;&#xA;ELSE [subject_key]&#xA;ENDIF" type="V_WString" />
+            <Field description="RegEx: Parsed from event_context_raw" name="target_type" size="254" source="RegEx: Parsed from event_context_raw" type="V_WString" />
+            <Field description="RegEx: Parsed from event_context_raw" name="target_name" size="254" source="RegEx: Parsed from event_context_raw" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxRegEx" />
+    </Node>
+    <Node ToolID="8">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+        <Position x="1182" y="54" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <FormulaFields>
+            <FormulaField expression="[target_type]" field="source_target_type" size="1073741823" type="V_WString" enabled="true" />
+            <FormulaField expression="[event_name_raw]" field="source_event_name" size="1073741823" type="V_WString" enabled="true" />
+          </FormulaFields>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <AnnotationText>Set source details for mapping</AnnotationText>
+          <DefaultAnnotationText>Set source details</DefaultAnnotationText>
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="raw_id" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="Int64" />
+            <Field name="source_file_id" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="Int64" />
+            <Field name="source_row_number" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="Int64" />
+            <Field name="course_details_raw" size="8190" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="V_WString" />
+            <Field name="event_time_raw" size="8190" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="V_WString" />
+            <Field name="username_ref_raw" size="8190" source="Formula: IF [username_ref_raw] = '-' THEN&#xA;Null()&#xA;ELSE [username_ref_raw]&#xA;ENDIF" type="V_WString" />
+            <Field name="affected_username_ref_raw" size="8190" source="Formula: IF [affected_username_ref_raw] = '-' THEN&#xA;Null()&#xA;ELSE [affected_username_ref_raw]&#xA;ENDIF" type="V_WString" />
+            <Field name="event_context_raw" size="8190" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="V_WString" />
+            <Field name="component" size="8190" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="V_WString" />
+            <Field name="event_name_raw" size="8190" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="V_WString" />
+            <Field name="description" size="8190" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="V_WString" />
+            <Field name="origin" size="8190" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="V_WString" />
+            <Field name="ip_address_ref" size="8190" source="Formula: IF [ip_address_ref] = '-' THEN&#xA;Null()&#xA;ELSE [ip_address_ref]&#xA;ENDIF" type="V_WString" />
+            <Field name="ip_origin" size="8190" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="V_WString" />
+            <Field name="ingested_at" size="19" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="DateTime" />
+            <Field name="batch_id" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="Int64" />
+            <Field name="original_filename" size="8190" source="File: &quot;public&quot;.&quot;raw_source_files&quot;" type="V_WString" />
+            <Field description="RegEx: Parsed from description" name="raw_internal_user_id" size="254" source="RegEx: Parsed from description" type="V_WString" />
+            <Field description="RegEx: Parsed from description" name="raw_internal_aff_user_id" size="254" source="RegEx: Parsed from description" type="V_WString" />
+            <Field description="RegEx: Parsed from original_filename" name="year1" size="254" source="RegEx: Parsed from original_filename" type="V_WString" />
+            <Field description="RegEx: Parsed from original_filename" name="year2" size="254" source="RegEx: Parsed from original_filename" type="V_WString" />
+            <Field description="RegEx: Parsed from original_filename" name="parsed_semester" size="254" source="RegEx: Parsed from original_filename" type="V_WString" />
+            <Field name="internal_user_id" source="Formula: IF IsNull([raw_internal_user_id])&#xA;   OR Trim([raw_internal_user_id]) = &quot;&quot; THEN&#xA;    Null()&#xA;ELSE&#xA;    ToNumber([raw_internal_user_id])&#xA;ENDIF" type="Int64" />
+            <Field name="internal_aff_user_id" source="Formula: IF IsNull([raw_internal_aff_user_id])&#xA;   OR Trim([raw_internal_aff_user_id]) = &quot;&quot; THEN&#xA;    Null()&#xA;ELSE&#xA;    ToNumber([raw_internal_aff_user_id])&#xA;ENDIF" type="Int64" />
+            <Field name="academic_year" size="1073741823" source="Formula: IF !IsNull([year1]) AND !IsNull([year2]) &#xA;THEN [year1] + &quot;/&quot; + [year2] &#xA;ELSE Null() &#xA;ENDIF" type="V_WString" />
+            <Field name="semester" size="1073741823" source="Formula: IF !IsNull([parsed_semester]) AND [parsed_semester] = &quot;1&quot;&#xA;THEN &quot;I.&quot;&#xA;ELSEIF !IsNull([parsed_semester]) AND [parsed_semester] = &quot;2&quot;&#xA;THEN &quot;II.&quot;&#xA;ELSE Null()&#xA;ENDIF" type="V_WString" />
+            <Field name="event_time" size="19" source="DateTime: To dd/MM/yy, hh:mm:ss" type="DateTime" />
+            <Field description="RegEx: Parsed from course_details_raw" name="subject_name" size="254" source="Formula: IF [course_details_raw] &#xA;    = &quot;Multiscale Modeling of Biological Systems&quot; &#xA;THEN &quot;Multiscale Modeling of Biological Systems&quot;&#xA;ELSE [subject_name]&#xA;ENDIF" type="V_WString" />
+            <Field description="RegEx: Parsed from course_details_raw" name="subject_key" size="254" source="RegEx: Parsed from course_details_raw" type="V_WString" />
+            <Field description="RegEx: Parsed from course_details_raw" name="leftover" size="254" source="RegEx: Parsed from course_details_raw" type="V_WString" />
+            <Field description="RegEx: Parsed from description" name="raw_internal_course_id" size="254" source="RegEx: Parsed from description" type="V_WString" />
+            <Field name="internal_course_id" size="254" source="Formula: IF IsNull([raw_internal_course_id])&#xA;   OR Trim([raw_internal_course_id]) = &quot;&quot; THEN&#xA;    Null()&#xA;ELSE&#xA;    ToNumber([raw_internal_course_id])&#xA;ENDIF" type="V_WString" />
+            <Field name="course_key" size="254" source="Formula: IF [course_details_raw] &#xA;    = &quot;Multiscale Modeling of Biological Systems&quot; &#xA;THEN &quot;P-MISSING&quot;&#xA;ELSE [subject_key]&#xA;ENDIF" type="V_WString" />
+            <Field description="RegEx: Parsed from event_context_raw" name="target_type" size="254" source="RegEx: Parsed from event_context_raw" type="V_WString" />
+            <Field description="RegEx: Parsed from event_context_raw" name="target_name" size="254" source="RegEx: Parsed from event_context_raw" type="V_WString" />
+            <Field name="source_target_type" size="1073741823" source="Formula: [target_type]" type="V_WString" />
+            <Field name="source_event_name" size="1073741823" source="Formula: [event_name_raw]" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+    </Node>
+    <Node ToolID="9">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.RegEx.RegEx">
+        <Position x="1278" y="54" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Field>target_type</Field>
+          <RegExExpression value="^Deleted ([A-Za-z]+) \(id '([0-9]+)'\)$" />
+          <CaseInsensitve value="True" />
+          <Method>ParseComplex</Method>
+          <Replace expression="">
+            <CopyUnmatched value="True" />
+          </Replace>
+          <ParseSimple>
+            <SplitToRows value="False" />
+            <RootName>target_type</RootName>
+            <NumFields value="3" />
+            <ErrorHandling>Warn</ErrorHandling>
+          </ParseSimple>
+          <ParseComplex>
+            <Field field="deleted_target_type" type="V_WString" size="1024" />
+            <Field field="deleted_target_id" type="V_WString" size="1024" />
+          </ParseComplex>
+          <Match>
+            <Field>course_details_raw_Matched</Field>
+            <ErrorUnmatched value="False" />
+          </Match>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <AnnotationText>Issue: Extracting deleted target types</AnnotationText>
+          <DefaultAnnotationText>Issue: Extracting deleted target types</DefaultAnnotationText>
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="raw_id" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="Int64" />
+            <Field name="source_file_id" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="Int64" />
+            <Field name="source_row_number" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="Int64" />
+            <Field name="course_details_raw" size="8190" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="V_WString" />
+            <Field name="event_time_raw" size="8190" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="V_WString" />
+            <Field name="username_ref_raw" size="8190" source="Formula: IF [username_ref_raw] = '-' THEN&#xA;Null()&#xA;ELSE [username_ref_raw]&#xA;ENDIF" type="V_WString" />
+            <Field name="affected_username_ref_raw" size="8190" source="Formula: IF [affected_username_ref_raw] = '-' THEN&#xA;Null()&#xA;ELSE [affected_username_ref_raw]&#xA;ENDIF" type="V_WString" />
+            <Field name="event_context_raw" size="8190" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="V_WString" />
+            <Field name="component" size="8190" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="V_WString" />
+            <Field name="event_name_raw" size="8190" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="V_WString" />
+            <Field name="description" size="8190" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="V_WString" />
+            <Field name="origin" size="8190" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="V_WString" />
+            <Field name="ip_address_ref" size="8190" source="Formula: IF [ip_address_ref] = '-' THEN&#xA;Null()&#xA;ELSE [ip_address_ref]&#xA;ENDIF" type="V_WString" />
+            <Field name="ip_origin" size="8190" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="V_WString" />
+            <Field name="ingested_at" size="19" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="DateTime" />
+            <Field name="batch_id" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="Int64" />
+            <Field name="original_filename" size="8190" source="File: &quot;public&quot;.&quot;raw_source_files&quot;" type="V_WString" />
+            <Field description="RegEx: Parsed from description" name="raw_internal_user_id" size="254" source="RegEx: Parsed from description" type="V_WString" />
+            <Field description="RegEx: Parsed from description" name="raw_internal_aff_user_id" size="254" source="RegEx: Parsed from description" type="V_WString" />
+            <Field description="RegEx: Parsed from original_filename" name="year1" size="254" source="RegEx: Parsed from original_filename" type="V_WString" />
+            <Field description="RegEx: Parsed from original_filename" name="year2" size="254" source="RegEx: Parsed from original_filename" type="V_WString" />
+            <Field description="RegEx: Parsed from original_filename" name="parsed_semester" size="254" source="RegEx: Parsed from original_filename" type="V_WString" />
+            <Field name="internal_user_id" source="Formula: IF IsNull([raw_internal_user_id])&#xA;   OR Trim([raw_internal_user_id]) = &quot;&quot; THEN&#xA;    Null()&#xA;ELSE&#xA;    ToNumber([raw_internal_user_id])&#xA;ENDIF" type="Int64" />
+            <Field name="internal_aff_user_id" source="Formula: IF IsNull([raw_internal_aff_user_id])&#xA;   OR Trim([raw_internal_aff_user_id]) = &quot;&quot; THEN&#xA;    Null()&#xA;ELSE&#xA;    ToNumber([raw_internal_aff_user_id])&#xA;ENDIF" type="Int64" />
+            <Field name="academic_year" size="1073741823" source="Formula: IF !IsNull([year1]) AND !IsNull([year2]) &#xA;THEN [year1] + &quot;/&quot; + [year2] &#xA;ELSE Null() &#xA;ENDIF" type="V_WString" />
+            <Field name="semester" size="1073741823" source="Formula: IF !IsNull([parsed_semester]) AND [parsed_semester] = &quot;1&quot;&#xA;THEN &quot;I.&quot;&#xA;ELSEIF !IsNull([parsed_semester]) AND [parsed_semester] = &quot;2&quot;&#xA;THEN &quot;II.&quot;&#xA;ELSE Null()&#xA;ENDIF" type="V_WString" />
+            <Field name="event_time" size="19" source="DateTime: To dd/MM/yy, hh:mm:ss" type="DateTime" />
+            <Field description="RegEx: Parsed from course_details_raw" name="subject_name" size="254" source="Formula: IF [course_details_raw] &#xA;    = &quot;Multiscale Modeling of Biological Systems&quot; &#xA;THEN &quot;Multiscale Modeling of Biological Systems&quot;&#xA;ELSE [subject_name]&#xA;ENDIF" type="V_WString" />
+            <Field description="RegEx: Parsed from course_details_raw" name="subject_key" size="254" source="RegEx: Parsed from course_details_raw" type="V_WString" />
+            <Field description="RegEx: Parsed from course_details_raw" name="leftover" size="254" source="RegEx: Parsed from course_details_raw" type="V_WString" />
+            <Field description="RegEx: Parsed from description" name="raw_internal_course_id" size="254" source="RegEx: Parsed from description" type="V_WString" />
+            <Field name="internal_course_id" size="254" source="Formula: IF IsNull([raw_internal_course_id])&#xA;   OR Trim([raw_internal_course_id]) = &quot;&quot; THEN&#xA;    Null()&#xA;ELSE&#xA;    ToNumber([raw_internal_course_id])&#xA;ENDIF" type="V_WString" />
+            <Field name="course_key" size="254" source="Formula: IF [course_details_raw] &#xA;    = &quot;Multiscale Modeling of Biological Systems&quot; &#xA;THEN &quot;P-MISSING&quot;&#xA;ELSE [subject_key]&#xA;ENDIF" type="V_WString" />
+            <Field description="RegEx: Parsed from event_context_raw" name="target_type" size="254" source="RegEx: Parsed from event_context_raw" type="V_WString" />
+            <Field description="RegEx: Parsed from event_context_raw" name="target_name" size="254" source="RegEx: Parsed from event_context_raw" type="V_WString" />
+            <Field name="source_target_type" size="1073741823" source="Formula: [target_type]" type="V_WString" />
+            <Field name="source_event_name" size="1073741823" source="Formula: [event_name_raw]" type="V_WString" />
+            <Field description="RegEx: Parsed from target_type" name="deleted_target_type" size="1024" source="RegEx: Parsed from target_type" type="V_WString" />
+            <Field description="RegEx: Parsed from target_type" name="deleted_target_id" size="1024" source="RegEx: Parsed from target_type" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxRegEx" />
+    </Node>
+    <Node ToolID="10">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+        <Position x="1374" y="54" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <FormulaFields>
+            <FormulaField expression="IF NOT IsNull([deleted_target_type])&#xA;THEN 'Deleted'&#xA;ELSE [source_target_type]&#xA;ENDIF" field="source_target_type" size="1073741823" type="V_WString" enabled="true" />
+            <FormulaField expression="IF NOT IsNull([deleted_target_id])&#xA;THEN 'Deleted ' + [deleted_target_type] +' ID: ' + [deleted_target_id]&#xA;ELSE [target_name]&#xA;ENDIF" field="target_name" size="254" type="V_WString" enabled="true" />
+          </FormulaFields>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <AnnotationText>Setting type as deleted</AnnotationText>
+          <DefaultAnnotationText>Setting type as deleted</DefaultAnnotationText>
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="raw_id" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="Int64" />
+            <Field name="source_file_id" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="Int64" />
+            <Field name="source_row_number" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="Int64" />
+            <Field name="course_details_raw" size="8190" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="V_WString" />
+            <Field name="event_time_raw" size="8190" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="V_WString" />
+            <Field name="username_ref_raw" size="8190" source="Formula: IF [username_ref_raw] = '-' THEN&#xA;Null()&#xA;ELSE [username_ref_raw]&#xA;ENDIF" type="V_WString" />
+            <Field name="affected_username_ref_raw" size="8190" source="Formula: IF [affected_username_ref_raw] = '-' THEN&#xA;Null()&#xA;ELSE [affected_username_ref_raw]&#xA;ENDIF" type="V_WString" />
+            <Field name="event_context_raw" size="8190" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="V_WString" />
+            <Field name="component" size="8190" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="V_WString" />
+            <Field name="event_name_raw" size="8190" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="V_WString" />
+            <Field name="description" size="8190" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="V_WString" />
+            <Field name="origin" size="8190" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="V_WString" />
+            <Field name="ip_address_ref" size="8190" source="Formula: IF [ip_address_ref] = '-' THEN&#xA;Null()&#xA;ELSE [ip_address_ref]&#xA;ENDIF" type="V_WString" />
+            <Field name="ip_origin" size="8190" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="V_WString" />
+            <Field name="ingested_at" size="19" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="DateTime" />
+            <Field name="batch_id" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="Int64" />
+            <Field name="original_filename" size="8190" source="File: &quot;public&quot;.&quot;raw_source_files&quot;" type="V_WString" />
+            <Field description="RegEx: Parsed from description" name="raw_internal_user_id" size="254" source="RegEx: Parsed from description" type="V_WString" />
+            <Field description="RegEx: Parsed from description" name="raw_internal_aff_user_id" size="254" source="RegEx: Parsed from description" type="V_WString" />
+            <Field description="RegEx: Parsed from original_filename" name="year1" size="254" source="RegEx: Parsed from original_filename" type="V_WString" />
+            <Field description="RegEx: Parsed from original_filename" name="year2" size="254" source="RegEx: Parsed from original_filename" type="V_WString" />
+            <Field description="RegEx: Parsed from original_filename" name="parsed_semester" size="254" source="RegEx: Parsed from original_filename" type="V_WString" />
+            <Field name="internal_user_id" source="Formula: IF IsNull([raw_internal_user_id])&#xA;   OR Trim([raw_internal_user_id]) = &quot;&quot; THEN&#xA;    Null()&#xA;ELSE&#xA;    ToNumber([raw_internal_user_id])&#xA;ENDIF" type="Int64" />
+            <Field name="internal_aff_user_id" source="Formula: IF IsNull([raw_internal_aff_user_id])&#xA;   OR Trim([raw_internal_aff_user_id]) = &quot;&quot; THEN&#xA;    Null()&#xA;ELSE&#xA;    ToNumber([raw_internal_aff_user_id])&#xA;ENDIF" type="Int64" />
+            <Field name="academic_year" size="1073741823" source="Formula: IF !IsNull([year1]) AND !IsNull([year2]) &#xA;THEN [year1] + &quot;/&quot; + [year2] &#xA;ELSE Null() &#xA;ENDIF" type="V_WString" />
+            <Field name="semester" size="1073741823" source="Formula: IF !IsNull([parsed_semester]) AND [parsed_semester] = &quot;1&quot;&#xA;THEN &quot;I.&quot;&#xA;ELSEIF !IsNull([parsed_semester]) AND [parsed_semester] = &quot;2&quot;&#xA;THEN &quot;II.&quot;&#xA;ELSE Null()&#xA;ENDIF" type="V_WString" />
+            <Field name="event_time" size="19" source="DateTime: To dd/MM/yy, hh:mm:ss" type="DateTime" />
+            <Field description="RegEx: Parsed from course_details_raw" name="subject_name" size="254" source="Formula: IF [course_details_raw] &#xA;    = &quot;Multiscale Modeling of Biological Systems&quot; &#xA;THEN &quot;Multiscale Modeling of Biological Systems&quot;&#xA;ELSE [subject_name]&#xA;ENDIF" type="V_WString" />
+            <Field description="RegEx: Parsed from course_details_raw" name="subject_key" size="254" source="RegEx: Parsed from course_details_raw" type="V_WString" />
+            <Field description="RegEx: Parsed from course_details_raw" name="leftover" size="254" source="RegEx: Parsed from course_details_raw" type="V_WString" />
+            <Field description="RegEx: Parsed from description" name="raw_internal_course_id" size="254" source="RegEx: Parsed from description" type="V_WString" />
+            <Field name="internal_course_id" size="254" source="Formula: IF IsNull([raw_internal_course_id])&#xA;   OR Trim([raw_internal_course_id]) = &quot;&quot; THEN&#xA;    Null()&#xA;ELSE&#xA;    ToNumber([raw_internal_course_id])&#xA;ENDIF" type="V_WString" />
+            <Field name="course_key" size="254" source="Formula: IF [course_details_raw] &#xA;    = &quot;Multiscale Modeling of Biological Systems&quot; &#xA;THEN &quot;P-MISSING&quot;&#xA;ELSE [subject_key]&#xA;ENDIF" type="V_WString" />
+            <Field description="RegEx: Parsed from event_context_raw" name="target_type" size="254" source="RegEx: Parsed from event_context_raw" type="V_WString" />
+            <Field description="RegEx: Parsed from event_context_raw" name="target_name" size="254" source="Formula: IF NOT IsNull([deleted_target_id])&#xA;THEN 'Deleted ' + [deleted_target_type] +' ID: ' + [deleted_target_id]&#xA;ELSE [target_name]&#xA;ENDIF" type="V_WString" />
+            <Field name="source_target_type" size="1073741823" source="Formula: IF NOT IsNull([deleted_target_type])&#xA;THEN 'Deleted'&#xA;ELSE [source_target_type]&#xA;ENDIF" type="V_WString" />
+            <Field name="source_event_name" size="1073741823" source="Formula: [event_name_raw]" type="V_WString" />
+            <Field description="RegEx: Parsed from target_type" name="deleted_target_type" size="1024" source="RegEx: Parsed from target_type" type="V_WString" />
+            <Field description="RegEx: Parsed from target_type" name="deleted_target_id" size="1024" source="RegEx: Parsed from target_type" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+    </Node>
+    <Node ToolID="11">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+        <Position x="990" y="54" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <FormulaFields>
+            <FormulaField expression="IF [course_details_raw] &#xA;    = &quot;Multiscale Modeling of Biological Systems&quot; &#xA;THEN &quot;P-MISSING&quot;&#xA;ELSE [subject_key]&#xA;ENDIF" field="course_key" size="254" type="V_WString" enabled="true" />
+            <FormulaField expression="IF [course_details_raw] &#xA;    = &quot;Multiscale Modeling of Biological Systems&quot; &#xA;THEN &quot;Multiscale Modeling of Biological Systems&quot;&#xA;ELSE [subject_name]&#xA;ENDIF" field="subject_name" size="254" type="V_WString" enabled="true" />
+          </FormulaFields>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <AnnotationText>Issue: MMoBS course key</AnnotationText>
+          <DefaultAnnotationText>course_key = IF [course_details_raw] 
+    = "Multiscale Modeling of Biological S...</DefaultAnnotationText>
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="raw_id" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="source_file_id" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="source_row_number" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="course_details_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="event_time_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="username_ref_raw" size="8190" source="Formula: IF [username_ref_raw] = '-' THEN&#xA;Null()&#xA;ELSE [username_ref_raw]&#xA;ENDIF" type="V_WString" />
+            <Field name="affected_username_ref_raw" size="8190" source="Formula: IF [affected_username_ref_raw] = '-' THEN&#xA;Null()&#xA;ELSE [affected_username_ref_raw]&#xA;ENDIF" type="V_WString" />
+            <Field name="event_context_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="component" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="event_name_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="description" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="origin" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="ip_address_ref" size="8190" source="Formula: IF [ip_address_ref] = '-' THEN&#xA;Null()&#xA;ELSE [ip_address_ref]&#xA;ENDIF" type="V_WString" />
+            <Field name="ip_origin" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="ingested_at" size="19" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="DateTime" />
+            <Field name="batch_id" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="original_filename" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field description="RegEx: Parsed from description" name="raw_internal_user_id" size="254" source="RegEx: Parsed from description" type="V_WString" />
+            <Field description="RegEx: Parsed from description" name="raw_internal_aff_user_id" size="254" source="RegEx: Parsed from description" type="V_WString" />
+            <Field description="RegEx: Parsed from original_filename" name="year1" size="254" source="RegEx: Parsed from original_filename" type="V_WString" />
+            <Field description="RegEx: Parsed from original_filename" name="year2" size="254" source="RegEx: Parsed from original_filename" type="V_WString" />
+            <Field description="RegEx: Parsed from original_filename" name="parsed_semester" size="254" source="RegEx: Parsed from original_filename" type="V_WString" />
+            <Field name="internal_user_id" source="Formula: IF IsNull([raw_internal_user_id])&#xA;   OR Trim([raw_internal_user_id]) = &quot;&quot; THEN&#xA;    Null()&#xA;ELSE&#xA;    ToNumber([raw_internal_user_id])&#xA;ENDIF" type="Int64" />
+            <Field name="internal_aff_user_id" source="Formula: IF IsNull([raw_internal_aff_user_id])&#xA;   OR Trim([raw_internal_aff_user_id]) = &quot;&quot; THEN&#xA;    Null()&#xA;ELSE&#xA;    ToNumber([raw_internal_aff_user_id])&#xA;ENDIF" type="Int64" />
+            <Field name="academic_year" size="1073741823" source="Formula: IF !IsNull([year1]) AND !IsNull([year2]) &#xA;THEN [year1] + &quot;/&quot; + [year2] &#xA;ELSE Null() &#xA;ENDIF" type="V_WString" />
+            <Field name="semester" size="1073741823" source="Formula: IF !IsNull([parsed_semester]) AND [parsed_semester] = &quot;1&quot;&#xA;THEN &quot;I.&quot;&#xA;ELSEIF !IsNull([parsed_semester]) AND [parsed_semester] = &quot;2&quot;&#xA;THEN &quot;II.&quot;&#xA;ELSE Null()&#xA;ENDIF" type="V_WString" />
+            <Field name="event_time" size="19" source="DateTime: To dd/MM/yy, hh:mm:ss" type="DateTime" />
+            <Field description="RegEx: Parsed from course_details_raw" name="subject_name" size="254" source="Formula: IF [course_details_raw] &#xA;    = &quot;Multiscale Modeling of Biological Systems&quot; &#xA;THEN &quot;Multiscale Modeling of Biological Systems&quot;&#xA;ELSE [subject_name]&#xA;ENDIF" type="V_WString" />
+            <Field description="RegEx: Parsed from course_details_raw" name="subject_key" size="254" source="RegEx: Parsed from course_details_raw" type="V_WString" />
+            <Field description="RegEx: Parsed from course_details_raw" name="leftover" size="254" source="RegEx: Parsed from course_details_raw" type="V_WString" />
+            <Field description="RegEx: Parsed from description" name="raw_internal_course_id" size="254" source="RegEx: Parsed from description" type="V_WString" />
+            <Field name="internal_course_id" size="254" source="Formula: IF IsNull([raw_internal_course_id])&#xA;   OR Trim([raw_internal_course_id]) = &quot;&quot; THEN&#xA;    Null()&#xA;ELSE&#xA;    ToNumber([raw_internal_course_id])&#xA;ENDIF" type="V_WString" />
+            <Field name="course_key" size="254" source="Formula: IF [course_details_raw] &#xA;    = &quot;Multiscale Modeling of Biological Systems&quot; &#xA;THEN &quot;P-MISSING&quot;&#xA;ELSE [subject_key]&#xA;ENDIF" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+    </Node>
+    <Node ToolID="12">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.RegEx.RegEx">
+        <Position x="318" y="54" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Field>description</Field>
+          <RegExExpression value="^The user with id '([0-9]+)'(?:.*?the user with id '([0-9]+)')?.*$" />
+          <CaseInsensitve value="True" />
+          <Method>ParseComplex</Method>
+          <Replace expression="XXX">
+            <CopyUnmatched value="True" />
+          </Replace>
+          <ParseSimple>
+            <SplitToRows value="False" />
+            <RootName>description</RootName>
+            <NumFields value="3" />
+            <ErrorHandling>Warn</ErrorHandling>
+          </ParseSimple>
+          <ParseComplex>
+            <Field field="raw_internal_user_id" type="V_WString" size="254" />
+            <Field field="raw_internal_aff_user_id" type="V_WString" size="254" />
+          </ParseComplex>
+          <Match>
+            <Field>event_name_Matched</Field>
+            <ErrorUnmatched value="False" />
+          </Match>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="raw_id" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="source_file_id" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="source_row_number" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="course_details_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="event_time_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="username_ref_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="affected_username_ref_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="event_context_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="component" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="event_name_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="description" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="origin" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="ip_address_ref" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="ip_origin" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="ingested_at" size="19" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="DateTime" />
+            <Field name="batch_id" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="original_filename" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field description="RegEx: Parsed from description" name="raw_internal_user_id" size="254" source="RegEx: Parsed from description" type="V_WString" />
+            <Field description="RegEx: Parsed from description" name="raw_internal_aff_user_id" size="254" source="RegEx: Parsed from description" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxRegEx" />
+    </Node>
+    <Node ToolID="16">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.MacroInput.MacroInput">
+        <Position x="54" y="54" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <UseFileInput value="True" />
+          <Name>Raw rows</Name>
+          <Abbrev />
+          <ShowFieldMap value="True" />
+          <Optional value="False" />
+          <FileInput>
+            <Configuration>
+              <Passwords />
+              <File OutputFileName="" RecordLimit="" SearchSubDirs="False" FileFormat="0">D:\itk\Szakdolgozat\alteryx project\macro_input_sample.csv</File>
+              <FormatSpecificOptions>
+                <CodePage>28591</CodePage>
+                <Delimeter>;</Delimeter>
+                <IgnoreErrors>False</IgnoreErrors>
+                <FieldLen>254</FieldLen>
+                <AllowShareWrite>False</AllowShareWrite>
+                <HeaderRow>True</HeaderRow>
+                <IgnoreQuotes>DoubleQuotes</IgnoreQuotes>
+                <ImportLine>1</ImportLine>
+              </FormatSpecificOptions>
+            </Configuration>
+          </FileInput>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <AnnotationText>Input</AnnotationText>
+          <DefaultAnnotationText>macro_input_sample.csv</DefaultAnnotationText>
+          <Left value="True" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" size="254" source="File: D:\itk\Szakdolgozat\alteryx project\macro_input_sample.csv" type="V_WString" />
+            <Field name="original_filename" size="254" source="File: D:\itk\Szakdolgozat\alteryx project\macro_input_sample.csv" type="V_WString" />
+            <Field name="source_row_number" size="254" source="File: D:\itk\Szakdolgozat\alteryx project\macro_input_sample.csv" type="V_WString" />
+            <Field name="component" size="254" source="File: D:\itk\Szakdolgozat\alteryx project\macro_input_sample.csv" type="V_WString" />
+            <Field name="description" size="254" source="File: D:\itk\Szakdolgozat\alteryx project\macro_input_sample.csv" type="V_WString" />
+            <Field name="origin" size="254" source="File: D:\itk\Szakdolgozat\alteryx project\macro_input_sample.csv" type="V_WString" />
+            <Field name="ip_origin" size="254" source="File: D:\itk\Szakdolgozat\alteryx project\macro_input_sample.csv" type="V_WString" />
+            <Field name="row_counter" size="254" source="File: D:\itk\Szakdolgozat\alteryx project\macro_input_sample.csv" type="V_WString" />
+            <Field name="raw_id" size="254" source="File: D:\itk\Szakdolgozat\alteryx project\macro_input_sample.csv" type="V_WString" />
+            <Field name="source_file_id" size="254" source="File: D:\itk\Szakdolgozat\alteryx project\macro_input_sample.csv" type="V_WString" />
+            <Field name="course_details_raw" size="254" source="File: D:\itk\Szakdolgozat\alteryx project\macro_input_sample.csv" type="V_WString" />
+            <Field name="event_time_raw" size="254" source="File: D:\itk\Szakdolgozat\alteryx project\macro_input_sample.csv" type="V_WString" />
+            <Field name="username_ref_raw" size="254" source="File: D:\itk\Szakdolgozat\alteryx project\macro_input_sample.csv" type="V_WString" />
+            <Field name="affected_username_ref_raw" size="254" source="File: D:\itk\Szakdolgozat\alteryx project\macro_input_sample.csv" type="V_WString" />
+            <Field name="event_context_raw" size="254" source="File: D:\itk\Szakdolgozat\alteryx project\macro_input_sample.csv" type="V_WString" />
+            <Field name="event_name_raw" size="254" source="File: D:\itk\Szakdolgozat\alteryx project\macro_input_sample.csv" type="V_WString" />
+            <Field name="ip_address_ref" size="254" source="File: D:\itk\Szakdolgozat\alteryx project\macro_input_sample.csv" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxMacroInput" />
+    </Node>
+    <Node ToolID="17">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.MacroOutput.MacroOutput">
+        <Position x="1566" y="54" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Name>Clean rows</Name>
+          <Abbrev />
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <AnnotationText>Output</AnnotationText>
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxMacroOutput" />
+    </Node>
+    <Node ToolID="18">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
+        <Position x="1470" y="54" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <OrderChanged value="True" />
+          <CommaDecimal value="False" />
+          <SelectFields>
+            <SelectField field="affected_username_ref_raw" selected="True" />
+            <SelectField field="batch_id" selected="True" />
+            <SelectField field="component" selected="True" />
+            <SelectField field="course_details_raw" selected="True" />
+            <SelectField field="course_key" selected="False" />
+            <SelectField field="deleted_target_id" selected="False" />
+            <SelectField field="deleted_target_type" selected="False" />
+            <SelectField field="description" selected="True" />
+            <SelectField field="event_context_raw" selected="True" />
+            <SelectField field="event_name_raw" selected="True" />
+            <SelectField field="event_time" selected="True" />
+            <SelectField field="event_time_raw" selected="True" />
+            <SelectField field="internal_course_id" selected="True" />
+            <SelectField field="internal_user_id" selected="True" />
+            <SelectField field="ip_address_ref" selected="True" />
+            <SelectField field="ip_origin" selected="True" />
+            <SelectField field="leftover" selected="True" />
+            <SelectField field="origin" selected="True" />
+            <SelectField field="raw_id" selected="True" />
+            <SelectField field="raw_internal_course_id" selected="True" />
+            <SelectField field="raw_internal_user_id" selected="True" />
+            <SelectField field="row_counter" selected="True" />
+            <SelectField field="source_event_name" selected="True" />
+            <SelectField field="source_file_id" selected="True" />
+            <SelectField field="source_row_number" selected="True" />
+            <SelectField field="source_target_type" selected="True" />
+            <SelectField field="subject_name" selected="True" />
+            <SelectField field="target_name" selected="True" />
+            <SelectField field="target_type" selected="True" />
+            <SelectField field="username_ref_raw" selected="True" />
+            <SelectField field="subject_key" selected="True" />
+            <SelectField field="raw_internal_aff_user_id" selected="True" />
+            <SelectField field="internal_aff_user_is" selected="False" />
+            <SelectField field="internal_aff_user_id" selected="True" />
+            <SelectField field="original_filename" selected="False" />
+            <SelectField field="semester_code" selected="False" />
+            <SelectField field="year1" selected="False" />
+            <SelectField field="year2" selected="False" />
+            <SelectField field="parsed_semester" selected="False" />
+            <SelectField field="academic_year" selected="True" />
+            <SelectField field="semester" selected="True" />
+            <SelectField field="ingested_at" selected="False" />
+            <SelectField field="*Unknown" selected="False" />
+          </SelectFields>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="affected_username_ref_raw" size="8190" source="Formula: IF [affected_username_ref_raw] = '-' THEN&#xA;Null()&#xA;ELSE [affected_username_ref_raw]&#xA;ENDIF" type="V_WString" />
+            <Field name="batch_id" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="Int64" />
+            <Field name="component" size="8190" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="V_WString" />
+            <Field name="course_details_raw" size="8190" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="V_WString" />
+            <Field name="description" size="8190" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="V_WString" />
+            <Field name="event_context_raw" size="8190" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="V_WString" />
+            <Field name="event_name_raw" size="8190" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="V_WString" />
+            <Field name="event_time" size="19" source="DateTime: To dd/MM/yy, hh:mm:ss" type="DateTime" />
+            <Field name="event_time_raw" size="8190" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="V_WString" />
+            <Field name="internal_course_id" size="254" source="Formula: IF IsNull([raw_internal_course_id])&#xA;   OR Trim([raw_internal_course_id]) = &quot;&quot; THEN&#xA;    Null()&#xA;ELSE&#xA;    ToNumber([raw_internal_course_id])&#xA;ENDIF" type="V_WString" />
+            <Field name="internal_user_id" source="Formula: IF IsNull([raw_internal_user_id])&#xA;   OR Trim([raw_internal_user_id]) = &quot;&quot; THEN&#xA;    Null()&#xA;ELSE&#xA;    ToNumber([raw_internal_user_id])&#xA;ENDIF" type="Int64" />
+            <Field name="ip_address_ref" size="8190" source="Formula: IF [ip_address_ref] = '-' THEN&#xA;Null()&#xA;ELSE [ip_address_ref]&#xA;ENDIF" type="V_WString" />
+            <Field name="ip_origin" size="8190" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="V_WString" />
+            <Field description="RegEx: Parsed from course_details_raw" name="leftover" size="254" source="RegEx: Parsed from course_details_raw" type="V_WString" />
+            <Field name="origin" size="8190" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="V_WString" />
+            <Field name="raw_id" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="Int64" />
+            <Field description="RegEx: Parsed from description" name="raw_internal_course_id" size="254" source="RegEx: Parsed from description" type="V_WString" />
+            <Field description="RegEx: Parsed from description" name="raw_internal_user_id" size="254" source="RegEx: Parsed from description" type="V_WString" />
+            <Field name="source_event_name" size="1073741823" source="Formula: [event_name_raw]" type="V_WString" />
+            <Field name="source_file_id" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="Int64" />
+            <Field name="source_row_number" source="File: SELECT rsf.*, bsf.batch_id&#xA;FROM public.batch_source_files AS bsf&#xA;JOIN public.raw_logs_data AS rsf&#xA;  ON rsf.source_file_id = bsf.source_file_id&#xA;WHERE bsf.batch_id = -999999999;" type="Int64" />
+            <Field name="source_target_type" size="1073741823" source="Formula: IF NOT IsNull([deleted_target_type])&#xA;THEN 'Deleted'&#xA;ELSE [source_target_type]&#xA;ENDIF" type="V_WString" />
+            <Field description="RegEx: Parsed from course_details_raw" name="subject_name" size="254" source="Formula: IF [course_details_raw] &#xA;    = &quot;Multiscale Modeling of Biological Systems&quot; &#xA;THEN &quot;Multiscale Modeling of Biological Systems&quot;&#xA;ELSE [subject_name]&#xA;ENDIF" type="V_WString" />
+            <Field description="RegEx: Parsed from event_context_raw" name="target_name" size="254" source="Formula: IF NOT IsNull([deleted_target_id])&#xA;THEN 'Deleted ' + [deleted_target_type] +' ID: ' + [deleted_target_id]&#xA;ELSE [target_name]&#xA;ENDIF" type="V_WString" />
+            <Field description="RegEx: Parsed from event_context_raw" name="target_type" size="254" source="RegEx: Parsed from event_context_raw" type="V_WString" />
+            <Field name="username_ref_raw" size="8190" source="Formula: IF [username_ref_raw] = '-' THEN&#xA;Null()&#xA;ELSE [username_ref_raw]&#xA;ENDIF" type="V_WString" />
+            <Field description="RegEx: Parsed from course_details_raw" name="subject_key" size="254" source="RegEx: Parsed from course_details_raw" type="V_WString" />
+            <Field description="RegEx: Parsed from description" name="raw_internal_aff_user_id" size="254" source="RegEx: Parsed from description" type="V_WString" />
+            <Field name="internal_aff_user_id" source="Formula: IF IsNull([raw_internal_aff_user_id])&#xA;   OR Trim([raw_internal_aff_user_id]) = &quot;&quot; THEN&#xA;    Null()&#xA;ELSE&#xA;    ToNumber([raw_internal_aff_user_id])&#xA;ENDIF" type="Int64" />
+            <Field name="academic_year" size="1073741823" source="Formula: IF !IsNull([year1]) AND !IsNull([year2]) &#xA;THEN [year1] + &quot;/&quot; + [year2] &#xA;ELSE Null() &#xA;ENDIF" type="V_WString" />
+            <Field name="semester" size="1073741823" source="Formula: IF !IsNull([parsed_semester]) AND [parsed_semester] = &quot;1&quot;&#xA;THEN &quot;I.&quot;&#xA;ELSEIF !IsNull([parsed_semester]) AND [parsed_semester] = &quot;2&quot;&#xA;THEN &quot;II.&quot;&#xA;ELSE Null()&#xA;ENDIF" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
+    </Node>
+    <Node ToolID="19">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.RegEx.RegEx">
+        <Position x="798" y="54" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Field>description</Field>
+          <RegExExpression value="(?&lt;!old) course with (?:the )?id '([0-9]+)'" />
+          <CaseInsensitve value="False" />
+          <Method>ParseComplex</Method>
+          <Replace expression="">
+            <CopyUnmatched value="True" />
+          </Replace>
+          <ParseSimple>
+            <SplitToRows value="False" />
+            <RootName>description</RootName>
+            <NumFields value="3" />
+            <ErrorHandling>Warn</ErrorHandling>
+          </ParseSimple>
+          <ParseComplex>
+            <Field field="raw_internal_course_id" type="V_WString" size="254" />
+          </ParseComplex>
+          <Match>
+            <Field>course_name_Matched</Field>
+            <ErrorUnmatched value="False" />
+          </Match>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="raw_id" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="source_file_id" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="source_row_number" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="course_details_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="event_time_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="username_ref_raw" size="8190" source="Formula: IF [username_ref_raw] = '-' THEN&#xA;Null()&#xA;ELSE [username_ref_raw]&#xA;ENDIF" type="V_WString" />
+            <Field name="affected_username_ref_raw" size="8190" source="Formula: IF [affected_username_ref_raw] = '-' THEN&#xA;Null()&#xA;ELSE [affected_username_ref_raw]&#xA;ENDIF" type="V_WString" />
+            <Field name="event_context_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="component" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="event_name_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="description" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="origin" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="ip_address_ref" size="8190" source="Formula: IF [ip_address_ref] = '-' THEN&#xA;Null()&#xA;ELSE [ip_address_ref]&#xA;ENDIF" type="V_WString" />
+            <Field name="ip_origin" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="ingested_at" size="19" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="DateTime" />
+            <Field name="batch_id" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="original_filename" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field description="RegEx: Parsed from description" name="raw_internal_user_id" size="254" source="RegEx: Parsed from description" type="V_WString" />
+            <Field description="RegEx: Parsed from description" name="raw_internal_aff_user_id" size="254" source="RegEx: Parsed from description" type="V_WString" />
+            <Field description="RegEx: Parsed from original_filename" name="year1" size="254" source="RegEx: Parsed from original_filename" type="V_WString" />
+            <Field description="RegEx: Parsed from original_filename" name="year2" size="254" source="RegEx: Parsed from original_filename" type="V_WString" />
+            <Field description="RegEx: Parsed from original_filename" name="parsed_semester" size="254" source="RegEx: Parsed from original_filename" type="V_WString" />
+            <Field name="internal_user_id" source="Formula: IF IsNull([raw_internal_user_id])&#xA;   OR Trim([raw_internal_user_id]) = &quot;&quot; THEN&#xA;    Null()&#xA;ELSE&#xA;    ToNumber([raw_internal_user_id])&#xA;ENDIF" type="Int64" />
+            <Field name="internal_aff_user_id" source="Formula: IF IsNull([raw_internal_aff_user_id])&#xA;   OR Trim([raw_internal_aff_user_id]) = &quot;&quot; THEN&#xA;    Null()&#xA;ELSE&#xA;    ToNumber([raw_internal_aff_user_id])&#xA;ENDIF" type="Int64" />
+            <Field name="academic_year" size="1073741823" source="Formula: IF !IsNull([year1]) AND !IsNull([year2]) &#xA;THEN [year1] + &quot;/&quot; + [year2] &#xA;ELSE Null() &#xA;ENDIF" type="V_WString" />
+            <Field name="semester" size="1073741823" source="Formula: IF !IsNull([parsed_semester]) AND [parsed_semester] = &quot;1&quot;&#xA;THEN &quot;I.&quot;&#xA;ELSEIF !IsNull([parsed_semester]) AND [parsed_semester] = &quot;2&quot;&#xA;THEN &quot;II.&quot;&#xA;ELSE Null()&#xA;ENDIF" type="V_WString" />
+            <Field name="event_time" size="19" source="DateTime: To dd/MM/yy, hh:mm:ss" type="DateTime" />
+            <Field description="RegEx: Parsed from course_details_raw" name="subject_name" size="254" source="RegEx: Parsed from course_details_raw" type="V_WString" />
+            <Field description="RegEx: Parsed from course_details_raw" name="subject_key" size="254" source="RegEx: Parsed from course_details_raw" type="V_WString" />
+            <Field description="RegEx: Parsed from course_details_raw" name="leftover" size="254" source="RegEx: Parsed from course_details_raw" type="V_WString" />
+            <Field description="RegEx: Parsed from description" name="raw_internal_course_id" size="254" source="RegEx: Parsed from description" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxRegEx" />
+    </Node>
+    <Node ToolID="20">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.RegEx.RegEx">
+        <Position x="414" y="54" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Field>original_filename</Field>
+          <RegExExpression value="logs_([0-9]{2})([0-9]{2})([0-9]{1})_-*" />
+          <CaseInsensitve value="True" />
+          <Method>ParseComplex</Method>
+          <Replace expression="">
+            <CopyUnmatched value="True" />
+          </Replace>
+          <ParseSimple>
+            <SplitToRows value="False" />
+            <RootName>original_filename</RootName>
+            <NumFields value="3" />
+            <ErrorHandling>Warn</ErrorHandling>
+          </ParseSimple>
+          <ParseComplex>
+            <Field field="year1" type="V_WString" size="254" />
+            <Field field="year2" type="V_WString" size="254" />
+            <Field field="parsed_semester" type="V_WString" size="254" />
+          </ParseComplex>
+          <Match>
+            <Field>batch_id_Matched</Field>
+            <ErrorUnmatched value="False" />
+          </Match>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="raw_id" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="source_file_id" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="source_row_number" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="course_details_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="event_time_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="username_ref_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="affected_username_ref_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="event_context_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="component" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="event_name_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="description" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="origin" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="ip_address_ref" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="ip_origin" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="ingested_at" size="19" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="DateTime" />
+            <Field name="batch_id" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="original_filename" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field description="RegEx: Parsed from description" name="raw_internal_user_id" size="254" source="RegEx: Parsed from description" type="V_WString" />
+            <Field description="RegEx: Parsed from description" name="raw_internal_aff_user_id" size="254" source="RegEx: Parsed from description" type="V_WString" />
+            <Field description="RegEx: Parsed from original_filename" name="year1" size="254" source="RegEx: Parsed from original_filename" type="V_WString" />
+            <Field description="RegEx: Parsed from original_filename" name="year2" size="254" source="RegEx: Parsed from original_filename" type="V_WString" />
+            <Field description="RegEx: Parsed from original_filename" name="parsed_semester" size="254" source="RegEx: Parsed from original_filename" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxRegEx" />
+    </Node>
+    <Node ToolID="21">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
+        <Position x="150" y="54" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <InputConfiguration>
+            <Configuration>
+              <Passwords />
+              <File />
+              <FormatSpecificOptions UseDcm="true" RecordLimit="" Format="23">
+                <ReadCentroids>False</ReadCentroids>
+                <Query>SELECT
+    r.*,
+    bf.batch_id,
+    f.original_filename
+FROM public.batch_source_files AS bf
+JOIN public.raw_logs_data AS r
+    ON r.source_file_id = bf.source_file_id
+JOIN public.raw_source_files AS f
+    ON f.source_file_id = r.source_file_id
+WHERE bf.batch_id = -999999999;</Query>
+                <TableStyle>Quoted</TableStyle>
+                <Table />
+                <SessionReadOnly>True</SessionReadOnly>
+                <ReadUncommitted>False</ReadUncommitted>
+                <Connection DcmType="ConnectionId" DcmTitle="etl_test1 — postgres" DcmSchemaId="database-odbc-dsn-postgresql">aa12eb01-3fa1-421e-af55-2aa233a65e6a</Connection>
+                <PostSQL />
+                <NoProgress>True</NoProgress>
+                <PreSQLOnConfig>True</PreSQLOnConfig>
+                <PreSQL />
+              </FormatSpecificOptions>
+            </Configuration>
+          </InputConfiguration>
+          <Mode>ModifySQL</Mode>
+          <Modifications>
+            <Modify Action="ReplaceString" Annotation="-999999999">
+              <Field>batch_id</Field>
+              <ReplaceText>-999999999</ReplaceText>
+            </Modify>
+          </Modifications>
+          <ErrorBehaviour>Error</ErrorBehaviour>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="raw_id" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="source_file_id" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="source_row_number" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="course_name" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="event_time_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="user_full_name" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="affected_user" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="event_context" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="component" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="event_name" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="description" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="origin" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="ip_address" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="ip_origin" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="ingested_at" size="19" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="DateTime" />
+            <Field name="batch_id" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="original_filename" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDynamicInput" />
+    </Node>
+    <Node ToolID="22">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
+        <Position x="234" y="54" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <OrderChanged value="False" />
+          <CommaDecimal value="False" />
+          <SelectFields>
+            <SelectField field="course_name" selected="True" rename="course_details_raw" />
+            <SelectField field="user_full_name" selected="True" rename="username_ref_raw" />
+            <SelectField field="affected_user" selected="True" rename="affected_username_ref_raw" />
+            <SelectField field="event_context" selected="True" rename="event_context_raw" />
+            <SelectField field="event_name" selected="True" rename="event_name_raw" />
+            <SelectField field="ip_address" selected="True" rename="ip_address_ref" />
+            <SelectField field="*Unknown" selected="True" />
+          </SelectFields>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="raw_id" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="source_file_id" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="source_row_number" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="course_details_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="event_time_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="username_ref_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="affected_username_ref_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="event_context_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="component" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="event_name_raw" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="description" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="origin" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="ip_address_ref" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="ip_origin" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+            <Field name="ingested_at" size="19" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="DateTime" />
+            <Field name="batch_id" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="Int64" />
+            <Field name="original_filename" size="8190" source="File: SELECT&#xA;    r.*,&#xA;    bf.batch_id,&#xA;    f.original_filename&#xA;FROM public.batch_source_files AS bf&#xA;JOIN public.raw_logs_data AS r&#xA;    ON r.source_file_id = bf.source_file_id&#xA;JOIN public.raw_source_files AS f&#xA;    ON f.source_file_id = r.source_file_id&#xA;WHER..." type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
+    </Node>
+  </Nodes>
+  <Connections>
+    <Connection>
+      <Origin ToolID="2" Connection="Output" />
+      <Destination ToolID="3" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="3" Connection="Output" />
+      <Destination ToolID="4" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="4" Connection="Output" />
+      <Destination ToolID="19" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="5" Connection="Output" />
+      <Destination ToolID="11" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="6" Connection="Output" />
+      <Destination ToolID="8" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="8" Connection="Output" />
+      <Destination ToolID="9" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="9" Connection="Output" />
+      <Destination ToolID="10" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="10" Connection="Output" />
+      <Destination ToolID="18" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="11" Connection="Output" />
+      <Destination ToolID="6" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="12" Connection="Output" />
+      <Destination ToolID="20" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="16" Connection="Output" />
+      <Destination ToolID="21" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="18" Connection="Output" />
+      <Destination ToolID="17" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="19" Connection="Output" />
+      <Destination ToolID="5" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="20" Connection="Output" />
+      <Destination ToolID="2" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="21" Connection="Output" />
+      <Destination ToolID="22" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="22" Connection="Output" />
+      <Destination ToolID="12" Connection="Input" />
+    </Connection>
+  </Connections>
+  <Properties>
+    <Memory default="True" />
+    <GlobalRecordLimit value="0" />
+    <TempFiles default="True" />
+    <Annotation on="True" includeToolName="False" />
+    <ConvErrorLimit value="10" />
+    <ConvErrorLimit_Stop value="False" />
+    <CancelOnError value="False" />
+    <DisableBrowse value="False" />
+    <EnablePerformanceProfiling value="False" />
+    <RunWithE2 value="True" />
+    <DefaultTZ value="Local" />
+    <PredictiveToolsCodePage value="1252" />
+    <DisableAllOutput value="False" />
+    <ShowAllMacroMessages value="False" />
+    <ShowConnectionStatusIsOn value="True" />
+    <ShowConnectionStatusOnlyWhenRunning value="True" />
+    <ZoomLevel value="0" />
+    <LayoutType>Horizontal</LayoutType>
+    <IsTemplate value="False" />
+    <MetaInfo>
+      <NameIsFileName value="True" />
+      <Name>macro_clean</Name>
+      <Description />
+      <RootToolName />
+      <ToolVersion />
+      <ToolInDb value="False" />
+      <CategoryName />
+      <SearchTags />
+      <Author />
+      <Company />
+      <Copyright />
+      <DescriptionLink actual="" displayed="" />
+      <Example>
+        <Description />
+        <File />
+      </Example>
+      <WorkflowId value="b1bc8b80-ba8f-4785-a7f3-aa314ed7cff0" />
+      <Telemetry>
+        <PreviousWorkflowId value="73a9c6d0-bf55-476f-9a1d-cf63afcc4fc1" />
+        <OriginWorkflowId value="73a9c6d0-bf55-476f-9a1d-cf63afcc4fc1" />
+      </Telemetry>
+      <PlatformWorkflowId value="" />
+    </MetaInfo>
+    <Events>
+      <Enabled value="False" />
+    </Events>
+    <RuntimeProperties>
+      <Actions />
+      <Questions>
+        <Question>
+          <Type>Tab</Type>
+          <Description>Questions</Description>
+          <Name>Tab (15)</Name>
+          <ToolId value="15" />
+          <Questions>
+            <Question>
+              <Type>MacroInput</Type>
+              <Description>Macro Input (16)</Description>
+              <Name>Macro Input (16)</Name>
+              <ToolId value="16" />
+            </Question>
+            <Question>
+              <Type>MacroOutput</Type>
+              <Description>Macro Output (17)</Description>
+              <Name>Macro Output (17)</Name>
+              <ToolId value="17" />
+            </Question>
+          </Questions>
+        </Question>
+      </Questions>
+      <ModuleType>Macro</ModuleType>
+      <MacroCustomHelp value="False" />
+      <MacroDynamicOutputFields value="False" />
+      <MacroImageStd value="37" />
+      <MacroInputs />
+      <MacroOutputs />
+      <BatchMacro>
+        <OutputMode>AllSame</OutputMode>
+        <ControlParams />
+      </BatchMacro>
+      <Wiz_CustomHelp value="False" />
+      <Wiz_CustomGraphic value="False" />
+      <Wiz_ShowOutput value="True" />
+      <Wiz_OpenOutputTools>
+        <Tool ToolId="16" Selected="True" />
+        <Tool ToolId="17" Selected="True" />
+      </Wiz_OpenOutputTools>
+      <Wiz_OutputMessage />
+      <Wiz_NoOutputFilesMessage />
+      <Wiz_ChainRunWizard />
+    </RuntimeProperties>
+  </Properties>
+</AlteryxDocument>

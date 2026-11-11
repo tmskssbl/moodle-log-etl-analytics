@@ -6,3 +6,4 @@
 \ir procedures.sql
 \ir constraints.sql
 \ir indexes.sql
+\ir views.sql

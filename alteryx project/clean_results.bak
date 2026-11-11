@@ -1,0 +1,877 @@
+<?xml version="1.0"?>
+<AlteryxDocument yxmdVer="2025.2" RunE2="T">
+  <Nodes>
+    <Node ToolID="2">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
+        <Position x="870" y="54" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <OrderChanged value="False" />
+          <CommaDecimal value="False" />
+          <SelectFields>
+            <SelectField field="username_ref" selected="True" />
+            <SelectField field="Neptunkód" selected="True" rename="neptun_code" description="Hash of Neptun ID" />
+            <SelectField field="Bejegyzés értéke" selected="True" rename="value" />
+            <SelectField field="Bejegyzés típusa" selected="True" rename="type" />
+            <SelectField field="Korábbi eredmény" selected="True" rename="result" />
+            <SelectField field="subject_key" selected="True" />
+            <SelectField field="academic_year" selected="True" />
+            <SelectField field="semester" selected="True" />
+            <SelectField field="*Unknown" selected="False" />
+          </SelectFields>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="username_ref" size="254" source="File: D:\itk\Szakdolgozat\other sources\results\P-MB_B6_25262_eredmenyek_hash.csv" type="V_WString" />
+            <Field description="Hash of Neptun ID" name="neptun_code" size="254" source="File: D:\itk\Szakdolgozat\other sources\results\P-MB_B6_25262_eredmenyek_hash.csv" type="V_WString" />
+            <Field name="value" size="254" source="File: D:\itk\Szakdolgozat\other sources\results\P-MB_B6_25262_eredmenyek_hash.csv" type="V_WString" />
+            <Field name="type" size="254" source="File: D:\itk\Szakdolgozat\other sources\results\P-MB_B6_25262_eredmenyek_hash.csv" type="V_WString" />
+            <Field name="result" size="254" source="File: D:\itk\Szakdolgozat\other sources\results\P-MB_B6_25262_eredmenyek_hash.csv" type="V_WString" />
+            <Field description="RegEx: Parsed from FileName" name="subject_key" size="254" source="RegEx: Parsed from FileName" type="V_WString" />
+            <Field name="academic_year" size="1073741823" source="Formula: IF ! IsNull([year1]) AND ! IsNull([year2])&#xA;THEN [year1] + &quot;/&quot; + [year2]&#xA;ELSE Null() &#xA;ENDIF" type="V_WString" />
+            <Field name="semester" size="1073741823" source="Formula: IF ! IsNull([sem]) AND [sem] = '1' THEN 'I.'&#xA;ELSEIF ! IsNull([sem]) AND [sem] = '2' THEN 'II.'&#xA;ELSE Null() ENDIF" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
+    </Node>
+    <Node ToolID="3">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.BrowseV2.BrowseV2">
+        <Position x="1446" y="54" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <TempFile>C:\Users\tamas\AppData\Local\Temp\Alteryx\Engine_5424_73ab2b1cd5ec496fabc74b3ade1eaa71_\Engine_5424_1490fb307728449480f69c5bd631d209~.yxdb</TempFile>
+          <TempFileDataProfiling />
+          <Layout>
+            <ViewMode>Single</ViewMode>
+            <ViewSize value="100" />
+            <View1>
+              <DefaultTab>Profile</DefaultTab>
+              <Hints>
+                <Table />
+              </Hints>
+            </View1>
+            <View2 />
+          </Layout>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxBrowseV2" />
+    </Node>
+    <Node ToolID="5">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.TextToColumns.TextToColumns">
+        <Position x="966" y="54" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Field>result</Field>
+          <Delimeters value="," />
+          <NumFields value="5" />
+          <Mode value="Rows" />
+          <Flags value="0" />
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="username_ref" size="254" source="File: D:\itk\Szakdolgozat\other sources\results\P-MB_B6_25262_eredmenyek_hash.csv" type="V_WString" />
+            <Field description="Hash of Neptun ID" name="neptun_code" size="254" source="File: D:\itk\Szakdolgozat\other sources\results\P-MB_B6_25262_eredmenyek_hash.csv" type="V_WString" />
+            <Field name="value" size="254" source="File: D:\itk\Szakdolgozat\other sources\results\P-MB_B6_25262_eredmenyek_hash.csv" type="V_WString" />
+            <Field name="type" size="254" source="File: D:\itk\Szakdolgozat\other sources\results\P-MB_B6_25262_eredmenyek_hash.csv" type="V_WString" />
+            <Field description="TextToColumns: Parsed from result" name="result" size="254" source="TextToColumns: Parsed from result" type="V_WString" />
+            <Field description="RegEx: Parsed from FileName" name="subject_key" size="254" source="RegEx: Parsed from FileName" type="V_WString" />
+            <Field name="academic_year" size="1073741823" source="Formula: IF ! IsNull([year1]) AND ! IsNull([year2])&#xA;THEN [year1] + &quot;/&quot; + [year2]&#xA;ELSE Null() &#xA;ENDIF" type="V_WString" />
+            <Field name="semester" size="1073741823" source="Formula: IF ! IsNull([sem]) AND [sem] = '1' THEN 'I.'&#xA;ELSEIF ! IsNull([sem]) AND [sem] = '2' THEN 'II.'&#xA;ELSE Null() ENDIF" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxTextToColumns" />
+    </Node>
+    <Node ToolID="6">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.BrowseV2.BrowseV2">
+        <Position x="966" y="102" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <TempFile>C:\Users\tamas\AppData\Local\Temp\Alteryx\Engine_5424_73ab2b1cd5ec496fabc74b3ade1eaa71_\Engine_5424_e84a328f0ab94ff0a750753b8a76d7eb~.yxdb</TempFile>
+          <TempFileDataProfiling />
+          <Layout>
+            <ViewMode>Single</ViewMode>
+            <ViewSize value="100" />
+            <View1>
+              <DefaultTab>Profile</DefaultTab>
+              <Hints>
+                <Table />
+              </Hints>
+            </View1>
+            <View2 />
+          </Layout>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxBrowseV2" />
+    </Node>
+    <Node ToolID="7">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.RegEx.RegEx">
+        <Position x="1062" y="54" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Field>result</Field>
+          <RegExExpression value="^\s*([^\(\)]+)\((.+)-(\d{4}\.\d{2}\.\d{2})\)\s*$" />
+          <CaseInsensitve value="True" />
+          <Method>ParseComplex</Method>
+          <Replace expression="">
+            <CopyUnmatched value="True" />
+          </Replace>
+          <ParseSimple>
+            <SplitToRows value="False" />
+            <RootName>result</RootName>
+            <NumFields value="3" />
+            <ErrorHandling>Warn</ErrorHandling>
+          </ParseSimple>
+          <ParseComplex>
+            <Field field="parsed_value" type="V_WString" size="254" />
+            <Field field="parsed_type" type="V_WString" size="254" />
+            <Field field="parsed_date" type="V_WString" size="254" />
+          </ParseComplex>
+          <Match>
+            <Field>username_ref_Matched</Field>
+            <ErrorUnmatched value="False" />
+          </Match>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="username_ref" size="254" source="File: D:\itk\Szakdolgozat\other sources\results\P-MB_B6_25262_eredmenyek_hash.csv" type="V_WString" />
+            <Field description="Hash of Neptun ID" name="neptun_code" size="254" source="File: D:\itk\Szakdolgozat\other sources\results\P-MB_B6_25262_eredmenyek_hash.csv" type="V_WString" />
+            <Field name="value" size="254" source="File: D:\itk\Szakdolgozat\other sources\results\P-MB_B6_25262_eredmenyek_hash.csv" type="V_WString" />
+            <Field name="type" size="254" source="File: D:\itk\Szakdolgozat\other sources\results\P-MB_B6_25262_eredmenyek_hash.csv" type="V_WString" />
+            <Field description="TextToColumns: Parsed from result" name="result" size="254" source="TextToColumns: Parsed from result" type="V_WString" />
+            <Field description="RegEx: Parsed from FileName" name="subject_key" size="254" source="RegEx: Parsed from FileName" type="V_WString" />
+            <Field name="academic_year" size="1073741823" source="Formula: IF ! IsNull([year1]) AND ! IsNull([year2])&#xA;THEN [year1] + &quot;/&quot; + [year2]&#xA;ELSE Null() &#xA;ENDIF" type="V_WString" />
+            <Field name="semester" size="1073741823" source="Formula: IF ! IsNull([sem]) AND [sem] = '1' THEN 'I.'&#xA;ELSEIF ! IsNull([sem]) AND [sem] = '2' THEN 'II.'&#xA;ELSE Null() ENDIF" type="V_WString" />
+            <Field description="RegEx: Parsed from result" name="parsed_value" size="254" source="RegEx: Parsed from result" type="V_WString" />
+            <Field description="RegEx: Parsed from result" name="parsed_type" size="254" source="RegEx: Parsed from result" type="V_WString" />
+            <Field description="RegEx: Parsed from result" name="parsed_date" size="254" source="RegEx: Parsed from result" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxRegEx" />
+    </Node>
+    <Node ToolID="8">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.BrowseV2.BrowseV2">
+        <Position x="1062" y="114" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <TempFile>C:\Users\tamas\AppData\Local\Temp\Alteryx\Engine_5424_73ab2b1cd5ec496fabc74b3ade1eaa71_\Engine_5424_038e1308f0134504ad0b400a57889a11~.yxdb</TempFile>
+          <TempFileDataProfiling />
+          <Layout>
+            <ViewMode>Single</ViewMode>
+            <ViewSize value="100" />
+            <View1>
+              <DefaultTab>Profile</DefaultTab>
+              <Hints>
+                <Table />
+              </Hints>
+            </View1>
+            <View2 />
+          </Layout>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxBrowseV2" />
+    </Node>
+    <Node ToolID="9">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+        <Position x="1254" y="54" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <FormulaFields>
+            <FormulaField expression="IF IsNull([value])&#xA;THEN [parsed_value] &#xA;ELSE [value]&#xA;ENDIF" field="value" size="254" type="V_WString" enabled="true" />
+            <FormulaField expression="IF EqualStrings([type], &quot;Kollokvium&quot;)&#xA;THEN [parsed_type] &#xA;ELSE [value]&#xA;ENDIF" field="type" size="254" type="V_WString" enabled="true" />
+          </FormulaFields>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText>value = IF IsNull([value])
+THEN [parsed_value] 
+ELSE [value]
+ENDIF
+type = IF Equ...</DefaultAnnotationText>
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="username_ref" size="254" source="File: D:\itk\Szakdolgozat\other sources\results\P-MB_B6_25262_eredmenyek_hash.csv" type="V_WString" />
+            <Field description="Hash of Neptun ID" name="neptun_code" size="254" source="File: D:\itk\Szakdolgozat\other sources\results\P-MB_B6_25262_eredmenyek_hash.csv" type="V_WString" />
+            <Field name="value" size="254" source="Formula: IF IsNull([value])&#xA;THEN [parsed_value] &#xA;ELSE [value]&#xA;ENDIF" type="V_WString" />
+            <Field name="type" size="254" source="Formula: IF EqualStrings([type], &quot;Kollokvium&quot;)&#xA;THEN [parsed_type] &#xA;ELSE [value]&#xA;ENDIF" type="V_WString" />
+            <Field description="TextToColumns: Parsed from result" name="result" size="254" source="TextToColumns: Parsed from result" type="V_WString" />
+            <Field description="RegEx: Parsed from FileName" name="subject_key" size="254" source="RegEx: Parsed from FileName" type="V_WString" />
+            <Field name="academic_year" size="1073741823" source="Formula: IF ! IsNull([year1]) AND ! IsNull([year2])&#xA;THEN [year1] + &quot;/&quot; + [year2]&#xA;ELSE Null() &#xA;ENDIF" type="V_WString" />
+            <Field name="semester" size="1073741823" source="Formula: IF ! IsNull([sem]) AND [sem] = '1' THEN 'I.'&#xA;ELSEIF ! IsNull([sem]) AND [sem] = '2' THEN 'II.'&#xA;ELSE Null() ENDIF" type="V_WString" />
+            <Field description="RegEx: Parsed from result" name="parsed_value" size="254" source="RegEx: Parsed from result" type="V_WString" />
+            <Field description="RegEx: Parsed from result" name="parsed_type" size="254" source="RegEx: Parsed from result" type="V_WString" />
+            <Field description="RegEx: Parsed from result" name="parsed_date" size="254" source="RegEx: Parsed from result" type="V_WString" />
+            <Field name="date" source="DateTime: To yyyy.MM.dd" type="Date" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+    </Node>
+    <Node ToolID="11">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
+        <Position x="1350" y="54" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <OrderChanged value="True" />
+          <CommaDecimal value="False" />
+          <SelectFields>
+            <SelectField field="subject" selected="False" />
+            <SelectField field="academic_year" selected="True" />
+            <SelectField field="semester" selected="True" />
+            <SelectField field="username_ref" selected="True" />
+            <SelectField field="neptun_code" selected="True" />
+            <SelectField field="value" selected="True" />
+            <SelectField field="type" selected="True" />
+            <SelectField field="date" selected="True" />
+            <SelectField field="result" selected="False" />
+            <SelectField field="parsed_value" selected="False" />
+            <SelectField field="parsed_type" selected="False" />
+            <SelectField field="parsed_date" selected="False" />
+            <SelectField field="subject_key" selected="True" />
+            <SelectField field="*Unknown" selected="False" />
+          </SelectFields>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="academic_year" size="1073741823" source="Formula: IF ! IsNull([year1]) AND ! IsNull([year2])&#xA;THEN [year1] + &quot;/&quot; + [year2]&#xA;ELSE Null() &#xA;ENDIF" type="V_WString" />
+            <Field name="semester" size="1073741823" source="Formula: IF ! IsNull([sem]) AND [sem] = '1' THEN 'I.'&#xA;ELSEIF ! IsNull([sem]) AND [sem] = '2' THEN 'II.'&#xA;ELSE Null() ENDIF" type="V_WString" />
+            <Field name="username_ref" size="254" source="File: D:\itk\Szakdolgozat\other sources\results\P-MB_B6_25262_eredmenyek_hash.csv" type="V_WString" />
+            <Field description="Hash of Neptun ID" name="neptun_code" size="254" source="File: D:\itk\Szakdolgozat\other sources\results\P-MB_B6_25262_eredmenyek_hash.csv" type="V_WString" />
+            <Field name="value" size="254" source="Formula: IF IsNull([value])&#xA;THEN [parsed_value] &#xA;ELSE [value]&#xA;ENDIF" type="V_WString" />
+            <Field name="type" size="254" source="Formula: IF EqualStrings([type], &quot;Kollokvium&quot;)&#xA;THEN [parsed_type] &#xA;ELSE [value]&#xA;ENDIF" type="V_WString" />
+            <Field name="date" source="DateTime: To yyyy.MM.dd" type="Date" />
+            <Field description="RegEx: Parsed from FileName" name="subject_key" size="254" source="RegEx: Parsed from FileName" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
+    </Node>
+    <Node ToolID="12">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.DateTime.DateTime">
+        <Position x="1158" y="54" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <IsFrom value="False" />
+          <InputFieldName>parsed_date</InputFieldName>
+          <Language>English</Language>
+          <Format>yyyy.MM.dd</Format>
+          <OutputFieldName>date</OutputFieldName>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText>Convert parsed_date From:
+Custom</DefaultAnnotationText>
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="username_ref" size="254" source="File: D:\itk\Szakdolgozat\other sources\results\P-MB_B6_25262_eredmenyek_hash.csv" type="V_WString" />
+            <Field description="Hash of Neptun ID" name="neptun_code" size="254" source="File: D:\itk\Szakdolgozat\other sources\results\P-MB_B6_25262_eredmenyek_hash.csv" type="V_WString" />
+            <Field name="value" size="254" source="File: D:\itk\Szakdolgozat\other sources\results\P-MB_B6_25262_eredmenyek_hash.csv" type="V_WString" />
+            <Field name="type" size="254" source="File: D:\itk\Szakdolgozat\other sources\results\P-MB_B6_25262_eredmenyek_hash.csv" type="V_WString" />
+            <Field description="TextToColumns: Parsed from result" name="result" size="254" source="TextToColumns: Parsed from result" type="V_WString" />
+            <Field description="RegEx: Parsed from FileName" name="subject_key" size="254" source="RegEx: Parsed from FileName" type="V_WString" />
+            <Field name="academic_year" size="1073741823" source="Formula: IF ! IsNull([year1]) AND ! IsNull([year2])&#xA;THEN [year1] + &quot;/&quot; + [year2]&#xA;ELSE Null() &#xA;ENDIF" type="V_WString" />
+            <Field name="semester" size="1073741823" source="Formula: IF ! IsNull([sem]) AND [sem] = '1' THEN 'I.'&#xA;ELSEIF ! IsNull([sem]) AND [sem] = '2' THEN 'II.'&#xA;ELSE Null() ENDIF" type="V_WString" />
+            <Field description="RegEx: Parsed from result" name="parsed_value" size="254" source="RegEx: Parsed from result" type="V_WString" />
+            <Field description="RegEx: Parsed from result" name="parsed_type" size="254" source="RegEx: Parsed from result" type="V_WString" />
+            <Field description="RegEx: Parsed from result" name="parsed_date" size="254" source="RegEx: Parsed from result" type="V_WString" />
+            <Field name="date" source="DateTime: To yyyy.MM.dd" type="Date" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDateTime" />
+    </Node>
+    <Node ToolID="13">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.DbFileOutput.DbFileOutput">
+        <Position x="1458" y="102" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <File />
+          <Passwords />
+          <Disable>False</Disable>
+          <FormatSpecificOptions UseDcm="true" MaxRecords="" Format="23">
+            <SpatialObjSize>8000</SpatialObjSize>
+            <TableStyle>Quoted</TableStyle>
+            <TransactionMessages>False</TransactionMessages>
+            <Table>clean_results_data</Table>
+            <IgnoreDropTableSQLErrors>False</IgnoreDropTableSQLErrors>
+            <OutputOption>Append</OutputOption>
+            <Connection DcmType="ConnectionId" DcmTitle="etl_test1 — postgres" DcmSchemaId="database-odbc-dsn-postgresql">aa12eb01-3fa1-421e-af55-2aa233a65e6a</Connection>
+            <Projection />
+            <PostSQL />
+            <TransactionSize>10000</TransactionSize>
+            <PreSQL />
+          </FormatSpecificOptions>
+          <MultiFile value="False" />
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText>dcm:etl_test1 — postgres
+Table=clean_results_data</DefaultAnnotationText>
+          <Left value="False" />
+        </Annotation>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDbFileOutput" />
+    </Node>
+    <Node ToolID="14">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.RegEx.RegEx">
+        <Position x="582" y="54" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Field>FileName</Field>
+          <RegExExpression value="([a-z0-9\-_]*)_([0-9]{5})_eredmenyek_hash" />
+          <CaseInsensitve value="True" />
+          <Method>ParseComplex</Method>
+          <Replace expression="">
+            <CopyUnmatched value="True" />
+          </Replace>
+          <ParseSimple>
+            <SplitToRows value="False" />
+            <RootName>FileName</RootName>
+            <NumFields value="3" />
+            <ErrorHandling>Warn</ErrorHandling>
+          </ParseSimple>
+          <ParseComplex>
+            <Field field="subject_key" type="V_WString" size="254" />
+            <Field field="semester_code" type="V_WString" size="254" />
+          </ParseComplex>
+          <Match>
+            <Field>username_ref_Matched</Field>
+            <ErrorUnmatched value="False" />
+          </Match>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="username_ref" size="254" source="File: D:\itk\Szakdolgozat\other sources\results\P-MB_B6_25262_eredmenyek_hash.csv" type="V_WString" />
+            <Field name="Neptunkód" size="254" source="File: D:\itk\Szakdolgozat\other sources\results\P-MB_B6_25262_eredmenyek_hash.csv" type="V_WString" />
+            <Field name="Bejegyzés értéke" size="254" source="File: D:\itk\Szakdolgozat\other sources\results\P-MB_B6_25262_eredmenyek_hash.csv" type="V_WString" />
+            <Field name="Bejegyzés típusa" size="254" source="File: D:\itk\Szakdolgozat\other sources\results\P-MB_B6_25262_eredmenyek_hash.csv" type="V_WString" />
+            <Field name="Korábbi eredmény" size="254" source="File: D:\itk\Szakdolgozat\other sources\results\P-MB_B6_25262_eredmenyek_hash.csv" type="V_WString" />
+            <Field name="Részpontszám" size="254" source="File: D:\itk\Szakdolgozat\other sources\results\P-MB_B6_25262_eredmenyek_hash.csv" type="V_WString" />
+            <Field name="Pontszám" size="254" source="File: D:\itk\Szakdolgozat\other sources\results\P-MB_B6_25262_eredmenyek_hash.csv" type="V_WString" />
+            <Field name="FileName" size="254" source="File: FileName" type="V_WString" />
+            <Field description="RegEx: Parsed from FileName" name="subject_key" size="254" source="RegEx: Parsed from FileName" type="V_WString" />
+            <Field description="RegEx: Parsed from FileName" name="semester_code" size="254" source="RegEx: Parsed from FileName" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxRegEx" />
+    </Node>
+    <Node ToolID="16">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+        <Position x="774" y="54" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <FormulaFields>
+            <FormulaField expression="IF ! IsNull([year1]) AND ! IsNull([year2])&#xA;THEN [year1] + &quot;/&quot; + [year2]&#xA;ELSE Null() &#xA;ENDIF" field="academic_year" size="1073741823" type="V_WString" enabled="true" />
+            <FormulaField expression="IF ! IsNull([sem]) AND [sem] = '1' THEN 'I.'&#xA;ELSEIF ! IsNull([sem]) AND [sem] = '2' THEN 'II.'&#xA;ELSE Null() ENDIF" field="semester" size="1073741823" type="V_WString" enabled="true" />
+          </FormulaFields>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText>academic_year = IF ! IsNull([year1]) AND ! IsNull([year2])
+THEN [year1] + "/" + ...</DefaultAnnotationText>
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="username_ref" size="254" source="File: D:\itk\Szakdolgozat\other sources\results\P-MB_B6_25262_eredmenyek_hash.csv" type="V_WString" />
+            <Field name="Neptunkód" size="254" source="File: D:\itk\Szakdolgozat\other sources\results\P-MB_B6_25262_eredmenyek_hash.csv" type="V_WString" />
+            <Field name="Bejegyzés értéke" size="254" source="File: D:\itk\Szakdolgozat\other sources\results\P-MB_B6_25262_eredmenyek_hash.csv" type="V_WString" />
+            <Field name="Bejegyzés típusa" size="254" source="File: D:\itk\Szakdolgozat\other sources\results\P-MB_B6_25262_eredmenyek_hash.csv" type="V_WString" />
+            <Field name="Korábbi eredmény" size="254" source="File: D:\itk\Szakdolgozat\other sources\results\P-MB_B6_25262_eredmenyek_hash.csv" type="V_WString" />
+            <Field name="Részpontszám" size="254" source="File: D:\itk\Szakdolgozat\other sources\results\P-MB_B6_25262_eredmenyek_hash.csv" type="V_WString" />
+            <Field name="Pontszám" size="254" source="File: D:\itk\Szakdolgozat\other sources\results\P-MB_B6_25262_eredmenyek_hash.csv" type="V_WString" />
+            <Field name="FileName" size="254" source="File: FileName" type="V_WString" />
+            <Field description="RegEx: Parsed from FileName" name="subject_key" size="254" source="RegEx: Parsed from FileName" type="V_WString" />
+            <Field description="RegEx: Parsed from FileName" name="semester_code" size="254" source="RegEx: Parsed from FileName" type="V_WString" />
+            <Field description="RegEx: Parsed from semester_code" name="year1" size="254" source="RegEx: Parsed from semester_code" type="V_WString" />
+            <Field description="RegEx: Parsed from semester_code" name="year2" size="254" source="RegEx: Parsed from semester_code" type="V_WString" />
+            <Field description="RegEx: Parsed from semester_code" name="sem" size="254" source="RegEx: Parsed from semester_code" type="V_WString" />
+            <Field name="academic_year" size="1073741823" source="Formula: IF ! IsNull([year1]) AND ! IsNull([year2])&#xA;THEN [year1] + &quot;/&quot; + [year2]&#xA;ELSE Null() &#xA;ENDIF" type="V_WString" />
+            <Field name="semester" size="1073741823" source="Formula: IF ! IsNull([sem]) AND [sem] = '1' THEN 'I.'&#xA;ELSEIF ! IsNull([sem]) AND [sem] = '2' THEN 'II.'&#xA;ELSE Null() ENDIF" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+    </Node>
+    <Node ToolID="17">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.RegEx.RegEx">
+        <Position x="678" y="54" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Field>semester_code</Field>
+          <RegExExpression value="([0-9]{2})([0-9]{2})([0-9]{1})" />
+          <CaseInsensitve value="True" />
+          <Method>ParseComplex</Method>
+          <Replace expression="">
+            <CopyUnmatched value="True" />
+          </Replace>
+          <ParseSimple>
+            <SplitToRows value="False" />
+            <RootName>semester_code</RootName>
+            <NumFields value="3" />
+            <ErrorHandling>Warn</ErrorHandling>
+          </ParseSimple>
+          <ParseComplex>
+            <Field field="year1" type="V_WString" size="254" />
+            <Field field="year2" type="V_WString" size="254" />
+            <Field field="sem" type="V_WString" size="254" />
+          </ParseComplex>
+          <Match>
+            <Field>username_ref_Matched</Field>
+            <ErrorUnmatched value="False" />
+          </Match>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="username_ref" size="254" source="File: D:\itk\Szakdolgozat\other sources\results\P-MB_B6_25262_eredmenyek_hash.csv" type="V_WString" />
+            <Field name="Neptunkód" size="254" source="File: D:\itk\Szakdolgozat\other sources\results\P-MB_B6_25262_eredmenyek_hash.csv" type="V_WString" />
+            <Field name="Bejegyzés értéke" size="254" source="File: D:\itk\Szakdolgozat\other sources\results\P-MB_B6_25262_eredmenyek_hash.csv" type="V_WString" />
+            <Field name="Bejegyzés típusa" size="254" source="File: D:\itk\Szakdolgozat\other sources\results\P-MB_B6_25262_eredmenyek_hash.csv" type="V_WString" />
+            <Field name="Korábbi eredmény" size="254" source="File: D:\itk\Szakdolgozat\other sources\results\P-MB_B6_25262_eredmenyek_hash.csv" type="V_WString" />
+            <Field name="Részpontszám" size="254" source="File: D:\itk\Szakdolgozat\other sources\results\P-MB_B6_25262_eredmenyek_hash.csv" type="V_WString" />
+            <Field name="Pontszám" size="254" source="File: D:\itk\Szakdolgozat\other sources\results\P-MB_B6_25262_eredmenyek_hash.csv" type="V_WString" />
+            <Field name="FileName" size="254" source="File: FileName" type="V_WString" />
+            <Field description="RegEx: Parsed from FileName" name="subject_key" size="254" source="RegEx: Parsed from FileName" type="V_WString" />
+            <Field description="RegEx: Parsed from FileName" name="semester_code" size="254" source="RegEx: Parsed from FileName" type="V_WString" />
+            <Field description="RegEx: Parsed from semester_code" name="year1" size="254" source="RegEx: Parsed from semester_code" type="V_WString" />
+            <Field description="RegEx: Parsed from semester_code" name="year2" size="254" source="RegEx: Parsed from semester_code" type="V_WString" />
+            <Field description="RegEx: Parsed from semester_code" name="sem" size="254" source="RegEx: Parsed from semester_code" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxRegEx" />
+    </Node>
+    <Node ToolID="18">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
+        <Position x="210" y="54" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <InputConfiguration>
+            <Configuration>
+              <Passwords />
+              <File />
+              <FormatSpecificOptions UseDcm="true" RecordLimit="" Format="23">
+                <ReadCentroids>False</ReadCentroids>
+                <Query>SELECT
+    bf.batch_id,
+    r.supplementary_file_id,
+    r.source_row_number,
+    f.original_filename,
+    r.payload::text AS payload_json,
+    r.rejection_reason
+FROM public.batch_supplementary_files AS bf
+JOIN public.raw_results_data AS r USING (supplementary_file_id)
+JOIN public.supplementary_source_files AS f USING (supplementary_file_id)
+WHERE bf.batch_id = -999999999;</Query>
+                <TableStyle>Quoted</TableStyle>
+                <Table />
+                <SessionReadOnly>True</SessionReadOnly>
+                <ReadUncommitted>False</ReadUncommitted>
+                <Connection DcmType="ConnectionId" DcmTitle="etl_test1 — postgres" DcmSchemaId="database-odbc-dsn-postgresql">aa12eb01-3fa1-421e-af55-2aa233a65e6a</Connection>
+                <PostSQL />
+                <NoProgress>True</NoProgress>
+                <PreSQLOnConfig>True</PreSQLOnConfig>
+                <PreSQL />
+              </FormatSpecificOptions>
+            </Configuration>
+          </InputConfiguration>
+          <Mode>ModifySQL</Mode>
+          <Modifications>
+            <Modify Action="ReplaceString" Annotation="-999999999">
+              <Field>batch_id</Field>
+              <ReplaceText>-999999999</ReplaceText>
+            </Modify>
+          </Modifications>
+          <ErrorBehaviour>Error</ErrorBehaviour>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="File: SELECT&#xA;    bf.batch_id,&#xA;    r.supplementary_file_id,&#xA;    r.source_row_number,&#xA;    f.original_filename,&#xA;    r.payload::text AS payload_json,&#xA;    r.rejection_reason&#xA;FROM public.batch_supplementary_files AS bf&#xA;JOIN public.raw_results_data AS r USING (su..." type="Int64" />
+            <Field name="supplementary_file_id" source="File: SELECT&#xA;    bf.batch_id,&#xA;    r.supplementary_file_id,&#xA;    r.source_row_number,&#xA;    f.original_filename,&#xA;    r.payload::text AS payload_json,&#xA;    r.rejection_reason&#xA;FROM public.batch_supplementary_files AS bf&#xA;JOIN public.raw_results_data AS r USING (su..." type="Int64" />
+            <Field name="source_row_number" source="File: SELECT&#xA;    bf.batch_id,&#xA;    r.supplementary_file_id,&#xA;    r.source_row_number,&#xA;    f.original_filename,&#xA;    r.payload::text AS payload_json,&#xA;    r.rejection_reason&#xA;FROM public.batch_supplementary_files AS bf&#xA;JOIN public.raw_results_data AS r USING (su..." type="Int64" />
+            <Field name="original_filename" size="8190" source="File: SELECT&#xA;    bf.batch_id,&#xA;    r.supplementary_file_id,&#xA;    r.source_row_number,&#xA;    f.original_filename,&#xA;    r.payload::text AS payload_json,&#xA;    r.rejection_reason&#xA;FROM public.batch_supplementary_files AS bf&#xA;JOIN public.raw_results_data AS r USING (su..." type="V_WString" />
+            <Field name="payload_json" size="8190" source="File: SELECT&#xA;    bf.batch_id,&#xA;    r.supplementary_file_id,&#xA;    r.source_row_number,&#xA;    f.original_filename,&#xA;    r.payload::text AS payload_json,&#xA;    r.rejection_reason&#xA;FROM public.batch_supplementary_files AS bf&#xA;JOIN public.raw_results_data AS r USING (su..." type="V_WString" />
+            <Field name="rejection_reason" size="8190" source="File: SELECT&#xA;    bf.batch_id,&#xA;    r.supplementary_file_id,&#xA;    r.source_row_number,&#xA;    f.original_filename,&#xA;    r.payload::text AS payload_json,&#xA;    r.rejection_reason&#xA;FROM public.batch_supplementary_files AS bf&#xA;JOIN public.raw_results_data AS r USING (su..." type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDynamicInput" />
+    </Node>
+    <Node ToolID="19">
+      <GuiSettings Plugin="AlteryxGuiToolkit.Questions.Tab.Tab">
+        <Position x="0" y="0" width="59" height="59" />
+      </GuiSettings>
+      <Properties>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+      </Properties>
+    </Node>
+    <Node ToolID="21">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.JSONParse.JSONParse">
+        <Position x="294" y="54" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <JSON_Field>payload_json</JSON_Field>
+          <IncludeInOutput value="False" />
+          <SingleField value="False" />
+          <Mode>SingleField</Mode>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="File: SELECT&#xA;    bf.batch_id,&#xA;    r.supplementary_file_id,&#xA;    r.source_row_number,&#xA;    f.original_filename,&#xA;    r.payload::text AS payload_json,&#xA;    r.rejection_reason&#xA;FROM public.batch_supplementary_files AS bf&#xA;JOIN public.raw_results_data AS r USING (su..." type="Int64" />
+            <Field name="supplementary_file_id" source="File: SELECT&#xA;    bf.batch_id,&#xA;    r.supplementary_file_id,&#xA;    r.source_row_number,&#xA;    f.original_filename,&#xA;    r.payload::text AS payload_json,&#xA;    r.rejection_reason&#xA;FROM public.batch_supplementary_files AS bf&#xA;JOIN public.raw_results_data AS r USING (su..." type="Int64" />
+            <Field name="source_row_number" source="File: SELECT&#xA;    bf.batch_id,&#xA;    r.supplementary_file_id,&#xA;    r.source_row_number,&#xA;    f.original_filename,&#xA;    r.payload::text AS payload_json,&#xA;    r.rejection_reason&#xA;FROM public.batch_supplementary_files AS bf&#xA;JOIN public.raw_results_data AS r USING (su..." type="Int64" />
+            <Field name="original_filename" size="8190" source="File: SELECT&#xA;    bf.batch_id,&#xA;    r.supplementary_file_id,&#xA;    r.source_row_number,&#xA;    f.original_filename,&#xA;    r.payload::text AS payload_json,&#xA;    r.rejection_reason&#xA;FROM public.batch_supplementary_files AS bf&#xA;JOIN public.raw_results_data AS r USING (su..." type="V_WString" />
+            <Field name="rejection_reason" size="8190" source="File: SELECT&#xA;    bf.batch_id,&#xA;    r.supplementary_file_id,&#xA;    r.source_row_number,&#xA;    f.original_filename,&#xA;    r.payload::text AS payload_json,&#xA;    r.rejection_reason&#xA;FROM public.batch_supplementary_files AS bf&#xA;JOIN public.raw_results_data AS r USING (su..." type="V_WString" />
+            <Field name="JSON_Name" size="1073741823" source="JSON_Parse" type="V_WString" />
+            <Field name="JSON_ValueString" size="1073741823" source="JSON_Parse" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxJSONParse" />
+    </Node>
+    <Node ToolID="22">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.CrossTab.CrossTab">
+        <Position x="390" y="54" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <GroupFields>
+            <Field field="batch_id" />
+            <Field field="supplementary_file_id" />
+            <Field field="source_row_number" />
+            <Field field="original_filename" />
+          </GroupFields>
+          <HeaderField field="JSON_Name" />
+          <DataField field="JSON_ValueString" />
+          <Methods>
+            <Method method="First" />
+            <Separator>,</Separator>
+            <FieldSize value="2048" />
+          </Methods>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="supplementary_file_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="source_row_number" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="original_filename" size="8190" source="CrossTab:Group:First:" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxCrossTab" />
+    </Node>
+    <Node ToolID="23">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
+        <Position x="486" y="54" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <OrderChanged value="False" />
+          <CommaDecimal value="False" />
+          <SelectFields>
+            <SelectField field="*Unknown" selected="True" />
+          </SelectFields>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="supplementary_file_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="source_row_number" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="original_filename" size="8190" source="CrossTab:Group:First:" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
+    </Node>
+    <Node ToolID="20">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.MacroInput.MacroInput">
+        <Position x="126" y="54" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <UseFileInput value="False" />
+          <Name>Input20</Name>
+          <Abbrev />
+          <ShowFieldMap value="True" />
+          <Optional value="False" />
+          <TextInput>
+            <Configuration>
+              <NumRows value="1" />
+              <Fields>
+                <Field name="batch_id" />
+              </Fields>
+              <Data>
+                <r>
+                  <c>-9999999</c>
+                </r>
+              </Data>
+            </Configuration>
+          </TextInput>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <AnnotationText>Input</AnnotationText>
+          <DefaultAnnotationText />
+          <Left value="True" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="TextInput:" type="Int32" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxMacroInput" />
+    </Node>
+  </Nodes>
+  <Connections>
+    <Connection>
+      <Origin ToolID="2" Connection="Output" />
+      <Destination ToolID="5" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="2" Connection="Output" />
+      <Destination ToolID="6" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="5" Connection="Output" />
+      <Destination ToolID="7" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="5" Connection="Output" />
+      <Destination ToolID="8" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="7" Connection="Output" />
+      <Destination ToolID="12" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="9" Connection="Output" />
+      <Destination ToolID="11" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="11" Connection="Output" />
+      <Destination ToolID="3" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="11" Connection="Output" />
+      <Destination ToolID="13" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="12" Connection="Output" />
+      <Destination ToolID="9" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="14" Connection="Output" />
+      <Destination ToolID="17" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="16" Connection="Output" />
+      <Destination ToolID="2" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="17" Connection="Output" />
+      <Destination ToolID="16" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="18" Connection="Output" />
+      <Destination ToolID="21" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="21" Connection="Output" />
+      <Destination ToolID="22" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="22" Connection="Output" />
+      <Destination ToolID="23" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="23" Connection="Output" />
+      <Destination ToolID="14" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="20" Connection="Output" />
+      <Destination ToolID="18" Connection="Input" />
+    </Connection>
+  </Connections>
+  <Properties>
+    <Memory default="True" />
+    <GlobalRecordLimit value="0" />
+    <TempFiles default="True" />
+    <Annotation on="True" includeToolName="False" />
+    <ConvErrorLimit value="10" />
+    <ConvErrorLimit_Stop value="False" />
+    <CancelOnError value="False" />
+    <DisableBrowse value="False" />
+    <EnablePerformanceProfiling value="False" />
+    <RunWithE2 value="True" />
+    <DefaultTZ value="Local" />
+    <PredictiveToolsCodePage value="1252" />
+    <DisableAllOutput value="False" />
+    <ShowAllMacroMessages value="False" />
+    <ShowConnectionStatusIsOn value="True" />
+    <ShowConnectionStatusOnlyWhenRunning value="True" />
+    <ZoomLevel value="0" />
+    <LayoutType>Horizontal</LayoutType>
+    <IsTemplate value="False" />
+    <MetaInfo>
+      <NameIsFileName value="True" />
+      <Name>clean_results</Name>
+      <Description />
+      <RootToolName />
+      <ToolVersion />
+      <ToolInDb value="False" />
+      <CategoryName />
+      <SearchTags />
+      <Author />
+      <Company />
+      <Copyright />
+      <DescriptionLink actual="" displayed="" />
+      <Example>
+        <Description />
+        <File />
+      </Example>
+      <WorkflowId value="7eff52f5-ba36-41b0-9a02-d342865e1dc0" />
+      <Telemetry>
+        <PreviousWorkflowId value="84e1a2c0-a605-4c60-ae75-ef0aba95252a" />
+        <OriginWorkflowId value="cd03ab33-633d-460d-909e-f57541b8e1ac" />
+      </Telemetry>
+      <PlatformWorkflowId value="" />
+    </MetaInfo>
+    <Events>
+      <Enabled value="False" />
+    </Events>
+    <RuntimeProperties>
+      <Actions />
+      <Questions>
+        <Question>
+          <Type>Tab</Type>
+          <Description>Questions</Description>
+          <Name>Tab (19)</Name>
+          <ToolId value="19" />
+          <Questions>
+            <Question>
+              <Type>MacroInput</Type>
+              <Description>Macro Input (20)</Description>
+              <Name>Macro Input (20)</Name>
+              <ToolId value="20" />
+            </Question>
+          </Questions>
+        </Question>
+      </Questions>
+      <ModuleType>Macro</ModuleType>
+      <MacroCustomHelp value="False" />
+      <MacroDynamicOutputFields value="False" />
+      <MacroImageStd value="0" />
+      <MacroInputs />
+      <MacroOutputs />
+      <BatchMacro>
+        <OutputMode>AllSame</OutputMode>
+        <ControlParams />
+      </BatchMacro>
+      <Wiz_CustomHelp value="False" />
+      <Wiz_CustomGraphic value="False" />
+      <Wiz_ShowOutput value="True" />
+      <Wiz_OpenOutputTools>
+        <Tool ToolId="3" Selected="False" />
+        <Tool ToolId="6" Selected="False" />
+        <Tool ToolId="8" Selected="False" />
+        <Tool ToolId="13" Selected="True" />
+        <Tool ToolId="20" Selected="True" />
+      </Wiz_OpenOutputTools>
+      <Wiz_OutputMessage />
+      <Wiz_NoOutputFilesMessage />
+      <Wiz_ChainRunWizard />
+    </RuntimeProperties>
+  </Properties>
+</AlteryxDocument>

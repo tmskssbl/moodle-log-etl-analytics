@@ -8,3 +8,5 @@ sql/legacy/DEV - ETL script testing.sql
 /Scripts/.venv
 sql/legacy/DEV - row counts.sql
 /other sources
+/Tableau Workbooks
+/backlog

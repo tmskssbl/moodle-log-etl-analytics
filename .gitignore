@@ -1,12 +1,9 @@
-logs_24251_hash.csv
 *.csv
-DEV - ETL script testing.sql
-sql/legacy/DEV - ETL script testing.sql
+*.xsxl
 /legacy
-/logs
+/Datasources
 /reading material
 /Scripts/.venv
-sql/legacy/DEV - row counts.sql
-/other sources
+sql/legacy
+/backlog/
 /Tableau Workbooks
-/backlog

@@ -1,0 +1,1521 @@
+<?xml version="1.0"?>
+<AlteryxDocument yxmdVer="2025.2" RunE2="T">
+  <Nodes>
+    <Node ToolID="16">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
+        <Position x="654" y="66" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <OrderChanged value="False" />
+          <CommaDecimal value="False" />
+          <SelectFields>
+            <SelectField field="original_filename" selected="True" rename="filename" />
+            <SelectField field="Hét_napja" selected="True" rename="day_of_week" />
+            <SelectField field="Időpont" selected="True" rename="time" />
+            <SelectField field="Kurzus_típus" selected="True" rename="course_type" />
+            <SelectField field="KurzusKód" selected="True" rename="course_code" />
+            <SelectField field="Nap" selected="True" rename="date" />
+            <SelectField field="Naptari_hét_sorszáma" selected="True" rename="week_number" />
+            <SelectField field="Oktató" selected="True" rename="instructor" />
+            <SelectField field="Oktató_neptunkódja" selected="True" rename="neptun_code" />
+            <SelectField field="Terem" selected="True" rename="classroom" />
+            <SelectField field="Terem_férőhley" selected="True" rename="classroom_capacity" />
+            <SelectField field="Tárgykod" selected="True" rename="subject_key" />
+            <SelectField field="Tárgynév" selected="True" rename="subject_name" />
+            <SelectField field="Órahossz" selected="True" rename="duration" />
+            <SelectField field="Órarend" selected="True" rename="timetable" />
+            <SelectField field="Órarend_kódja" selected="True" rename="timetable_code" />
+            <SelectField field="Hét napja" selected="False" rename="day_of_week" />
+            <SelectField field="Naptari hét sorszáma" selected="False" rename="week_number" />
+            <SelectField field="Kurzus típus" selected="False" rename="course_type" />
+            <SelectField field="Oktató neptunkódja" selected="False" rename="neptun_code" />
+            <SelectField field="Terem férőhley" selected="False" rename="classroom_capacity" />
+            <SelectField field="Órarend kódja" selected="False" rename="timetable_code" />
+            <SelectField field="FileName" selected="False" rename="filename" />
+            <SelectField field="*Unknown" selected="True" />
+          </SelectFields>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="supplementary_file_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="source_row_number" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="filename" size="8190" source="CrossTab:Group:First:" type="V_WString" />
+            <Field name="day_of_week" size="1073741823" source="CrossTab:Header:JSON_Name:Hét napja:First:JSON_Parse" type="V_WString" />
+            <Field name="time" size="1073741823" source="CrossTab:Header:JSON_Name:Időpont:First:JSON_Parse" type="V_WString" />
+            <Field name="course_type" size="1073741823" source="CrossTab:Header:JSON_Name:Kurzus típus:First:JSON_Parse" type="V_WString" />
+            <Field name="course_code" size="1073741823" source="CrossTab:Header:JSON_Name:KurzusKód:First:JSON_Parse" type="V_WString" />
+            <Field name="date" size="1073741823" source="CrossTab:Header:JSON_Name:Nap:First:JSON_Parse" type="V_WString" />
+            <Field name="week_number" size="1073741823" source="CrossTab:Header:JSON_Name:Naptari hét sorszáma:First:JSON_Parse" type="V_WString" />
+            <Field name="instructor" size="1073741823" source="CrossTab:Header:JSON_Name:Oktató:First:JSON_Parse" type="V_WString" />
+            <Field name="neptun_code" size="1073741823" source="CrossTab:Header:JSON_Name:Oktató neptunkódja:First:JSON_Parse" type="V_WString" />
+            <Field name="classroom" size="1073741823" source="CrossTab:Header:JSON_Name:Terem:First:JSON_Parse" type="V_WString" />
+            <Field name="classroom_capacity" size="1073741823" source="CrossTab:Header:JSON_Name:Terem férőhley:First:JSON_Parse" type="V_WString" />
+            <Field name="subject_key" size="1073741823" source="CrossTab:Header:JSON_Name:Tárgykod:First:JSON_Parse" type="V_WString" />
+            <Field name="subject_name" size="1073741823" source="CrossTab:Header:JSON_Name:Tárgynév:First:JSON_Parse" type="V_WString" />
+            <Field name="duration" size="1073741823" source="CrossTab:Header:JSON_Name:Órahossz:First:JSON_Parse" type="V_WString" />
+            <Field name="timetable" size="1073741823" source="CrossTab:Header:JSON_Name:Órarend:First:JSON_Parse" type="V_WString" />
+            <Field name="timetable_code" size="1073741823" source="CrossTab:Header:JSON_Name:Órarend kódja:First:JSON_Parse" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
+    </Node>
+    <Node ToolID="17">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.RegEx.RegEx">
+        <Position x="738" y="66" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Field>time</Field>
+          <RegExExpression value="([0-9]{2}:[0-9]{2}) - ([0-9]{2}:[0-9]{2})" />
+          <CaseInsensitve value="False" />
+          <Method>ParseComplex</Method>
+          <Replace expression="">
+            <CopyUnmatched value="True" />
+          </Replace>
+          <ParseSimple>
+            <SplitToRows value="False" />
+            <RootName>time</RootName>
+            <NumFields value="3" />
+            <ErrorHandling>Warn</ErrorHandling>
+          </ParseSimple>
+          <ParseComplex>
+            <Field field="start_hour" type="V_String" size="255" />
+            <Field field="end_hour" type="V_String" size="255" />
+          </ParseComplex>
+          <Match>
+            <Field>date_Matched</Field>
+            <ErrorUnmatched value="False" />
+          </Match>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="supplementary_file_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="source_row_number" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="filename" size="8190" source="CrossTab:Group:First:" type="V_WString" />
+            <Field name="day_of_week" size="1073741823" source="CrossTab:Header:JSON_Name:Hét napja:First:JSON_Parse" type="V_WString" />
+            <Field name="time" size="1073741823" source="CrossTab:Header:JSON_Name:Időpont:First:JSON_Parse" type="V_WString" />
+            <Field name="course_type" size="1073741823" source="CrossTab:Header:JSON_Name:Kurzus típus:First:JSON_Parse" type="V_WString" />
+            <Field name="course_code" size="1073741823" source="CrossTab:Header:JSON_Name:KurzusKód:First:JSON_Parse" type="V_WString" />
+            <Field name="date" size="1073741823" source="CrossTab:Header:JSON_Name:Nap:First:JSON_Parse" type="V_WString" />
+            <Field name="week_number" size="1073741823" source="CrossTab:Header:JSON_Name:Naptari hét sorszáma:First:JSON_Parse" type="V_WString" />
+            <Field name="instructor" size="1073741823" source="CrossTab:Header:JSON_Name:Oktató:First:JSON_Parse" type="V_WString" />
+            <Field name="neptun_code" size="1073741823" source="CrossTab:Header:JSON_Name:Oktató neptunkódja:First:JSON_Parse" type="V_WString" />
+            <Field name="classroom" size="1073741823" source="CrossTab:Header:JSON_Name:Terem:First:JSON_Parse" type="V_WString" />
+            <Field name="classroom_capacity" size="1073741823" source="CrossTab:Header:JSON_Name:Terem férőhley:First:JSON_Parse" type="V_WString" />
+            <Field name="subject_key" size="1073741823" source="CrossTab:Header:JSON_Name:Tárgykod:First:JSON_Parse" type="V_WString" />
+            <Field name="subject_name" size="1073741823" source="CrossTab:Header:JSON_Name:Tárgynév:First:JSON_Parse" type="V_WString" />
+            <Field name="duration" size="1073741823" source="CrossTab:Header:JSON_Name:Órahossz:First:JSON_Parse" type="V_WString" />
+            <Field name="timetable" size="1073741823" source="CrossTab:Header:JSON_Name:Órarend:First:JSON_Parse" type="V_WString" />
+            <Field name="timetable_code" size="1073741823" source="CrossTab:Header:JSON_Name:Órarend kódja:First:JSON_Parse" type="V_WString" />
+            <Field description="RegEx: Parsed from time" name="start_hour" size="255" source="RegEx: Parsed from time" type="V_String" />
+            <Field description="RegEx: Parsed from time" name="end_hour" size="255" source="RegEx: Parsed from time" type="V_String" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxRegEx" />
+    </Node>
+    <Node ToolID="18">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+        <Position x="822" y="66" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <FormulaFields>
+            <FormulaField expression="[date] + &quot; &quot; + [start_hour]" field="start_time_raw" size="1073741823" type="V_WString" enabled="true" />
+            <FormulaField expression="[date] + &quot; &quot; + [end_hour]" field="end_time_raw" size="1073741823" type="V_WString" enabled="true" />
+          </FormulaFields>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText>start_time_raw = [date] + " " + [start_hour]
+end_time_raw = [date] + " " + [end_...</DefaultAnnotationText>
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="supplementary_file_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="source_row_number" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="filename" size="8190" source="CrossTab:Group:First:" type="V_WString" />
+            <Field name="day_of_week" size="1073741823" source="CrossTab:Header:JSON_Name:Hét napja:First:JSON_Parse" type="V_WString" />
+            <Field name="time" size="1073741823" source="CrossTab:Header:JSON_Name:Időpont:First:JSON_Parse" type="V_WString" />
+            <Field name="course_type" size="1073741823" source="CrossTab:Header:JSON_Name:Kurzus típus:First:JSON_Parse" type="V_WString" />
+            <Field name="course_code" size="1073741823" source="CrossTab:Header:JSON_Name:KurzusKód:First:JSON_Parse" type="V_WString" />
+            <Field name="date" size="1073741823" source="CrossTab:Header:JSON_Name:Nap:First:JSON_Parse" type="V_WString" />
+            <Field name="week_number" size="1073741823" source="CrossTab:Header:JSON_Name:Naptari hét sorszáma:First:JSON_Parse" type="V_WString" />
+            <Field name="instructor" size="1073741823" source="CrossTab:Header:JSON_Name:Oktató:First:JSON_Parse" type="V_WString" />
+            <Field name="neptun_code" size="1073741823" source="CrossTab:Header:JSON_Name:Oktató neptunkódja:First:JSON_Parse" type="V_WString" />
+            <Field name="classroom" size="1073741823" source="CrossTab:Header:JSON_Name:Terem:First:JSON_Parse" type="V_WString" />
+            <Field name="classroom_capacity" size="1073741823" source="CrossTab:Header:JSON_Name:Terem férőhley:First:JSON_Parse" type="V_WString" />
+            <Field name="subject_key" size="1073741823" source="CrossTab:Header:JSON_Name:Tárgykod:First:JSON_Parse" type="V_WString" />
+            <Field name="subject_name" size="1073741823" source="CrossTab:Header:JSON_Name:Tárgynév:First:JSON_Parse" type="V_WString" />
+            <Field name="duration" size="1073741823" source="CrossTab:Header:JSON_Name:Órahossz:First:JSON_Parse" type="V_WString" />
+            <Field name="timetable" size="1073741823" source="CrossTab:Header:JSON_Name:Órarend:First:JSON_Parse" type="V_WString" />
+            <Field name="timetable_code" size="1073741823" source="CrossTab:Header:JSON_Name:Órarend kódja:First:JSON_Parse" type="V_WString" />
+            <Field description="RegEx: Parsed from time" name="start_hour" size="255" source="RegEx: Parsed from time" type="V_String" />
+            <Field description="RegEx: Parsed from time" name="end_hour" size="255" source="RegEx: Parsed from time" type="V_String" />
+            <Field name="start_time_raw" size="1073741823" source="Formula: [date] + &quot; &quot; + [start_hour]" type="V_WString" />
+            <Field name="end_time_raw" size="1073741823" source="Formula: [date] + &quot; &quot; + [end_hour]" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+    </Node>
+    <Node ToolID="19">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.DateTime.DateTime">
+        <Position x="942" y="66" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <IsFrom value="False" />
+          <InputFieldName>start_time_raw</InputFieldName>
+          <Language>English</Language>
+          <Format>yyyy.MM.dd hh:mm</Format>
+          <OutputFieldName>start_time</OutputFieldName>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText>Convert start_time_raw From:
+Custom</DefaultAnnotationText>
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="supplementary_file_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="source_row_number" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="filename" size="8190" source="CrossTab:Group:First:" type="V_WString" />
+            <Field name="day_of_week" size="1073741823" source="CrossTab:Header:JSON_Name:Hét napja:First:JSON_Parse" type="V_WString" />
+            <Field name="time" size="1073741823" source="CrossTab:Header:JSON_Name:Időpont:First:JSON_Parse" type="V_WString" />
+            <Field name="course_type" size="1073741823" source="CrossTab:Header:JSON_Name:Kurzus típus:First:JSON_Parse" type="V_WString" />
+            <Field name="course_code" size="1073741823" source="CrossTab:Header:JSON_Name:KurzusKód:First:JSON_Parse" type="V_WString" />
+            <Field name="date" size="1073741823" source="CrossTab:Header:JSON_Name:Nap:First:JSON_Parse" type="V_WString" />
+            <Field name="week_number" size="1073741823" source="CrossTab:Header:JSON_Name:Naptari hét sorszáma:First:JSON_Parse" type="V_WString" />
+            <Field name="instructor" size="1073741823" source="CrossTab:Header:JSON_Name:Oktató:First:JSON_Parse" type="V_WString" />
+            <Field name="neptun_code" size="1073741823" source="CrossTab:Header:JSON_Name:Oktató neptunkódja:First:JSON_Parse" type="V_WString" />
+            <Field name="classroom" size="1073741823" source="CrossTab:Header:JSON_Name:Terem:First:JSON_Parse" type="V_WString" />
+            <Field name="classroom_capacity" size="1073741823" source="CrossTab:Header:JSON_Name:Terem férőhley:First:JSON_Parse" type="V_WString" />
+            <Field name="subject_key" size="1073741823" source="CrossTab:Header:JSON_Name:Tárgykod:First:JSON_Parse" type="V_WString" />
+            <Field name="subject_name" size="1073741823" source="CrossTab:Header:JSON_Name:Tárgynév:First:JSON_Parse" type="V_WString" />
+            <Field name="duration" size="1073741823" source="CrossTab:Header:JSON_Name:Órahossz:First:JSON_Parse" type="V_WString" />
+            <Field name="timetable" size="1073741823" source="CrossTab:Header:JSON_Name:Órarend:First:JSON_Parse" type="V_WString" />
+            <Field name="timetable_code" size="1073741823" source="CrossTab:Header:JSON_Name:Órarend kódja:First:JSON_Parse" type="V_WString" />
+            <Field description="RegEx: Parsed from time" name="start_hour" size="255" source="RegEx: Parsed from time" type="V_String" />
+            <Field description="RegEx: Parsed from time" name="end_hour" size="255" source="RegEx: Parsed from time" type="V_String" />
+            <Field name="start_time_raw" size="1073741823" source="Formula: [date] + &quot; &quot; + [start_hour]" type="V_WString" />
+            <Field name="end_time_raw" size="1073741823" source="Formula: [date] + &quot; &quot; + [end_hour]" type="V_WString" />
+            <Field name="start_time" size="19" source="DateTime: To yyyy.MM.dd hh:mm" type="DateTime" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDateTime" />
+    </Node>
+    <Node ToolID="22">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
+        <Position x="1758" y="54" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <OrderChanged value="True" />
+          <CommaDecimal value="False" />
+          <SelectFields>
+            <SelectField field="date" selected="False" />
+            <SelectField field="start_time" selected="True" />
+            <SelectField field="end_time" selected="True" />
+            <SelectField field="week_number" selected="True" />
+            <SelectField field="day_of_week" selected="True" />
+            <SelectField field="duraiton" selected="False" />
+            <SelectField field="time" selected="False" />
+            <SelectField field="subject_key" selected="True" />
+            <SelectField field="subject_name" selected="True" />
+            <SelectField field="subject_id" selected="False" />
+            <SelectField field="course_code" selected="True" />
+            <SelectField field="course_type" selected="True" />
+            <SelectField field="instructor" selected="True" />
+            <SelectField field="neptun_code" selected="True" />
+            <SelectField field="classroom" selected="True" />
+            <SelectField field="classroom_capacity" selected="True" />
+            <SelectField field="timetable" selected="True" />
+            <SelectField field="timetable_code" selected="True" />
+            <SelectField field="FileName" selected="True" />
+            <SelectField field="start_hour" selected="False" />
+            <SelectField field="end_hour" selected="False" />
+            <SelectField field="start_time_raw" selected="False" />
+            <SelectField field="end_time_raw" selected="False" />
+            <SelectField field="duration" selected="True" />
+            <SelectField field="academic_year" selected="True" />
+            <SelectField field="semester" selected="True" />
+            <SelectField field="edu" selected="False" />
+            <SelectField field="meta_code" selected="False" />
+            <SelectField field="major" selected="True" />
+            <SelectField field="class_raw" selected="False" />
+            <SelectField field="intended_year" selected="True" />
+            <SelectField field="intended_semester" selected="True" />
+            <SelectField field="level" selected="True" />
+            <SelectField field="language" selected="True" />
+            <SelectField field="year1" selected="False" />
+            <SelectField field="year2" selected="False" />
+            <SelectField field="batch_id" selected="True" />
+            <SelectField field="supplementary_file_id" selected="True" />
+            <SelectField field="source_row_number" selected="True" />
+            <SelectField field="rejection_reason" selected="False" />
+            <SelectField field="source_item_number" selected="True" />
+            <SelectField field="*Unknown" selected="False" />
+          </SelectFields>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="start_time" size="19" source="DateTime: To yyyy.MM.dd hh:mm" type="DateTime" />
+            <Field name="end_time" size="19" source="DateTime: To yyyy.MM.dd hh:mm" type="DateTime" />
+            <Field name="week_number" size="1073741823" source="CrossTab:Header:JSON_Name:Naptari hét sorszáma:First:JSON_Parse" type="V_WString" />
+            <Field name="day_of_week" size="1073741823" source="CrossTab:Header:JSON_Name:Hét napja:First:JSON_Parse" type="V_WString" />
+            <Field name="subject_key" size="1073741823" source="CrossTab:Header:JSON_Name:Tárgykod:First:JSON_Parse" type="V_WString" />
+            <Field name="subject_name" size="1073741823" source="CrossTab:Header:JSON_Name:Tárgynév:First:JSON_Parse" type="V_WString" />
+            <Field name="course_code" size="1073741823" source="CrossTab:Header:JSON_Name:KurzusKód:First:JSON_Parse" type="V_WString" />
+            <Field name="course_type" size="1073741823" source="CrossTab:Header:JSON_Name:Kurzus típus:First:JSON_Parse" type="V_WString" />
+            <Field name="instructor" size="1073741823" source="CrossTab:Header:JSON_Name:Oktató:First:JSON_Parse" type="V_WString" />
+            <Field name="neptun_code" size="1073741823" source="CrossTab:Header:JSON_Name:Oktató neptunkódja:First:JSON_Parse" type="V_WString" />
+            <Field name="classroom" size="1073741823" source="CrossTab:Header:JSON_Name:Terem:First:JSON_Parse" type="V_WString" />
+            <Field name="classroom_capacity" size="1073741823" source="CrossTab:Header:JSON_Name:Terem férőhley:First:JSON_Parse" type="V_WString" />
+            <Field name="timetable" size="1073741823" source="CrossTab:Header:JSON_Name:Órarend:First:JSON_Parse" type="V_WString" />
+            <Field name="timetable_code" size="1073741823" source="CrossTab:Header:JSON_Name:Órarend kódja:First:JSON_Parse" type="V_WString" />
+            <Field name="filename" size="8190" source="CrossTab:Group:First:" type="V_WString" />
+            <Field name="duration" size="1073741823" source="CrossTab:Header:JSON_Name:Órahossz:First:JSON_Parse" type="V_WString" />
+            <Field name="academic_year" size="1073741823" source="Formula: IF !IsNull([year1]) and !IsNull([year2])&#xA;THEN [year1] + &quot;/&quot; + [year2] ELSE Null()&#xA;ENDIF" type="V_WString" />
+            <Field description="RegEx: Parsed from filename" name="semester" size="254" source="Formula: IF EqualStrings([semester], &quot;1&quot;)&#xA;THEN &quot;I.&quot; &#xA;ELSEIF EqualStrings([semester], &quot;2&quot;)&#xA;THEN &quot;II.&quot;&#xA;ELSE Null() ENDIF" type="V_WString" />
+            <Field description="RegEx: Parsed from edu" name="major" size="255" source="RegEx: Parsed from edu" type="V_String" />
+            <Field name="intended_year" size="1073741823" source="Formula: IF EqualStrings([class_raw], &quot;1&quot;) OR EqualStrings([class_raw], &quot;2&quot;)&#xA;THEN &quot;I.&quot;&#xA;&#xA;ELSEIF EqualStrings([class_raw], &quot;3&quot;) OR EqualStrings([class_raw], &quot;4&quot;)&#xA;THEN &quot;II.&quot;&#xA;&#xA;ELSEIF EqualStrings([class_raw], &quot;5&quot;) OR EqualStrings([class_raw], &quot;6&quot;)&#xA;THEN &quot;III.&quot;&#xA;..." type="V_WString" />
+            <Field name="intended_semester" size="1073741823" source="Formula: IF EqualStrings([class_raw], &quot;1&quot;) OR EqualStrings([class_raw], &quot;2&quot;) OR&#xA;EqualStrings([class_raw], &quot;3&quot;) OR EqualStrings([class_raw], &quot;4&quot;) OR&#xA;EqualStrings([class_raw], &quot;5&quot;) OR EqualStrings([class_raw], &quot;6&quot;) OR EqualStrings([class_raw], &quot;7&quot;)&#xA;THEN [cla..." type="V_WString" />
+            <Field description="RegEx: Parsed from edu" name="level" size="255" source="RegEx: Parsed from edu" type="V_String" />
+            <Field description="RegEx: Parsed from edu" name="language" size="255" source="RegEx: Parsed from edu" type="V_String" />
+            <Field name="batch_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="supplementary_file_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="source_row_number" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="source_item_number" size="1073741823" source="Formula: 1" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
+    </Node>
+    <Node ToolID="23">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.DbFileOutput.DbFileOutput">
+        <Position x="1866" y="54" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <File />
+          <Passwords />
+          <Disable>False</Disable>
+          <FormatSpecificOptions UseDcm="true" MaxRecords="" Format="23">
+            <SpatialObjSize>8000</SpatialObjSize>
+            <TableStyle>Quoted</TableStyle>
+            <TransactionMessages>False</TransactionMessages>
+            <Table>clean_timetable_data</Table>
+            <IgnoreDropTableSQLErrors>False</IgnoreDropTableSQLErrors>
+            <OutputOption>Append</OutputOption>
+            <Connection DcmType="ConnectionId" DcmTitle="etl_test1 — postgres" DcmSchemaId="database-odbc-dsn-postgresql">aa12eb01-3fa1-421e-af55-2aa233a65e6a</Connection>
+            <Projection />
+            <PostSQL />
+            <TransactionSize>10000</TransactionSize>
+            <PreSQL />
+          </FormatSpecificOptions>
+          <MultiFile value="False" />
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText>dcm:etl_test1 — postgres
+Table=clean_timetable_data</DefaultAnnotationText>
+          <Left value="False" />
+        </Annotation>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDbFileOutput" />
+    </Node>
+    <Node ToolID="21">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.DateTime.DateTime">
+        <Position x="1038" y="66" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <IsFrom value="False" />
+          <InputFieldName>end_time_raw</InputFieldName>
+          <Language>English</Language>
+          <Format>yyyy.MM.dd hh:mm</Format>
+          <OutputFieldName>end_time</OutputFieldName>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText>Convert end_time_raw From:
+Custom</DefaultAnnotationText>
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="supplementary_file_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="source_row_number" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="filename" size="8190" source="CrossTab:Group:First:" type="V_WString" />
+            <Field name="day_of_week" size="1073741823" source="CrossTab:Header:JSON_Name:Hét napja:First:JSON_Parse" type="V_WString" />
+            <Field name="time" size="1073741823" source="CrossTab:Header:JSON_Name:Időpont:First:JSON_Parse" type="V_WString" />
+            <Field name="course_type" size="1073741823" source="CrossTab:Header:JSON_Name:Kurzus típus:First:JSON_Parse" type="V_WString" />
+            <Field name="course_code" size="1073741823" source="CrossTab:Header:JSON_Name:KurzusKód:First:JSON_Parse" type="V_WString" />
+            <Field name="date" size="1073741823" source="CrossTab:Header:JSON_Name:Nap:First:JSON_Parse" type="V_WString" />
+            <Field name="week_number" size="1073741823" source="CrossTab:Header:JSON_Name:Naptari hét sorszáma:First:JSON_Parse" type="V_WString" />
+            <Field name="instructor" size="1073741823" source="CrossTab:Header:JSON_Name:Oktató:First:JSON_Parse" type="V_WString" />
+            <Field name="neptun_code" size="1073741823" source="CrossTab:Header:JSON_Name:Oktató neptunkódja:First:JSON_Parse" type="V_WString" />
+            <Field name="classroom" size="1073741823" source="CrossTab:Header:JSON_Name:Terem:First:JSON_Parse" type="V_WString" />
+            <Field name="classroom_capacity" size="1073741823" source="CrossTab:Header:JSON_Name:Terem férőhley:First:JSON_Parse" type="V_WString" />
+            <Field name="subject_key" size="1073741823" source="CrossTab:Header:JSON_Name:Tárgykod:First:JSON_Parse" type="V_WString" />
+            <Field name="subject_name" size="1073741823" source="CrossTab:Header:JSON_Name:Tárgynév:First:JSON_Parse" type="V_WString" />
+            <Field name="duration" size="1073741823" source="CrossTab:Header:JSON_Name:Órahossz:First:JSON_Parse" type="V_WString" />
+            <Field name="timetable" size="1073741823" source="CrossTab:Header:JSON_Name:Órarend:First:JSON_Parse" type="V_WString" />
+            <Field name="timetable_code" size="1073741823" source="CrossTab:Header:JSON_Name:Órarend kódja:First:JSON_Parse" type="V_WString" />
+            <Field description="RegEx: Parsed from time" name="start_hour" size="255" source="RegEx: Parsed from time" type="V_String" />
+            <Field description="RegEx: Parsed from time" name="end_hour" size="255" source="RegEx: Parsed from time" type="V_String" />
+            <Field name="start_time_raw" size="1073741823" source="Formula: [date] + &quot; &quot; + [start_hour]" type="V_WString" />
+            <Field name="end_time_raw" size="1073741823" source="Formula: [date] + &quot; &quot; + [end_hour]" type="V_WString" />
+            <Field name="start_time" size="19" source="DateTime: To yyyy.MM.dd hh:mm" type="DateTime" />
+            <Field name="end_time" size="19" source="DateTime: To yyyy.MM.dd hh:mm" type="DateTime" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDateTime" />
+    </Node>
+    <Node ToolID="24">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.RegEx.RegEx">
+        <Position x="1134" y="66" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Field>filename</Field>
+          <RegExExpression value="itk_orarend_([0-9]{2})([0-9]{2})_([0-9]{1})felev" />
+          <CaseInsensitve value="True" />
+          <Method>ParseComplex</Method>
+          <Replace expression="">
+            <CopyUnmatched value="True" />
+          </Replace>
+          <ParseSimple>
+            <SplitToRows value="False" />
+            <RootName>filename</RootName>
+            <NumFields value="3" />
+            <ErrorHandling>Warn</ErrorHandling>
+          </ParseSimple>
+          <ParseComplex>
+            <Field field="year1" type="V_WString" size="254" />
+            <Field field="year2" type="V_WString" size="254" />
+            <Field field="semester" type="V_WString" size="254" />
+          </ParseComplex>
+          <Match>
+            <Field>date_Matched</Field>
+            <ErrorUnmatched value="False" />
+          </Match>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="supplementary_file_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="source_row_number" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="filename" size="8190" source="CrossTab:Group:First:" type="V_WString" />
+            <Field name="day_of_week" size="1073741823" source="CrossTab:Header:JSON_Name:Hét napja:First:JSON_Parse" type="V_WString" />
+            <Field name="time" size="1073741823" source="CrossTab:Header:JSON_Name:Időpont:First:JSON_Parse" type="V_WString" />
+            <Field name="course_type" size="1073741823" source="CrossTab:Header:JSON_Name:Kurzus típus:First:JSON_Parse" type="V_WString" />
+            <Field name="course_code" size="1073741823" source="CrossTab:Header:JSON_Name:KurzusKód:First:JSON_Parse" type="V_WString" />
+            <Field name="date" size="1073741823" source="CrossTab:Header:JSON_Name:Nap:First:JSON_Parse" type="V_WString" />
+            <Field name="week_number" size="1073741823" source="CrossTab:Header:JSON_Name:Naptari hét sorszáma:First:JSON_Parse" type="V_WString" />
+            <Field name="instructor" size="1073741823" source="CrossTab:Header:JSON_Name:Oktató:First:JSON_Parse" type="V_WString" />
+            <Field name="neptun_code" size="1073741823" source="CrossTab:Header:JSON_Name:Oktató neptunkódja:First:JSON_Parse" type="V_WString" />
+            <Field name="classroom" size="1073741823" source="CrossTab:Header:JSON_Name:Terem:First:JSON_Parse" type="V_WString" />
+            <Field name="classroom_capacity" size="1073741823" source="CrossTab:Header:JSON_Name:Terem férőhley:First:JSON_Parse" type="V_WString" />
+            <Field name="subject_key" size="1073741823" source="CrossTab:Header:JSON_Name:Tárgykod:First:JSON_Parse" type="V_WString" />
+            <Field name="subject_name" size="1073741823" source="CrossTab:Header:JSON_Name:Tárgynév:First:JSON_Parse" type="V_WString" />
+            <Field name="duration" size="1073741823" source="CrossTab:Header:JSON_Name:Órahossz:First:JSON_Parse" type="V_WString" />
+            <Field name="timetable" size="1073741823" source="CrossTab:Header:JSON_Name:Órarend:First:JSON_Parse" type="V_WString" />
+            <Field name="timetable_code" size="1073741823" source="CrossTab:Header:JSON_Name:Órarend kódja:First:JSON_Parse" type="V_WString" />
+            <Field description="RegEx: Parsed from time" name="start_hour" size="255" source="RegEx: Parsed from time" type="V_String" />
+            <Field description="RegEx: Parsed from time" name="end_hour" size="255" source="RegEx: Parsed from time" type="V_String" />
+            <Field name="start_time_raw" size="1073741823" source="Formula: [date] + &quot; &quot; + [start_hour]" type="V_WString" />
+            <Field name="end_time_raw" size="1073741823" source="Formula: [date] + &quot; &quot; + [end_hour]" type="V_WString" />
+            <Field name="start_time" size="19" source="DateTime: To yyyy.MM.dd hh:mm" type="DateTime" />
+            <Field name="end_time" size="19" source="DateTime: To yyyy.MM.dd hh:mm" type="DateTime" />
+            <Field description="RegEx: Parsed from filename" name="year1" size="254" source="RegEx: Parsed from filename" type="V_WString" />
+            <Field description="RegEx: Parsed from filename" name="year2" size="254" source="RegEx: Parsed from filename" type="V_WString" />
+            <Field description="RegEx: Parsed from filename" name="semester" size="254" source="RegEx: Parsed from filename" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxRegEx" />
+    </Node>
+    <Node ToolID="25">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.RegEx.RegEx">
+        <Position x="1242" y="66" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Field>timetable_code</Field>
+          <RegExExpression value="ITK 20[0-9]{2}\/[0-9]{2}\/[1|2] (.*)" />
+          <CaseInsensitve value="True" />
+          <Method>ParseComplex</Method>
+          <Replace expression="">
+            <CopyUnmatched value="True" />
+          </Replace>
+          <ParseSimple>
+            <SplitToRows value="False" />
+            <RootName>timetable_code</RootName>
+            <NumFields value="3" />
+            <ErrorHandling>Warn</ErrorHandling>
+          </ParseSimple>
+          <ParseComplex>
+            <Field field="edu" type="V_String" size="255" />
+          </ParseComplex>
+          <Match>
+            <Field>date_Matched</Field>
+            <ErrorUnmatched value="False" />
+          </Match>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="supplementary_file_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="source_row_number" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="filename" size="8190" source="CrossTab:Group:First:" type="V_WString" />
+            <Field name="day_of_week" size="1073741823" source="CrossTab:Header:JSON_Name:Hét napja:First:JSON_Parse" type="V_WString" />
+            <Field name="time" size="1073741823" source="CrossTab:Header:JSON_Name:Időpont:First:JSON_Parse" type="V_WString" />
+            <Field name="course_type" size="1073741823" source="CrossTab:Header:JSON_Name:Kurzus típus:First:JSON_Parse" type="V_WString" />
+            <Field name="course_code" size="1073741823" source="CrossTab:Header:JSON_Name:KurzusKód:First:JSON_Parse" type="V_WString" />
+            <Field name="date" size="1073741823" source="CrossTab:Header:JSON_Name:Nap:First:JSON_Parse" type="V_WString" />
+            <Field name="week_number" size="1073741823" source="CrossTab:Header:JSON_Name:Naptari hét sorszáma:First:JSON_Parse" type="V_WString" />
+            <Field name="instructor" size="1073741823" source="CrossTab:Header:JSON_Name:Oktató:First:JSON_Parse" type="V_WString" />
+            <Field name="neptun_code" size="1073741823" source="CrossTab:Header:JSON_Name:Oktató neptunkódja:First:JSON_Parse" type="V_WString" />
+            <Field name="classroom" size="1073741823" source="CrossTab:Header:JSON_Name:Terem:First:JSON_Parse" type="V_WString" />
+            <Field name="classroom_capacity" size="1073741823" source="CrossTab:Header:JSON_Name:Terem férőhley:First:JSON_Parse" type="V_WString" />
+            <Field name="subject_key" size="1073741823" source="CrossTab:Header:JSON_Name:Tárgykod:First:JSON_Parse" type="V_WString" />
+            <Field name="subject_name" size="1073741823" source="CrossTab:Header:JSON_Name:Tárgynév:First:JSON_Parse" type="V_WString" />
+            <Field name="duration" size="1073741823" source="CrossTab:Header:JSON_Name:Órahossz:First:JSON_Parse" type="V_WString" />
+            <Field name="timetable" size="1073741823" source="CrossTab:Header:JSON_Name:Órarend:First:JSON_Parse" type="V_WString" />
+            <Field name="timetable_code" size="1073741823" source="CrossTab:Header:JSON_Name:Órarend kódja:First:JSON_Parse" type="V_WString" />
+            <Field description="RegEx: Parsed from time" name="start_hour" size="255" source="RegEx: Parsed from time" type="V_String" />
+            <Field description="RegEx: Parsed from time" name="end_hour" size="255" source="RegEx: Parsed from time" type="V_String" />
+            <Field name="start_time_raw" size="1073741823" source="Formula: [date] + &quot; &quot; + [start_hour]" type="V_WString" />
+            <Field name="end_time_raw" size="1073741823" source="Formula: [date] + &quot; &quot; + [end_hour]" type="V_WString" />
+            <Field name="start_time" size="19" source="DateTime: To yyyy.MM.dd hh:mm" type="DateTime" />
+            <Field name="end_time" size="19" source="DateTime: To yyyy.MM.dd hh:mm" type="DateTime" />
+            <Field description="RegEx: Parsed from filename" name="year1" size="254" source="RegEx: Parsed from filename" type="V_WString" />
+            <Field description="RegEx: Parsed from filename" name="year2" size="254" source="RegEx: Parsed from filename" type="V_WString" />
+            <Field description="RegEx: Parsed from filename" name="semester" size="254" source="RegEx: Parsed from filename" type="V_WString" />
+            <Field description="RegEx: Parsed from timetable_code" name="edu" size="255" source="RegEx: Parsed from timetable_code" type="V_String" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxRegEx" />
+    </Node>
+    <Node ToolID="26">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.RegEx.RegEx">
+        <Position x="1338" y="66" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Field>edu</Field>
+          <RegExExpression value="[A-Z]{1}([A-Z]{1})[A-Z]{1}([A-Z]{1})-([A-Z]+) ([0-9]{1}|[I]+)" />
+          <CaseInsensitve value="True" />
+          <Method>ParseComplex</Method>
+          <Replace expression="">
+            <CopyUnmatched value="True" />
+          </Replace>
+          <ParseSimple>
+            <SplitToRows value="False" />
+            <RootName>edu</RootName>
+            <NumFields value="3" />
+            <ErrorHandling>Warn</ErrorHandling>
+          </ParseSimple>
+          <ParseComplex>
+            <Field field="level" type="V_String" size="255" />
+            <Field field="language" type="V_String" size="255" />
+            <Field field="major" type="V_String" size="255" />
+            <Field field="class_raw" type="V_String" size="255" />
+          </ParseComplex>
+          <Match>
+            <Field>date_Matched</Field>
+            <ErrorUnmatched value="False" />
+          </Match>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="supplementary_file_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="source_row_number" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="filename" size="8190" source="CrossTab:Group:First:" type="V_WString" />
+            <Field name="day_of_week" size="1073741823" source="CrossTab:Header:JSON_Name:Hét napja:First:JSON_Parse" type="V_WString" />
+            <Field name="time" size="1073741823" source="CrossTab:Header:JSON_Name:Időpont:First:JSON_Parse" type="V_WString" />
+            <Field name="course_type" size="1073741823" source="CrossTab:Header:JSON_Name:Kurzus típus:First:JSON_Parse" type="V_WString" />
+            <Field name="course_code" size="1073741823" source="CrossTab:Header:JSON_Name:KurzusKód:First:JSON_Parse" type="V_WString" />
+            <Field name="date" size="1073741823" source="CrossTab:Header:JSON_Name:Nap:First:JSON_Parse" type="V_WString" />
+            <Field name="week_number" size="1073741823" source="CrossTab:Header:JSON_Name:Naptari hét sorszáma:First:JSON_Parse" type="V_WString" />
+            <Field name="instructor" size="1073741823" source="CrossTab:Header:JSON_Name:Oktató:First:JSON_Parse" type="V_WString" />
+            <Field name="neptun_code" size="1073741823" source="CrossTab:Header:JSON_Name:Oktató neptunkódja:First:JSON_Parse" type="V_WString" />
+            <Field name="classroom" size="1073741823" source="CrossTab:Header:JSON_Name:Terem:First:JSON_Parse" type="V_WString" />
+            <Field name="classroom_capacity" size="1073741823" source="CrossTab:Header:JSON_Name:Terem férőhley:First:JSON_Parse" type="V_WString" />
+            <Field name="subject_key" size="1073741823" source="CrossTab:Header:JSON_Name:Tárgykod:First:JSON_Parse" type="V_WString" />
+            <Field name="subject_name" size="1073741823" source="CrossTab:Header:JSON_Name:Tárgynév:First:JSON_Parse" type="V_WString" />
+            <Field name="duration" size="1073741823" source="CrossTab:Header:JSON_Name:Órahossz:First:JSON_Parse" type="V_WString" />
+            <Field name="timetable" size="1073741823" source="CrossTab:Header:JSON_Name:Órarend:First:JSON_Parse" type="V_WString" />
+            <Field name="timetable_code" size="1073741823" source="CrossTab:Header:JSON_Name:Órarend kódja:First:JSON_Parse" type="V_WString" />
+            <Field description="RegEx: Parsed from time" name="start_hour" size="255" source="RegEx: Parsed from time" type="V_String" />
+            <Field description="RegEx: Parsed from time" name="end_hour" size="255" source="RegEx: Parsed from time" type="V_String" />
+            <Field name="start_time_raw" size="1073741823" source="Formula: [date] + &quot; &quot; + [start_hour]" type="V_WString" />
+            <Field name="end_time_raw" size="1073741823" source="Formula: [date] + &quot; &quot; + [end_hour]" type="V_WString" />
+            <Field name="start_time" size="19" source="DateTime: To yyyy.MM.dd hh:mm" type="DateTime" />
+            <Field name="end_time" size="19" source="DateTime: To yyyy.MM.dd hh:mm" type="DateTime" />
+            <Field description="RegEx: Parsed from filename" name="year1" size="254" source="RegEx: Parsed from filename" type="V_WString" />
+            <Field description="RegEx: Parsed from filename" name="year2" size="254" source="RegEx: Parsed from filename" type="V_WString" />
+            <Field description="RegEx: Parsed from filename" name="semester" size="254" source="RegEx: Parsed from filename" type="V_WString" />
+            <Field description="RegEx: Parsed from timetable_code" name="edu" size="255" source="RegEx: Parsed from timetable_code" type="V_String" />
+            <Field description="RegEx: Parsed from edu" name="level" size="255" source="RegEx: Parsed from edu" type="V_String" />
+            <Field description="RegEx: Parsed from edu" name="language" size="255" source="RegEx: Parsed from edu" type="V_String" />
+            <Field description="RegEx: Parsed from edu" name="major" size="255" source="RegEx: Parsed from edu" type="V_String" />
+            <Field description="RegEx: Parsed from edu" name="class_raw" size="255" source="RegEx: Parsed from edu" type="V_String" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxRegEx" />
+    </Node>
+    <Node ToolID="27">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+        <Position x="1422" y="66" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <FormulaFields>
+            <FormulaField expression="IF EqualStrings([class_raw], &quot;1&quot;) OR EqualStrings([class_raw], &quot;2&quot;)&#xA;THEN &quot;I.&quot;&#xA;&#xA;ELSEIF EqualStrings([class_raw], &quot;3&quot;) OR EqualStrings([class_raw], &quot;4&quot;)&#xA;THEN &quot;II.&quot;&#xA;&#xA;ELSEIF EqualStrings([class_raw], &quot;5&quot;) OR EqualStrings([class_raw], &quot;6&quot;)&#xA;THEN &quot;III.&quot;&#xA;&#xA;ELSEIF EqualStrings([class_raw], &quot;7&quot;) THEN &quot;IV.&quot;&#xA;&#xA;ELSE [class_raw]+&quot;.&quot; ENDIF" field="intended_year" size="1073741823" type="V_WString" enabled="true" />
+            <FormulaField expression="IF EqualStrings([class_raw], &quot;1&quot;) OR EqualStrings([class_raw], &quot;2&quot;) OR&#xA;EqualStrings([class_raw], &quot;3&quot;) OR EqualStrings([class_raw], &quot;4&quot;) OR&#xA;EqualStrings([class_raw], &quot;5&quot;) OR EqualStrings([class_raw], &quot;6&quot;) OR EqualStrings([class_raw], &quot;7&quot;)&#xA;THEN [class_raw]&#xA;ELSE Null()&#xA;ENDIF&#xA;" field="intended_semester" size="1073741823" type="V_WString" enabled="true" />
+            <FormulaField expression="IF !IsNull([year1]) and !IsNull([year2])&#xA;THEN [year1] + &quot;/&quot; + [year2] ELSE Null()&#xA;ENDIF" field="academic_year" size="1073741823" type="V_WString" enabled="true" />
+            <FormulaField expression="IF EqualStrings([semester], &quot;1&quot;)&#xA;THEN &quot;I.&quot; &#xA;ELSEIF EqualStrings([semester], &quot;2&quot;)&#xA;THEN &quot;II.&quot;&#xA;ELSE Null() ENDIF" field="semester" size="254" type="V_WString" enabled="true" />
+            <FormulaField expression="1" field="source_item_number" size="1073741823" type="V_WString" enabled="true" />
+          </FormulaFields>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText>intended_year = IF EqualStrings([class_raw], "1") OR EqualStrings([class_raw], "...</DefaultAnnotationText>
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="supplementary_file_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="source_row_number" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="filename" size="8190" source="CrossTab:Group:First:" type="V_WString" />
+            <Field name="day_of_week" size="1073741823" source="CrossTab:Header:JSON_Name:Hét napja:First:JSON_Parse" type="V_WString" />
+            <Field name="time" size="1073741823" source="CrossTab:Header:JSON_Name:Időpont:First:JSON_Parse" type="V_WString" />
+            <Field name="course_type" size="1073741823" source="CrossTab:Header:JSON_Name:Kurzus típus:First:JSON_Parse" type="V_WString" />
+            <Field name="course_code" size="1073741823" source="CrossTab:Header:JSON_Name:KurzusKód:First:JSON_Parse" type="V_WString" />
+            <Field name="date" size="1073741823" source="CrossTab:Header:JSON_Name:Nap:First:JSON_Parse" type="V_WString" />
+            <Field name="week_number" size="1073741823" source="CrossTab:Header:JSON_Name:Naptari hét sorszáma:First:JSON_Parse" type="V_WString" />
+            <Field name="instructor" size="1073741823" source="CrossTab:Header:JSON_Name:Oktató:First:JSON_Parse" type="V_WString" />
+            <Field name="neptun_code" size="1073741823" source="CrossTab:Header:JSON_Name:Oktató neptunkódja:First:JSON_Parse" type="V_WString" />
+            <Field name="classroom" size="1073741823" source="CrossTab:Header:JSON_Name:Terem:First:JSON_Parse" type="V_WString" />
+            <Field name="classroom_capacity" size="1073741823" source="CrossTab:Header:JSON_Name:Terem férőhley:First:JSON_Parse" type="V_WString" />
+            <Field name="subject_key" size="1073741823" source="CrossTab:Header:JSON_Name:Tárgykod:First:JSON_Parse" type="V_WString" />
+            <Field name="subject_name" size="1073741823" source="CrossTab:Header:JSON_Name:Tárgynév:First:JSON_Parse" type="V_WString" />
+            <Field name="duration" size="1073741823" source="CrossTab:Header:JSON_Name:Órahossz:First:JSON_Parse" type="V_WString" />
+            <Field name="timetable" size="1073741823" source="CrossTab:Header:JSON_Name:Órarend:First:JSON_Parse" type="V_WString" />
+            <Field name="timetable_code" size="1073741823" source="CrossTab:Header:JSON_Name:Órarend kódja:First:JSON_Parse" type="V_WString" />
+            <Field description="RegEx: Parsed from time" name="start_hour" size="255" source="RegEx: Parsed from time" type="V_String" />
+            <Field description="RegEx: Parsed from time" name="end_hour" size="255" source="RegEx: Parsed from time" type="V_String" />
+            <Field name="start_time_raw" size="1073741823" source="Formula: [date] + &quot; &quot; + [start_hour]" type="V_WString" />
+            <Field name="end_time_raw" size="1073741823" source="Formula: [date] + &quot; &quot; + [end_hour]" type="V_WString" />
+            <Field name="start_time" size="19" source="DateTime: To yyyy.MM.dd hh:mm" type="DateTime" />
+            <Field name="end_time" size="19" source="DateTime: To yyyy.MM.dd hh:mm" type="DateTime" />
+            <Field description="RegEx: Parsed from filename" name="year1" size="254" source="RegEx: Parsed from filename" type="V_WString" />
+            <Field description="RegEx: Parsed from filename" name="year2" size="254" source="RegEx: Parsed from filename" type="V_WString" />
+            <Field description="RegEx: Parsed from filename" name="semester" size="254" source="Formula: IF EqualStrings([semester], &quot;1&quot;)&#xA;THEN &quot;I.&quot; &#xA;ELSEIF EqualStrings([semester], &quot;2&quot;)&#xA;THEN &quot;II.&quot;&#xA;ELSE Null() ENDIF" type="V_WString" />
+            <Field description="RegEx: Parsed from timetable_code" name="edu" size="255" source="RegEx: Parsed from timetable_code" type="V_String" />
+            <Field description="RegEx: Parsed from edu" name="level" size="255" source="RegEx: Parsed from edu" type="V_String" />
+            <Field description="RegEx: Parsed from edu" name="language" size="255" source="RegEx: Parsed from edu" type="V_String" />
+            <Field description="RegEx: Parsed from edu" name="major" size="255" source="RegEx: Parsed from edu" type="V_String" />
+            <Field description="RegEx: Parsed from edu" name="class_raw" size="255" source="RegEx: Parsed from edu" type="V_String" />
+            <Field name="intended_year" size="1073741823" source="Formula: IF EqualStrings([class_raw], &quot;1&quot;) OR EqualStrings([class_raw], &quot;2&quot;)&#xA;THEN &quot;I.&quot;&#xA;&#xA;ELSEIF EqualStrings([class_raw], &quot;3&quot;) OR EqualStrings([class_raw], &quot;4&quot;)&#xA;THEN &quot;II.&quot;&#xA;&#xA;ELSEIF EqualStrings([class_raw], &quot;5&quot;) OR EqualStrings([class_raw], &quot;6&quot;)&#xA;THEN &quot;III.&quot;&#xA;&#xA;ELSEIF EqualStrings([class_raw], &quot;7&quot;) THEN &quot;IV.&quot;&#xA;&#xA;ELSE [class_raw]+&quot;.&quot; ENDIF" type="V_WString" />
+            <Field name="intended_semester" size="1073741823" source="Formula: IF EqualStrings([class_raw], &quot;1&quot;) OR EqualStrings([class_raw], &quot;2&quot;) OR&#xA;EqualStrings([class_raw], &quot;3&quot;) OR EqualStrings([class_raw], &quot;4&quot;) OR&#xA;EqualStrings([class_raw], &quot;5&quot;) OR EqualStrings([class_raw], &quot;6&quot;) OR EqualStrings([class_raw], &quot;7&quot;)&#xA;THEN [class_raw]&#xA;ELSE Null()&#xA;ENDIF&#xA;" type="V_WString" />
+            <Field name="academic_year" size="1073741823" source="Formula: IF !IsNull([year1]) and !IsNull([year2])&#xA;THEN [year1] + &quot;/&quot; + [year2] ELSE Null()&#xA;ENDIF" type="V_WString" />
+            <Field name="source_item_number" size="1073741823" source="Formula: 1" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+    </Node>
+    <Node ToolID="31">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.CrossTab.CrossTab">
+        <Position x="414" y="66" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <GroupFields>
+            <Field field="batch_id" />
+            <Field field="supplementary_file_id" />
+            <Field field="source_row_number" />
+            <Field field="original_filename" />
+          </GroupFields>
+          <HeaderField field="JSON_Name" />
+          <DataField field="JSON_ValueString" />
+          <Methods>
+            <Method method="First" />
+            <Separator>,</Separator>
+            <FieldSize value="2048" />
+          </Methods>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="supplementary_file_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="source_row_number" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="original_filename" size="8190" source="CrossTab:Group:First:" type="V_WString" />
+            <Field name="Hét_napja" size="1073741823" source="CrossTab:Header:JSON_Name:Hét napja:First:JSON_Parse" type="V_WString" />
+            <Field name="Időpont" size="1073741823" source="CrossTab:Header:JSON_Name:Időpont:First:JSON_Parse" type="V_WString" />
+            <Field name="Kurzus_típus" size="1073741823" source="CrossTab:Header:JSON_Name:Kurzus típus:First:JSON_Parse" type="V_WString" />
+            <Field name="KurzusKód" size="1073741823" source="CrossTab:Header:JSON_Name:KurzusKód:First:JSON_Parse" type="V_WString" />
+            <Field name="Nap" size="1073741823" source="CrossTab:Header:JSON_Name:Nap:First:JSON_Parse" type="V_WString" />
+            <Field name="Naptari_hét_sorszáma" size="1073741823" source="CrossTab:Header:JSON_Name:Naptari hét sorszáma:First:JSON_Parse" type="V_WString" />
+            <Field name="Oktató" size="1073741823" source="CrossTab:Header:JSON_Name:Oktató:First:JSON_Parse" type="V_WString" />
+            <Field name="Oktató_neptunkódja" size="1073741823" source="CrossTab:Header:JSON_Name:Oktató neptunkódja:First:JSON_Parse" type="V_WString" />
+            <Field name="Terem" size="1073741823" source="CrossTab:Header:JSON_Name:Terem:First:JSON_Parse" type="V_WString" />
+            <Field name="Terem_férőhley" size="1073741823" source="CrossTab:Header:JSON_Name:Terem férőhley:First:JSON_Parse" type="V_WString" />
+            <Field name="Tárgykod" size="1073741823" source="CrossTab:Header:JSON_Name:Tárgykod:First:JSON_Parse" type="V_WString" />
+            <Field name="Tárgynév" size="1073741823" source="CrossTab:Header:JSON_Name:Tárgynév:First:JSON_Parse" type="V_WString" />
+            <Field name="Órahossz" size="1073741823" source="CrossTab:Header:JSON_Name:Órahossz:First:JSON_Parse" type="V_WString" />
+            <Field name="Órarend" size="1073741823" source="CrossTab:Header:JSON_Name:Órarend:First:JSON_Parse" type="V_WString" />
+            <Field name="Órarend_kódja" size="1073741823" source="CrossTab:Header:JSON_Name:Órarend kódja:First:JSON_Parse" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxCrossTab" />
+    </Node>
+    <Node ToolID="32">
+      <GuiSettings Plugin="AlteryxGuiToolkit.Questions.Tab.Tab">
+        <Position x="0" y="0" width="59" height="59" />
+      </GuiSettings>
+      <Properties>
+        <Configuration />
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+      </Properties>
+    </Node>
+    <Node ToolID="34">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
+        <Position x="126" y="66" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <InputConfiguration>
+            <Configuration>
+              <Passwords />
+              <File />
+              <FormatSpecificOptions UseDcm="true" RecordLimit="" Format="23">
+                <ReadCentroids>False</ReadCentroids>
+                <Query>SELECT
+    bf.batch_id,
+    r.supplementary_file_id,
+    r.source_row_number,
+    f.original_filename,
+    r.payload::text AS payload_json,
+    r.rejection_reason
+FROM public.batch_supplementary_files AS bf
+JOIN public.raw_timetable_data AS r USING (supplementary_file_id)
+JOIN public.supplementary_source_files AS f USING (supplementary_file_id)
+WHERE bf.batch_id = -999999999;</Query>
+                <TableStyle>Quoted</TableStyle>
+                <Table />
+                <SessionReadOnly>True</SessionReadOnly>
+                <ReadUncommitted>False</ReadUncommitted>
+                <Connection DcmType="ConnectionId" DcmTitle="etl_test1 — postgres" DcmSchemaId="database-odbc-dsn-postgresql">aa12eb01-3fa1-421e-af55-2aa233a65e6a</Connection>
+                <PostSQL />
+                <NoProgress>True</NoProgress>
+                <PreSQLOnConfig>True</PreSQLOnConfig>
+                <PreSQL />
+              </FormatSpecificOptions>
+            </Configuration>
+          </InputConfiguration>
+          <Mode>ModifySQL</Mode>
+          <Modifications>
+            <Modify Action="ReplaceString" Annotation="-999999999">
+              <Field>batch_id</Field>
+              <ReplaceText>-999999999</ReplaceText>
+            </Modify>
+          </Modifications>
+          <ErrorBehaviour>Error</ErrorBehaviour>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="File: SELECT&#xA;    bf.batch_id,&#xA;    r.supplementary_file_id,&#xA;    r.source_row_number,&#xA;    f.original_filename,&#xA;    r.payload::text AS payload_json,&#xA;    r.rejection_reason&#xA;FROM public.batch_supplementary_files AS bf&#xA;JOIN public.raw_timetable_data AS r USING (..." type="Int64" />
+            <Field name="supplementary_file_id" source="File: SELECT&#xA;    bf.batch_id,&#xA;    r.supplementary_file_id,&#xA;    r.source_row_number,&#xA;    f.original_filename,&#xA;    r.payload::text AS payload_json,&#xA;    r.rejection_reason&#xA;FROM public.batch_supplementary_files AS bf&#xA;JOIN public.raw_timetable_data AS r USING (..." type="Int64" />
+            <Field name="source_row_number" source="File: SELECT&#xA;    bf.batch_id,&#xA;    r.supplementary_file_id,&#xA;    r.source_row_number,&#xA;    f.original_filename,&#xA;    r.payload::text AS payload_json,&#xA;    r.rejection_reason&#xA;FROM public.batch_supplementary_files AS bf&#xA;JOIN public.raw_timetable_data AS r USING (..." type="Int64" />
+            <Field name="original_filename" size="8190" source="File: SELECT&#xA;    bf.batch_id,&#xA;    r.supplementary_file_id,&#xA;    r.source_row_number,&#xA;    f.original_filename,&#xA;    r.payload::text AS payload_json,&#xA;    r.rejection_reason&#xA;FROM public.batch_supplementary_files AS bf&#xA;JOIN public.raw_timetable_data AS r USING (..." type="V_WString" />
+            <Field name="payload_json" size="8190" source="File: SELECT&#xA;    bf.batch_id,&#xA;    r.supplementary_file_id,&#xA;    r.source_row_number,&#xA;    f.original_filename,&#xA;    r.payload::text AS payload_json,&#xA;    r.rejection_reason&#xA;FROM public.batch_supplementary_files AS bf&#xA;JOIN public.raw_timetable_data AS r USING (..." type="V_WString" />
+            <Field name="rejection_reason" size="8190" source="File: SELECT&#xA;    bf.batch_id,&#xA;    r.supplementary_file_id,&#xA;    r.source_row_number,&#xA;    f.original_filename,&#xA;    r.payload::text AS payload_json,&#xA;    r.rejection_reason&#xA;FROM public.batch_supplementary_files AS bf&#xA;JOIN public.raw_timetable_data AS r USING (..." type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDynamicInput" />
+    </Node>
+    <Node ToolID="33">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.MacroInput.MacroInput">
+        <Position x="54" y="66" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <UseFileInput value="False" />
+          <Name>batch_id</Name>
+          <Abbrev />
+          <ShowFieldMap value="False" />
+          <Optional value="False" />
+          <TextInput>
+            <Configuration>
+              <NumRows value="1" />
+              <Fields>
+                <Field name="batch_id" />
+              </Fields>
+              <Data>
+                <r>
+                  <c>63</c>
+                </r>
+              </Data>
+            </Configuration>
+          </TextInput>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <AnnotationText>Input</AnnotationText>
+          <DefaultAnnotationText />
+          <Left value="True" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="TextInput:" type="Int32" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxMacroInput" />
+    </Node>
+    <Node ToolID="35">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.JSONParse.JSONParse">
+        <Position x="234" y="66" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <JSON_Field>payload_json</JSON_Field>
+          <IncludeInOutput value="False" />
+          <SingleField value="False" />
+          <Mode>MultiField</Mode>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="File: SELECT&#xA;    bf.batch_id,&#xA;    r.supplementary_file_id,&#xA;    r.source_row_number,&#xA;    f.original_filename,&#xA;    r.payload::text AS payload_json,&#xA;    r.rejection_reason&#xA;FROM public.batch_supplementary_files AS bf&#xA;JOIN public.raw_timetable_data AS r USING (..." type="Int64" />
+            <Field name="supplementary_file_id" source="File: SELECT&#xA;    bf.batch_id,&#xA;    r.supplementary_file_id,&#xA;    r.source_row_number,&#xA;    f.original_filename,&#xA;    r.payload::text AS payload_json,&#xA;    r.rejection_reason&#xA;FROM public.batch_supplementary_files AS bf&#xA;JOIN public.raw_timetable_data AS r USING (..." type="Int64" />
+            <Field name="source_row_number" source="File: SELECT&#xA;    bf.batch_id,&#xA;    r.supplementary_file_id,&#xA;    r.source_row_number,&#xA;    f.original_filename,&#xA;    r.payload::text AS payload_json,&#xA;    r.rejection_reason&#xA;FROM public.batch_supplementary_files AS bf&#xA;JOIN public.raw_timetable_data AS r USING (..." type="Int64" />
+            <Field name="original_filename" size="8190" source="File: SELECT&#xA;    bf.batch_id,&#xA;    r.supplementary_file_id,&#xA;    r.source_row_number,&#xA;    f.original_filename,&#xA;    r.payload::text AS payload_json,&#xA;    r.rejection_reason&#xA;FROM public.batch_supplementary_files AS bf&#xA;JOIN public.raw_timetable_data AS r USING (..." type="V_WString" />
+            <Field name="rejection_reason" size="8190" source="File: SELECT&#xA;    bf.batch_id,&#xA;    r.supplementary_file_id,&#xA;    r.source_row_number,&#xA;    f.original_filename,&#xA;    r.payload::text AS payload_json,&#xA;    r.rejection_reason&#xA;FROM public.batch_supplementary_files AS bf&#xA;JOIN public.raw_timetable_data AS r USING (..." type="V_WString" />
+            <Field name="JSON_Name" size="1073741823" source="JSON_Parse" type="V_WString" />
+            <Field name="JSON_ValueString" size="1073741823" source="JSON_Parse" type="V_WString" />
+            <Field name="JSON_ValueInt" source="JSON_Parse" type="Int64" />
+            <Field name="JSON_ValueFloat" source="JSON_Parse" type="Double" />
+            <Field name="JSON_ValueBool" source="JSON_Parse" type="Bool" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxJSONParse" />
+    </Node>
+    <Node ToolID="40">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+        <Position x="1554" y="66" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <FormulaFields>
+            <FormulaField expression="IF IsEmpty(Trim([subject_key])) THEN&#xA;    &quot;missing_subject_key&quot;&#xA;ELSEIF IsEmpty(Trim([academic_year])) OR IsEmpty(Trim([semester])) THEN&#xA;    &quot;invalid_semester_metadata&quot;&#xA;ELSEIF IsNull([start_time]) OR IsNull([end_time]) THEN&#xA;    &quot;invalid_session_time&quot;&#xA;ELSEIF [end_time] &lt;= [start_time] THEN&#xA;    &quot;end_not_after_start&quot;&#xA;ELSEIF IsEmpty(Trim([course_code])) != IsEmpty(Trim([course_type])) THEN&#xA;    &quot;incomplete_course_group&quot;&#xA;ELSE&#xA;    Null()&#xA;ENDIF" field="rejection_reason" size="1073741823" type="V_WString" enabled="true" />
+          </FormulaFields>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText>rejection_reason = IF IsEmpty(Trim([subject_key])) THEN
+    "missing_subject_key...</DefaultAnnotationText>
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="supplementary_file_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="source_row_number" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="filename" size="8190" source="CrossTab:Group:First:" type="V_WString" />
+            <Field name="day_of_week" size="1073741823" source="CrossTab:Header:JSON_Name:Hét napja:First:JSON_Parse" type="V_WString" />
+            <Field name="time" size="1073741823" source="CrossTab:Header:JSON_Name:Időpont:First:JSON_Parse" type="V_WString" />
+            <Field name="course_type" size="1073741823" source="CrossTab:Header:JSON_Name:Kurzus típus:First:JSON_Parse" type="V_WString" />
+            <Field name="course_code" size="1073741823" source="CrossTab:Header:JSON_Name:KurzusKód:First:JSON_Parse" type="V_WString" />
+            <Field name="date" size="1073741823" source="CrossTab:Header:JSON_Name:Nap:First:JSON_Parse" type="V_WString" />
+            <Field name="week_number" size="1073741823" source="CrossTab:Header:JSON_Name:Naptari hét sorszáma:First:JSON_Parse" type="V_WString" />
+            <Field name="instructor" size="1073741823" source="CrossTab:Header:JSON_Name:Oktató:First:JSON_Parse" type="V_WString" />
+            <Field name="neptun_code" size="1073741823" source="CrossTab:Header:JSON_Name:Oktató neptunkódja:First:JSON_Parse" type="V_WString" />
+            <Field name="classroom" size="1073741823" source="CrossTab:Header:JSON_Name:Terem:First:JSON_Parse" type="V_WString" />
+            <Field name="classroom_capacity" size="1073741823" source="CrossTab:Header:JSON_Name:Terem férőhley:First:JSON_Parse" type="V_WString" />
+            <Field name="subject_key" size="1073741823" source="CrossTab:Header:JSON_Name:Tárgykod:First:JSON_Parse" type="V_WString" />
+            <Field name="subject_name" size="1073741823" source="CrossTab:Header:JSON_Name:Tárgynév:First:JSON_Parse" type="V_WString" />
+            <Field name="duration" size="1073741823" source="CrossTab:Header:JSON_Name:Órahossz:First:JSON_Parse" type="V_WString" />
+            <Field name="timetable" size="1073741823" source="CrossTab:Header:JSON_Name:Órarend:First:JSON_Parse" type="V_WString" />
+            <Field name="timetable_code" size="1073741823" source="CrossTab:Header:JSON_Name:Órarend kódja:First:JSON_Parse" type="V_WString" />
+            <Field description="RegEx: Parsed from time" name="start_hour" size="255" source="RegEx: Parsed from time" type="V_String" />
+            <Field description="RegEx: Parsed from time" name="end_hour" size="255" source="RegEx: Parsed from time" type="V_String" />
+            <Field name="start_time_raw" size="1073741823" source="Formula: [date] + &quot; &quot; + [start_hour]" type="V_WString" />
+            <Field name="end_time_raw" size="1073741823" source="Formula: [date] + &quot; &quot; + [end_hour]" type="V_WString" />
+            <Field name="start_time" size="19" source="DateTime: To yyyy.MM.dd hh:mm" type="DateTime" />
+            <Field name="end_time" size="19" source="DateTime: To yyyy.MM.dd hh:mm" type="DateTime" />
+            <Field description="RegEx: Parsed from filename" name="year1" size="254" source="RegEx: Parsed from filename" type="V_WString" />
+            <Field description="RegEx: Parsed from filename" name="year2" size="254" source="RegEx: Parsed from filename" type="V_WString" />
+            <Field description="RegEx: Parsed from filename" name="semester" size="254" source="Formula: IF EqualStrings([semester], &quot;1&quot;)&#xA;THEN &quot;I.&quot; &#xA;ELSEIF EqualStrings([semester], &quot;2&quot;)&#xA;THEN &quot;II.&quot;&#xA;ELSE Null() ENDIF" type="V_WString" />
+            <Field description="RegEx: Parsed from timetable_code" name="edu" size="255" source="RegEx: Parsed from timetable_code" type="V_String" />
+            <Field description="RegEx: Parsed from edu" name="level" size="255" source="RegEx: Parsed from edu" type="V_String" />
+            <Field description="RegEx: Parsed from edu" name="language" size="255" source="RegEx: Parsed from edu" type="V_String" />
+            <Field description="RegEx: Parsed from edu" name="major" size="255" source="RegEx: Parsed from edu" type="V_String" />
+            <Field description="RegEx: Parsed from edu" name="class_raw" size="255" source="RegEx: Parsed from edu" type="V_String" />
+            <Field name="intended_year" size="1073741823" source="Formula: IF EqualStrings([class_raw], &quot;1&quot;) OR EqualStrings([class_raw], &quot;2&quot;)&#xA;THEN &quot;I.&quot;&#xA;&#xA;ELSEIF EqualStrings([class_raw], &quot;3&quot;) OR EqualStrings([class_raw], &quot;4&quot;)&#xA;THEN &quot;II.&quot;&#xA;&#xA;ELSEIF EqualStrings([class_raw], &quot;5&quot;) OR EqualStrings([class_raw], &quot;6&quot;)&#xA;THEN &quot;III.&quot;&#xA;..." type="V_WString" />
+            <Field name="intended_semester" size="1073741823" source="Formula: IF EqualStrings([class_raw], &quot;1&quot;) OR EqualStrings([class_raw], &quot;2&quot;) OR&#xA;EqualStrings([class_raw], &quot;3&quot;) OR EqualStrings([class_raw], &quot;4&quot;) OR&#xA;EqualStrings([class_raw], &quot;5&quot;) OR EqualStrings([class_raw], &quot;6&quot;) OR EqualStrings([class_raw], &quot;7&quot;)&#xA;THEN [cla..." type="V_WString" />
+            <Field name="academic_year" size="1073741823" source="Formula: IF !IsNull([year1]) and !IsNull([year2])&#xA;THEN [year1] + &quot;/&quot; + [year2] ELSE Null()&#xA;ENDIF" type="V_WString" />
+            <Field name="source_item_number" size="1073741823" source="Formula: 1" type="V_WString" />
+            <Field name="rejection_reason" size="1073741823" source="Formula: IF IsEmpty(Trim([subject_key])) THEN&#xA;    &quot;missing_subject_key&quot;&#xA;ELSEIF IsEmpty(Trim([academic_year])) OR IsEmpty(Trim([semester])) THEN&#xA;    &quot;invalid_semester_metadata&quot;&#xA;ELSEIF IsNull([start_time]) OR IsNull([end_time]) THEN&#xA;    &quot;invalid_session_time&quot;&#xA;ELSEIF [end_time] &lt;= [start_time] THEN&#xA;    &quot;end_not_after_start&quot;&#xA;ELSEIF IsEmpty(Trim([course_code])) != IsEmpty(Trim([course_type])) THEN&#xA;    &quot;incomplete_course_group&quot;&#xA;ELSE&#xA;    Null()&#xA;ENDIF" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+    </Node>
+    <Node ToolID="41">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
+        <Position x="1638" y="66" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Mode>Simple</Mode>
+          <Simple>
+            <Operator>IsNull</Operator>
+            <Field>rejection_reason</Field>
+            <Operands>
+              <IgnoreTimeInDateTime>True</IgnoreTimeInDateTime>
+              <DateType>fixed</DateType>
+              <PeriodDate>2026-11-10 06:23:43</PeriodDate>
+              <PeriodType>
+              </PeriodType>
+              <PeriodCount>0</PeriodCount>
+              <StartDate>2026-11-10 06:23:43</StartDate>
+              <EndDate>2026-11-10 06:23:43</EndDate>
+              <Operand>
+              </Operand>
+            </Operands>
+          </Simple>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText>IsNull([rejection_reason])</DefaultAnnotationText>
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="True">
+          <RecordInfo>
+            <Field name="batch_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="supplementary_file_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="source_row_number" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="filename" size="8190" source="CrossTab:Group:First:" type="V_WString" />
+            <Field name="day_of_week" size="1073741823" source="CrossTab:Header:JSON_Name:Hét napja:First:JSON_Parse" type="V_WString" />
+            <Field name="time" size="1073741823" source="CrossTab:Header:JSON_Name:Időpont:First:JSON_Parse" type="V_WString" />
+            <Field name="course_type" size="1073741823" source="CrossTab:Header:JSON_Name:Kurzus típus:First:JSON_Parse" type="V_WString" />
+            <Field name="course_code" size="1073741823" source="CrossTab:Header:JSON_Name:KurzusKód:First:JSON_Parse" type="V_WString" />
+            <Field name="date" size="1073741823" source="CrossTab:Header:JSON_Name:Nap:First:JSON_Parse" type="V_WString" />
+            <Field name="week_number" size="1073741823" source="CrossTab:Header:JSON_Name:Naptari hét sorszáma:First:JSON_Parse" type="V_WString" />
+            <Field name="instructor" size="1073741823" source="CrossTab:Header:JSON_Name:Oktató:First:JSON_Parse" type="V_WString" />
+            <Field name="neptun_code" size="1073741823" source="CrossTab:Header:JSON_Name:Oktató neptunkódja:First:JSON_Parse" type="V_WString" />
+            <Field name="classroom" size="1073741823" source="CrossTab:Header:JSON_Name:Terem:First:JSON_Parse" type="V_WString" />
+            <Field name="classroom_capacity" size="1073741823" source="CrossTab:Header:JSON_Name:Terem férőhley:First:JSON_Parse" type="V_WString" />
+            <Field name="subject_key" size="1073741823" source="CrossTab:Header:JSON_Name:Tárgykod:First:JSON_Parse" type="V_WString" />
+            <Field name="subject_name" size="1073741823" source="CrossTab:Header:JSON_Name:Tárgynév:First:JSON_Parse" type="V_WString" />
+            <Field name="duration" size="1073741823" source="CrossTab:Header:JSON_Name:Órahossz:First:JSON_Parse" type="V_WString" />
+            <Field name="timetable" size="1073741823" source="CrossTab:Header:JSON_Name:Órarend:First:JSON_Parse" type="V_WString" />
+            <Field name="timetable_code" size="1073741823" source="CrossTab:Header:JSON_Name:Órarend kódja:First:JSON_Parse" type="V_WString" />
+            <Field description="RegEx: Parsed from time" name="start_hour" size="255" source="RegEx: Parsed from time" type="V_String" />
+            <Field description="RegEx: Parsed from time" name="end_hour" size="255" source="RegEx: Parsed from time" type="V_String" />
+            <Field name="start_time_raw" size="1073741823" source="Formula: [date] + &quot; &quot; + [start_hour]" type="V_WString" />
+            <Field name="end_time_raw" size="1073741823" source="Formula: [date] + &quot; &quot; + [end_hour]" type="V_WString" />
+            <Field name="start_time" size="19" source="DateTime: To yyyy.MM.dd hh:mm" type="DateTime" />
+            <Field name="end_time" size="19" source="DateTime: To yyyy.MM.dd hh:mm" type="DateTime" />
+            <Field description="RegEx: Parsed from filename" name="year1" size="254" source="RegEx: Parsed from filename" type="V_WString" />
+            <Field description="RegEx: Parsed from filename" name="year2" size="254" source="RegEx: Parsed from filename" type="V_WString" />
+            <Field description="RegEx: Parsed from filename" name="semester" size="254" source="Formula: IF EqualStrings([semester], &quot;1&quot;)&#xA;THEN &quot;I.&quot; &#xA;ELSEIF EqualStrings([semester], &quot;2&quot;)&#xA;THEN &quot;II.&quot;&#xA;ELSE Null() ENDIF" type="V_WString" />
+            <Field description="RegEx: Parsed from timetable_code" name="edu" size="255" source="RegEx: Parsed from timetable_code" type="V_String" />
+            <Field description="RegEx: Parsed from edu" name="level" size="255" source="RegEx: Parsed from edu" type="V_String" />
+            <Field description="RegEx: Parsed from edu" name="language" size="255" source="RegEx: Parsed from edu" type="V_String" />
+            <Field description="RegEx: Parsed from edu" name="major" size="255" source="RegEx: Parsed from edu" type="V_String" />
+            <Field description="RegEx: Parsed from edu" name="class_raw" size="255" source="RegEx: Parsed from edu" type="V_String" />
+            <Field name="intended_year" size="1073741823" source="Formula: IF EqualStrings([class_raw], &quot;1&quot;) OR EqualStrings([class_raw], &quot;2&quot;)&#xA;THEN &quot;I.&quot;&#xA;&#xA;ELSEIF EqualStrings([class_raw], &quot;3&quot;) OR EqualStrings([class_raw], &quot;4&quot;)&#xA;THEN &quot;II.&quot;&#xA;&#xA;ELSEIF EqualStrings([class_raw], &quot;5&quot;) OR EqualStrings([class_raw], &quot;6&quot;)&#xA;THEN &quot;III.&quot;&#xA;..." type="V_WString" />
+            <Field name="intended_semester" size="1073741823" source="Formula: IF EqualStrings([class_raw], &quot;1&quot;) OR EqualStrings([class_raw], &quot;2&quot;) OR&#xA;EqualStrings([class_raw], &quot;3&quot;) OR EqualStrings([class_raw], &quot;4&quot;) OR&#xA;EqualStrings([class_raw], &quot;5&quot;) OR EqualStrings([class_raw], &quot;6&quot;) OR EqualStrings([class_raw], &quot;7&quot;)&#xA;THEN [cla..." type="V_WString" />
+            <Field name="academic_year" size="1073741823" source="Formula: IF !IsNull([year1]) and !IsNull([year2])&#xA;THEN [year1] + &quot;/&quot; + [year2] ELSE Null()&#xA;ENDIF" type="V_WString" />
+            <Field name="source_item_number" size="1073741823" source="Formula: 1" type="V_WString" />
+            <Field name="rejection_reason" size="1073741823" source="Formula: IF IsEmpty(Trim([subject_key])) THEN&#xA;    &quot;missing_subject_key&quot;&#xA;ELSEIF IsEmpty(Trim([academic_year])) OR IsEmpty(Trim([semester])) THEN&#xA;    &quot;invalid_semester_metadata&quot;&#xA;ELSEIF IsNull([start_time]) OR IsNull([end_time]) THEN&#xA;    &quot;invalid_session_time&quot;&#xA;ELSEIF [end_time] &lt;= [start_time] THEN&#xA;    &quot;end_not_after_start&quot;&#xA;ELSEIF IsEmpty(Trim([course_code])) != IsEmpty(Trim([course_type])) THEN&#xA;    &quot;incomplete_course_group&quot;&#xA;ELSE&#xA;    Null()&#xA;ENDIF" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+        <MetaInfo connection="False">
+          <RecordInfo>
+            <Field name="batch_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="supplementary_file_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="source_row_number" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="filename" size="8190" source="CrossTab:Group:First:" type="V_WString" />
+            <Field name="day_of_week" size="1073741823" source="CrossTab:Header:JSON_Name:Hét napja:First:JSON_Parse" type="V_WString" />
+            <Field name="time" size="1073741823" source="CrossTab:Header:JSON_Name:Időpont:First:JSON_Parse" type="V_WString" />
+            <Field name="course_type" size="1073741823" source="CrossTab:Header:JSON_Name:Kurzus típus:First:JSON_Parse" type="V_WString" />
+            <Field name="course_code" size="1073741823" source="CrossTab:Header:JSON_Name:KurzusKód:First:JSON_Parse" type="V_WString" />
+            <Field name="date" size="1073741823" source="CrossTab:Header:JSON_Name:Nap:First:JSON_Parse" type="V_WString" />
+            <Field name="week_number" size="1073741823" source="CrossTab:Header:JSON_Name:Naptari hét sorszáma:First:JSON_Parse" type="V_WString" />
+            <Field name="instructor" size="1073741823" source="CrossTab:Header:JSON_Name:Oktató:First:JSON_Parse" type="V_WString" />
+            <Field name="neptun_code" size="1073741823" source="CrossTab:Header:JSON_Name:Oktató neptunkódja:First:JSON_Parse" type="V_WString" />
+            <Field name="classroom" size="1073741823" source="CrossTab:Header:JSON_Name:Terem:First:JSON_Parse" type="V_WString" />
+            <Field name="classroom_capacity" size="1073741823" source="CrossTab:Header:JSON_Name:Terem férőhley:First:JSON_Parse" type="V_WString" />
+            <Field name="subject_key" size="1073741823" source="CrossTab:Header:JSON_Name:Tárgykod:First:JSON_Parse" type="V_WString" />
+            <Field name="subject_name" size="1073741823" source="CrossTab:Header:JSON_Name:Tárgynév:First:JSON_Parse" type="V_WString" />
+            <Field name="duration" size="1073741823" source="CrossTab:Header:JSON_Name:Órahossz:First:JSON_Parse" type="V_WString" />
+            <Field name="timetable" size="1073741823" source="CrossTab:Header:JSON_Name:Órarend:First:JSON_Parse" type="V_WString" />
+            <Field name="timetable_code" size="1073741823" source="CrossTab:Header:JSON_Name:Órarend kódja:First:JSON_Parse" type="V_WString" />
+            <Field description="RegEx: Parsed from time" name="start_hour" size="255" source="RegEx: Parsed from time" type="V_String" />
+            <Field description="RegEx: Parsed from time" name="end_hour" size="255" source="RegEx: Parsed from time" type="V_String" />
+            <Field name="start_time_raw" size="1073741823" source="Formula: [date] + &quot; &quot; + [start_hour]" type="V_WString" />
+            <Field name="end_time_raw" size="1073741823" source="Formula: [date] + &quot; &quot; + [end_hour]" type="V_WString" />
+            <Field name="start_time" size="19" source="DateTime: To yyyy.MM.dd hh:mm" type="DateTime" />
+            <Field name="end_time" size="19" source="DateTime: To yyyy.MM.dd hh:mm" type="DateTime" />
+            <Field description="RegEx: Parsed from filename" name="year1" size="254" source="RegEx: Parsed from filename" type="V_WString" />
+            <Field description="RegEx: Parsed from filename" name="year2" size="254" source="RegEx: Parsed from filename" type="V_WString" />
+            <Field description="RegEx: Parsed from filename" name="semester" size="254" source="Formula: IF EqualStrings([semester], &quot;1&quot;)&#xA;THEN &quot;I.&quot; &#xA;ELSEIF EqualStrings([semester], &quot;2&quot;)&#xA;THEN &quot;II.&quot;&#xA;ELSE Null() ENDIF" type="V_WString" />
+            <Field description="RegEx: Parsed from timetable_code" name="edu" size="255" source="RegEx: Parsed from timetable_code" type="V_String" />
+            <Field description="RegEx: Parsed from edu" name="level" size="255" source="RegEx: Parsed from edu" type="V_String" />
+            <Field description="RegEx: Parsed from edu" name="language" size="255" source="RegEx: Parsed from edu" type="V_String" />
+            <Field description="RegEx: Parsed from edu" name="major" size="255" source="RegEx: Parsed from edu" type="V_String" />
+            <Field description="RegEx: Parsed from edu" name="class_raw" size="255" source="RegEx: Parsed from edu" type="V_String" />
+            <Field name="intended_year" size="1073741823" source="Formula: IF EqualStrings([class_raw], &quot;1&quot;) OR EqualStrings([class_raw], &quot;2&quot;)&#xA;THEN &quot;I.&quot;&#xA;&#xA;ELSEIF EqualStrings([class_raw], &quot;3&quot;) OR EqualStrings([class_raw], &quot;4&quot;)&#xA;THEN &quot;II.&quot;&#xA;&#xA;ELSEIF EqualStrings([class_raw], &quot;5&quot;) OR EqualStrings([class_raw], &quot;6&quot;)&#xA;THEN &quot;III.&quot;&#xA;..." type="V_WString" />
+            <Field name="intended_semester" size="1073741823" source="Formula: IF EqualStrings([class_raw], &quot;1&quot;) OR EqualStrings([class_raw], &quot;2&quot;) OR&#xA;EqualStrings([class_raw], &quot;3&quot;) OR EqualStrings([class_raw], &quot;4&quot;) OR&#xA;EqualStrings([class_raw], &quot;5&quot;) OR EqualStrings([class_raw], &quot;6&quot;) OR EqualStrings([class_raw], &quot;7&quot;)&#xA;THEN [cla..." type="V_WString" />
+            <Field name="academic_year" size="1073741823" source="Formula: IF !IsNull([year1]) and !IsNull([year2])&#xA;THEN [year1] + &quot;/&quot; + [year2] ELSE Null()&#xA;ENDIF" type="V_WString" />
+            <Field name="source_item_number" size="1073741823" source="Formula: 1" type="V_WString" />
+            <Field name="rejection_reason" size="1073741823" source="Formula: IF IsEmpty(Trim([subject_key])) THEN&#xA;    &quot;missing_subject_key&quot;&#xA;ELSEIF IsEmpty(Trim([academic_year])) OR IsEmpty(Trim([semester])) THEN&#xA;    &quot;invalid_semester_metadata&quot;&#xA;ELSEIF IsNull([start_time]) OR IsNull([end_time]) THEN&#xA;    &quot;invalid_session_time&quot;&#xA;ELSEIF [end_time] &lt;= [start_time] THEN&#xA;    &quot;end_not_after_start&quot;&#xA;ELSEIF IsEmpty(Trim([course_code])) != IsEmpty(Trim([course_type])) THEN&#xA;    &quot;incomplete_course_group&quot;&#xA;ELSE&#xA;    Null()&#xA;ENDIF" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFilter" />
+    </Node>
+    <Node ToolID="42">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.MacroOutput.MacroOutput">
+        <Position x="2322" y="510" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Name>Output24</Name>
+          <Abbrev />
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <AnnotationText>Output</AnnotationText>
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxMacroOutput" />
+    </Node>
+    <Node ToolID="43">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
+        <Position x="1818" y="510" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <OrderChanged value="False" />
+          <CommaDecimal value="False" />
+          <SelectFields>
+            <SelectField field="batch_id" selected="True" />
+            <SelectField field="source_row_number" selected="True" />
+            <SelectField field="*Unknown" selected="False" />
+          </SelectFields>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="source_row_number" source="CrossTab:Group:First:" type="Int64" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
+    </Node>
+    <Node ToolID="44">
+      <GuiSettings Plugin="AlteryxSpatialPluginsGui.Summarize.Summarize">
+        <Position x="1914" y="582" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <SummarizeFields>
+            <SummarizeField field="batch_id" action="GroupBy" rename="batch_id" />
+            <SummarizeField field="source_row_number" action="Count" rename="raw_item_count" />
+          </SummarizeFields>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="Summarize: GroupBy - batch_id" type="Int64" />
+            <Field name="raw_item_count" source="Summarize: Count - batch_id" type="Int64" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxSpatialPluginsEngine.dll" EngineDllEntryPoint="AlteryxSummarize" />
+    </Node>
+    <Node ToolID="45">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
+        <Position x="1818" y="582" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <OrderChanged value="False" />
+          <CommaDecimal value="False" />
+          <SelectFields>
+            <SelectField field="batch_id" selected="True" />
+            <SelectField field="source_row_number" selected="True" />
+            <SelectField field="*Unknown" selected="False" />
+          </SelectFields>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="source_row_number" source="CrossTab:Group:First:" type="Int64" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
+    </Node>
+    <Node ToolID="46">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.JoinMultiple.JoinMultiple">
+        <Position x="2106" y="510" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <JoinByRecPos value="False" />
+          <JoinFields>
+            <JoinInfo connection="#1">
+              <Field field="batch_id" />
+            </JoinInfo>
+            <JoinInfo connection="#2">
+              <Field field="batch_id" />
+            </JoinInfo>
+            <JoinInfo connection="#3">
+              <Field field="batch_id" />
+            </JoinInfo>
+          </JoinFields>
+          <CartesianMode>Error</CartesianMode>
+          <OutputJoinOnly value="False" />
+          <SelectConfiguration>
+            <Configuration outputConnection="Output">
+              <OrderChanged value="False" />
+              <CommaDecimal value="False" />
+              <SelectFields>
+                <SelectField field="Input_#2_batch_id" selected="False" rename="Input_#2_batch_id" />
+                <SelectField field="Input_#3_batch_id" selected="False" rename="Input_#3_batch_id" />
+                <SelectField field="*Unknown" selected="True" />
+              </SelectFields>
+            </Configuration>
+          </SelectConfiguration>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="Summarize: GroupBy - batch_id" type="Int64" />
+            <Field name="raw_item_count" source="Summarize: Count - batch_id" type="Int64" />
+            <Field name="clean_item_count" source="Summarize: Count - batch_id" type="Int64" />
+            <Field name="rejected_row_count" source="Summarize: Count - batch_id" type="Int64" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxJoinMultiple" />
+    </Node>
+    <Node ToolID="47">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+        <Position x="2202" y="510" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <FormulaFields>
+            <FormulaField expression="IF IsNull([raw_item_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [raw_item_count]&#xA;ENDIF" field="raw_item_count" size="8" type="Int64" enabled="true" />
+            <FormulaField expression="IF IsNull([clean_item_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [clean_item_count]&#xA;ENDIF" field="clean_item_count" size="8" type="Int64" enabled="true" />
+            <FormulaField expression="IF IsNull([rejected_row_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [rejected_row_count]&#xA;ENDIF" field="rejected_row_count" size="8" type="Int64" enabled="true" />
+          </FormulaFields>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText>raw_item_count = IF IsNull([raw_item_count]) THEN
+    0
+ELSE
+    [raw_item_count...</DefaultAnnotationText>
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="Summarize: GroupBy - batch_id" type="Int64" />
+            <Field name="raw_item_count" source="Formula: IF IsNull([raw_item_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [raw_item_count]&#xA;ENDIF" type="Int64" />
+            <Field name="clean_item_count" source="Formula: IF IsNull([clean_item_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [clean_item_count]&#xA;ENDIF" type="Int64" />
+            <Field name="rejected_row_count" source="Formula: IF IsNull([rejected_row_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [rejected_row_count]&#xA;ENDIF" type="Int64" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+    </Node>
+    <Node ToolID="48">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
+        <Position x="1818" y="414" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <OrderChanged value="False" />
+          <CommaDecimal value="False" />
+          <SelectFields>
+            <SelectField field="batch_id" selected="True" />
+            <SelectField field="source_row_number" selected="True" />
+            <SelectField field="*Unknown" selected="False" />
+          </SelectFields>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="source_row_number" source="CrossTab:Group:First:" type="Int64" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
+    </Node>
+    <Node ToolID="49">
+      <GuiSettings Plugin="AlteryxSpatialPluginsGui.Summarize.Summarize">
+        <Position x="1914" y="414" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <SummarizeFields>
+            <SummarizeField field="batch_id" action="GroupBy" rename="batch_id" />
+            <SummarizeField field="source_row_number" action="Count" rename="clean_item_count" />
+          </SummarizeFields>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="Summarize: GroupBy - batch_id" type="Int64" />
+            <Field name="clean_item_count" source="Summarize: Count - batch_id" type="Int64" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxSpatialPluginsEngine.dll" EngineDllEntryPoint="AlteryxSummarize" />
+    </Node>
+    <Node ToolID="50">
+      <GuiSettings Plugin="AlteryxSpatialPluginsGui.Summarize.Summarize">
+        <Position x="1914" y="510" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <SummarizeFields>
+            <SummarizeField field="batch_id" action="GroupBy" rename="batch_id" />
+            <SummarizeField field="source_row_number" action="Count" rename="rejected_row_count" />
+          </SummarizeFields>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="Summarize: GroupBy - batch_id" type="Int64" />
+            <Field name="rejected_row_count" source="Summarize: Count - batch_id" type="Int64" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxSpatialPluginsEngine.dll" EngineDllEntryPoint="AlteryxSummarize" />
+    </Node>
+  </Nodes>
+  <Connections>
+    <Connection>
+      <Origin ToolID="16" Connection="Output" />
+      <Destination ToolID="17" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="16" Connection="Output" />
+      <Destination ToolID="45" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="17" Connection="Output" />
+      <Destination ToolID="18" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="18" Connection="Output" />
+      <Destination ToolID="19" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="19" Connection="Output" />
+      <Destination ToolID="21" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="22" Connection="Output" />
+      <Destination ToolID="23" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="22" Connection="Output" />
+      <Destination ToolID="48" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="21" Connection="Output" />
+      <Destination ToolID="24" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="24" Connection="Output" />
+      <Destination ToolID="25" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="25" Connection="Output" />
+      <Destination ToolID="26" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="26" Connection="Output" />
+      <Destination ToolID="27" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="27" Connection="Output" />
+      <Destination ToolID="40" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="31" Connection="Output" />
+      <Destination ToolID="16" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="34" Connection="Output" />
+      <Destination ToolID="35" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="33" Connection="Output" />
+      <Destination ToolID="34" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="35" Connection="Output" />
+      <Destination ToolID="31" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="40" Connection="Output" />
+      <Destination ToolID="41" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="41" Connection="True" />
+      <Destination ToolID="22" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="41" Connection="False" />
+      <Destination ToolID="43" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="43" Connection="Output" />
+      <Destination ToolID="50" Connection="Input" />
+    </Connection>
+    <Connection name="#1">
+      <Origin ToolID="44" Connection="Output" />
+      <Destination ToolID="46" Connection="Input" />
+    </Connection>
+    <Connection name="#2">
+      <Origin ToolID="49" Connection="Output" />
+      <Destination ToolID="46" Connection="Input" />
+    </Connection>
+    <Connection name="#3">
+      <Origin ToolID="50" Connection="Output" />
+      <Destination ToolID="46" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="45" Connection="Output" />
+      <Destination ToolID="44" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="46" Connection="Output" />
+      <Destination ToolID="47" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="47" Connection="Output" />
+      <Destination ToolID="42" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="48" Connection="Output" />
+      <Destination ToolID="49" Connection="Input" />
+    </Connection>
+  </Connections>
+  <Properties>
+    <Memory default="True" />
+    <GlobalRecordLimit value="0" />
+    <TempFiles default="True" />
+    <Annotation on="True" includeToolName="False" />
+    <ConvErrorLimit value="10" />
+    <ConvErrorLimit_Stop value="False" />
+    <CancelOnError value="False" />
+    <DisableBrowse value="False" />
+    <EnablePerformanceProfiling value="False" />
+    <RunWithE2 value="True" />
+    <DefaultTZ value="Local" />
+    <PredictiveToolsCodePage value="1252" />
+    <DisableAllOutput value="False" />
+    <ShowAllMacroMessages value="False" />
+    <ShowConnectionStatusIsOn value="True" />
+    <ShowConnectionStatusOnlyWhenRunning value="True" />
+    <ZoomLevel value="0" />
+    <LayoutType>Horizontal</LayoutType>
+    <IsTemplate value="False" />
+    <Constants>
+      <Constant>
+        <Namespace>Question</Namespace>
+        <Name>Macro Output (42)</Name>
+        <Value />
+        <IsNumeric value="False" />
+      </Constant>
+    </Constants>
+    <MetaInfo>
+      <NameIsFileName value="True" />
+      <Name>clean_timetable</Name>
+      <Description />
+      <RootToolName />
+      <ToolVersion />
+      <ToolInDb value="False" />
+      <CategoryName />
+      <SearchTags />
+      <Author />
+      <Company />
+      <Copyright />
+      <DescriptionLink actual="" displayed="" />
+      <Example>
+        <Description />
+        <File />
+      </Example>
+      <WorkflowId value="c411ebbe-fed1-42c8-9ac1-44dd1e8ac9fc" />
+      <Telemetry>
+        <PreviousWorkflowId value="93bbcd3e-1239-4ef6-b6b5-394c16a9a161" />
+        <OriginWorkflowId value="d6896478-d010-4a12-95b7-9faecaf7ee5d" />
+      </Telemetry>
+      <PlatformWorkflowId value="" />
+    </MetaInfo>
+    <Events>
+      <Enabled value="False" />
+    </Events>
+    <RuntimeProperties>
+      <Actions />
+      <Questions>
+        <Question>
+          <Type>Tab</Type>
+          <Description>Questions</Description>
+          <Name>Tab (32)</Name>
+          <ToolId value="32" />
+          <Questions>
+            <Question>
+              <Type>MacroInput</Type>
+              <Description>Macro Input (33)</Description>
+              <Name>Macro Input (33)</Name>
+              <ToolId value="33" />
+            </Question>
+            <Question>
+              <Type>MacroOutput</Type>
+              <Description>Macro Output (24)</Description>
+              <Name>Macro Output (42)</Name>
+              <ToolId value="42" />
+            </Question>
+          </Questions>
+        </Question>
+      </Questions>
+      <ModuleType>Macro</ModuleType>
+      <MacroCustomHelp value="False" />
+      <MacroDynamicOutputFields value="False" />
+      <MacroImageStd value="0" />
+      <MacroInputs />
+      <MacroOutputs />
+      <BatchMacro>
+        <OutputMode>AllSame</OutputMode>
+        <ControlParams />
+      </BatchMacro>
+      <Wiz_CustomHelp value="False" />
+      <Wiz_CustomGraphic value="False" />
+      <Wiz_ShowOutput value="True" />
+      <Wiz_OpenOutputTools>
+        <Tool ToolId="23" Selected="True" />
+        <Tool ToolId="33" Selected="True" />
+        <Tool ToolId="42" Selected="True" />
+      </Wiz_OpenOutputTools>
+      <Wiz_OutputMessage />
+      <Wiz_NoOutputFilesMessage />
+      <Wiz_ChainRunWizard />
+    </RuntimeProperties>
+  </Properties>
+</AlteryxDocument>

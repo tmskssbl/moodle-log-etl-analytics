@@ -6,3 +6,5 @@
 /Scripts/.venv
 sql/legacy
 /backlog/
+/Tableau Workbooks
+/sql/migrations

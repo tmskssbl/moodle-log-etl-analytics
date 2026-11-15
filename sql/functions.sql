@@ -1,4 +1,88 @@
 --
+-- Name: claim_moodle_batch(bigint); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.claim_moodle_batch(p_source_file_id bigint) RETURNS bigint
+    LANGUAGE plpgsql
+    AS $$
+DECLARE
+    v_batch_id bigint;
+BEGIN
+    -- Serialize claims for the same file, including retries after a failure.
+    PERFORM 1
+    FROM public.raw_source_files AS f
+    WHERE f.source_file_id = p_source_file_id
+      AND f.ingestion_status = 'completed'
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Source file % does not exist or raw ingestion is incomplete', p_source_file_id
+            USING ERRCODE = '22023';
+    END IF;
+
+    IF EXISTS (
+        SELECT 1
+        FROM public.batch_source_files AS link
+        JOIN public.batches AS b ON b.batch_id = link.batch_id
+        WHERE link.source_file_id = p_source_file_id
+          AND b.status IN ('created', 'loading', 'processing', 'completed')
+    ) THEN
+        RETURN NULL;
+    END IF;
+
+    SELECT created_batch_id INTO STRICT v_batch_id
+    FROM public.create_batch(p_source_file_id);
+
+    RETURN v_batch_id;
+END;
+$$;
+
+
+--
+-- Name: claim_supplementary_batch(bigint); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.claim_supplementary_batch(p_supplementary_file_id bigint) RETURNS bigint
+    LANGUAGE plpgsql
+    AS $$
+DECLARE
+    v_clean_count integer;
+    v_batch_id bigint;
+BEGIN
+    -- Serialize processing claims for a staged file.
+    SELECT f.clean_output_row_count
+    INTO v_clean_count
+    FROM public.supplementary_source_files AS f
+    WHERE f.supplementary_file_id = p_supplementary_file_id
+      AND f.ingestion_status = 'completed'
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Supplementary file % does not exist or raw staging is incomplete',
+            p_supplementary_file_id USING ERRCODE = '22023';
+    END IF;
+
+    IF v_clean_count IS NOT NULL OR EXISTS (
+        SELECT 1
+        FROM public.batch_supplementary_files AS link
+        JOIN public.batches AS b ON b.batch_id = link.batch_id
+        WHERE link.supplementary_file_id = p_supplementary_file_id
+          AND b.status IN ('created', 'loading', 'processing', 'completed')
+    ) THEN
+        RETURN NULL;
+    END IF;
+
+    v_batch_id := public.create_batch();
+
+    INSERT INTO public.batch_supplementary_files (batch_id, supplementary_file_id)
+    VALUES (v_batch_id, p_supplementary_file_id);
+
+    RETURN v_batch_id;
+END;
+$$;
+
+
+--
 -- Name: complete_batch(bigint); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -114,88 +198,6 @@ $$;
 
 
 --
--- Claim one Moodle processing attempt after raw ingestion completes.
---
-CREATE FUNCTION public.claim_moodle_batch(p_source_file_id bigint) RETURNS bigint
-    LANGUAGE plpgsql
-    AS $$
-DECLARE
-    v_batch_id bigint;
-BEGIN
-    -- Serialize claims for the same file, including retries after a failure.
-    PERFORM 1
-    FROM public.raw_source_files AS f
-    WHERE f.source_file_id = p_source_file_id
-      AND f.ingestion_status = 'completed'
-    FOR UPDATE;
-
-    IF NOT FOUND THEN
-        RAISE EXCEPTION 'Source file % does not exist or raw ingestion is incomplete', p_source_file_id
-            USING ERRCODE = '22023';
-    END IF;
-
-    IF EXISTS (
-        SELECT 1
-        FROM public.batch_source_files AS link
-        JOIN public.batches AS b ON b.batch_id = link.batch_id
-        WHERE link.source_file_id = p_source_file_id
-          AND b.status IN ('created', 'loading', 'processing', 'completed')
-    ) THEN
-        RETURN NULL;
-    END IF;
-
-    SELECT created_batch_id INTO STRICT v_batch_id
-    FROM public.create_batch(p_source_file_id);
-
-    RETURN v_batch_id;
-END;
-$$;
-
-
---
--- Claim a processing batch for an already-staged supplementary file.
---
-CREATE FUNCTION public.claim_supplementary_batch(p_supplementary_file_id bigint) RETURNS bigint
-    LANGUAGE plpgsql
-    AS $$
-DECLARE
-    v_clean_count integer;
-    v_batch_id bigint;
-BEGIN
-    -- Serialize processing claims for a staged file.
-    SELECT f.clean_output_row_count
-    INTO v_clean_count
-    FROM public.supplementary_source_files AS f
-    WHERE f.supplementary_file_id = p_supplementary_file_id
-      AND f.ingestion_status = 'completed'
-    FOR UPDATE;
-
-    IF NOT FOUND THEN
-        RAISE EXCEPTION 'Supplementary file % does not exist or raw staging is incomplete',
-            p_supplementary_file_id USING ERRCODE = '22023';
-    END IF;
-
-    IF v_clean_count IS NOT NULL OR EXISTS (
-        SELECT 1
-        FROM public.batch_supplementary_files AS link
-        JOIN public.batches AS b ON b.batch_id = link.batch_id
-        WHERE link.supplementary_file_id = p_supplementary_file_id
-          AND b.status IN ('created', 'loading', 'processing', 'completed')
-    ) THEN
-        RETURN NULL;
-    END IF;
-
-    v_batch_id := public.create_batch();
-
-    INSERT INTO public.batch_supplementary_files (batch_id, supplementary_file_id)
-    VALUES (v_batch_id, p_supplementary_file_id);
-
-    RETURN v_batch_id;
-END;
-$$;
-
-
---
 -- Name: fail_batch(bigint, text, text, text, text, text, text); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -232,8 +234,14 @@ CREATE FUNCTION public.run_schema_load(p_batch_id bigint) RETURNS bigint
     LANGUAGE plpgsql
     AS $$
 BEGIN
-    CALL public.load_schema(p_batch_id);
-    RETURN p_batch_id;
+    CALL public.load_warehouse(p_batch_id);
+    RETURN (
+        SELECT batch_id
+        FROM public.batches
+        WHERE batch_id = p_batch_id
+          AND status = 'processing'
+          AND current_step = 'warehouse_loaded'
+    );
 END;
 $$;
 
@@ -311,5 +319,269 @@ BEGIN
     WHERE batch_id = p_batch_id;
 
     RETURN p_batch_id;
+END;
+$$;
+
+
+
+
+CREATE FUNCTION public.reconcile_supplementary_batch(p_batch_id bigint)
+RETURNS TABLE (
+    batch_id bigint,
+    source_type text,
+    expected_rows bigint,
+    matched_rows bigint,
+    missing_rows bigint,
+    passed boolean
+)
+LANGUAGE plpgsql
+STABLE
+AS $$
+DECLARE
+    v_source_type text;
+    v_expected bigint;
+    v_matched bigint;
+BEGIN
+    SELECT f.source_type INTO STRICT v_source_type
+    FROM public.batch_supplementary_files b
+    JOIN public.supplementary_source_files f USING (supplementary_file_id)
+    WHERE b.batch_id = p_batch_id;
+
+    CASE v_source_type
+    WHEN 'participants' THEN
+        SELECT COUNT(*), COUNT(*) FILTER (WHERE EXISTS (
+            SELECT 1
+            FROM public.dim_user u
+            JOIN public.enrollments e ON e.user_id = u.user_id
+            JOIN public.courses c ON c.course_id = e.course_id
+            WHERE u.neptun_code = p.neptun_code
+              AND c.internal_course_id = p.internal_course_id
+              AND e.role_id = 5
+              AND e.is_currently_enrolled
+              AND (
+                  (NULLIF(BTRIM(p.course_code), '') IS NULL
+                   AND NULLIF(BTRIM(p.course_type), '') IS NULL)
+                  OR EXISTS (
+                      SELECT 1
+                      FROM public.enrollment_groups eg
+                      JOIN public.course_groups cg USING (course_group_id)
+                      WHERE eg.enrollment_id = e.enrollment_id
+                        AND cg.course_id = c.course_id
+                        AND cg.course_code = p.course_code
+                        AND cg.course_type = p.course_type
+                  )
+              )
+        ))
+        INTO v_expected, v_matched
+        FROM public.clean_participants_data p
+        WHERE p.batch_id = p_batch_id;
+
+    WHEN 'results' THEN
+        WITH expected AS (
+SELECT DISTINCT
+        crd.clean_result_id,
+        resolved_course.course_id,
+        du.user_id,
+        crd.value,
+        crd.type,
+        crd.date
+    FROM public.clean_results_data crd
+
+    JOIN public.dim_user du
+        ON du.neptun_code = crd.neptun_code
+
+    JOIN public.dim_semester dse
+        ON dse.academic_year = crd.academic_year
+       AND dse.semester = crd.semester
+
+    JOIN LATERAL (
+        SELECT MIN(co.course_id) AS course_id
+        FROM public.courses co
+        JOIN public.subjects s
+            ON s.subject_id = co.subject_id
+        WHERE s.subject_key = crd.subject_key
+          AND co.semester_id = dse.semester_id
+          AND (
+              -- Accept a single subjectâ€“semester course.
+              (
+                  SELECT COUNT(*)
+                  FROM public.courses candidate
+                  JOIN public.subjects candidate_subject
+                      ON candidate_subject.subject_id =
+                         candidate.subject_id
+                  WHERE candidate_subject.subject_key = crd.subject_key
+                    AND candidate.semester_id = dse.semester_id
+              ) = 1
+
+              -- Otherwise narrow candidates by student enrollment.
+              OR EXISTS (
+                  SELECT 1
+                  FROM public.enrollments en
+                  WHERE en.course_id = co.course_id
+                    AND en.user_id = du.user_id
+              )
+          )
+        HAVING COUNT(*) = 1
+    ) resolved_course ON true
+    WHERE crd.batch_id = p_batch_id
+        ), expected_counts AS (
+            SELECT course_id, user_id, value, type, date, COUNT(*) AS needed
+            FROM expected
+            GROUP BY course_id, user_id, value, type, date
+        )
+        SELECT
+            (SELECT COUNT(*) FROM public.clean_results_data cr
+             WHERE cr.batch_id = p_batch_id),
+            COALESCE(SUM(LEAST(x.needed, w.available)), 0)
+        INTO v_expected, v_matched
+        FROM expected_counts x
+        CROSS JOIN LATERAL (
+            SELECT COUNT(*) AS available
+            FROM public.results w
+            WHERE w.course_id = x.course_id
+              AND w.user_id = x.user_id
+              AND w.value IS NOT DISTINCT FROM x.value
+              AND w.type IS NOT DISTINCT FROM x.type
+              AND w.date IS NOT DISTINCT FROM x.date
+        ) w;
+
+    WHEN 'timetable' THEN
+        WITH class_occurrences AS (SELECT
+            MIN(ctd.clean_timetable_id) AS clean_timetable_id,
+            ctd.academic_year,
+            ctd.semester,
+            ctd.subject_key,
+            ctd.subject_name,
+            ctd.course_code,
+            ctd.course_type,
+            ctd.start_time,
+            ctd.end_time,
+            ctd.classroom,
+
+            MAX(ctd.week_number) AS week_number,
+            MAX(ctd.day_of_week) AS day_of_week,
+            MAX(ctd.duration) AS duration,
+            MAX(ctd.classroom_capacity) AS classroom_capacity,
+
+            STRING_AGG(
+                DISTINCT ctd.instructor,
+                '; ' ORDER BY ctd.instructor
+            ) AS instructor,
+
+            STRING_AGG(
+                DISTINCT ctd.neptun_code,
+                '; ' ORDER BY ctd.neptun_code
+            ) AS neptun_code
+
+        FROM public.clean_timetable_data ctd
+        WHERE ctd.batch_id = p_batch_id
+        GROUP BY
+            ctd.academic_year,
+            ctd.semester,
+            ctd.subject_key,
+            ctd.subject_name,
+            ctd.course_code,
+            ctd.course_type,
+            ctd.start_time,
+            ctd.end_time,
+            ctd.classroom
+    ),
+    expected AS (
+    SELECT
+        ctd.clean_timetable_id,
+        resolved_course.course_id,
+        resolved_group.course_group_id,
+        ctd.start_time,
+        ctd.end_time,
+        ctd.week_number,
+        ctd.day_of_week,
+        ctd.duration,
+        ctd.instructor,
+        ctd.neptun_code,
+        ctd.classroom,
+        ctd.classroom_capacity
+
+    FROM class_occurrences ctd
+
+    JOIN public.dim_semester dse
+        ON dse.academic_year = ctd.academic_year
+       AND dse.semester = ctd.semester
+
+    JOIN public.subjects s
+        ON s.subject_key = ctd.subject_key
+       AND s.subject_name = ctd.subject_name
+
+    -- Accept the only course, or narrow candidates by group data.
+    JOIN LATERAL (
+        SELECT MIN(co.course_id) AS course_id
+        FROM public.courses co
+        WHERE co.subject_id = s.subject_id
+          AND co.semester_id = dse.semester_id
+          AND (
+              (
+                  SELECT COUNT(*)
+                  FROM public.courses candidate
+                  WHERE candidate.subject_id = s.subject_id
+                    AND candidate.semester_id = dse.semester_id
+              ) = 1
+
+              OR EXISTS (
+                  SELECT 1
+                  FROM public.course_groups cg
+                  WHERE cg.course_id = co.course_id
+                    AND cg.course_code = ctd.course_code
+                    AND cg.course_type = ctd.course_type
+              )
+          )
+        HAVING COUNT(*) = 1
+    ) resolved_course ON true
+
+    -- Retain classes with missing or ambiguous groups.
+    LEFT JOIN LATERAL (
+        SELECT MIN(cg.course_group_id) AS course_group_id
+        FROM public.course_groups cg
+        WHERE cg.course_id = resolved_course.course_id
+          AND cg.course_code = ctd.course_code
+          AND cg.course_type = ctd.course_type
+        HAVING COUNT(*) = 1
+    ) resolved_group ON true
+    )
+        SELECT
+            (SELECT COUNT(*) FROM class_occurrences),
+            COUNT(DISTINCT x.clean_timetable_id)
+        INTO v_expected, v_matched
+        FROM expected x
+        JOIN public.timetable w
+          ON w.clean_timetable_id = x.clean_timetable_id
+         AND w.course_id = x.course_id
+         AND w.course_group_id IS NOT DISTINCT FROM x.course_group_id
+         AND w.start_time IS NOT DISTINCT FROM x.start_time
+         AND w.end_time IS NOT DISTINCT FROM x.end_time;
+
+    ELSE
+        RAISE EXCEPTION 'Unsupported supplementary source type: %', v_source_type;
+    END CASE;
+
+    RETURN QUERY SELECT p_batch_id, v_source_type, v_expected, v_matched,
+                        v_expected - v_matched, v_expected = v_matched;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.refresh_class_timing_views()
+RETURNS integer
+LANGUAGE plpgsql
+SET search_path = pg_catalog, public
+AS $$
+BEGIN
+    REFRESH MATERIALIZED VIEW public.mv_student_class_scope;
+    ANALYZE public.mv_student_class_scope;
+
+    REFRESH MATERIALIZED VIEW public.mv_event_class_timing;
+    ANALYZE public.mv_event_class_timing;
+
+    REFRESH MATERIALIZED VIEW public.mv_student_course_class_activity;
+    ANALYZE public.mv_student_course_class_activity;
+
+    RETURN 1;
 END;
 $$;

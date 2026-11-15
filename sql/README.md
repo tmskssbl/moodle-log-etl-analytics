@@ -14,7 +14,7 @@ psql -X --single-transaction -v ON_ERROR_STOP=1 -d your_database -f sql/setup.sq
 ```
 
 `setup.sql` loads session settings, tables, functions, procedures, constraints,
-indexes, and analytical views in that order. The session disables routine body checking during
+analytical views (including materialized views), and indexes in that order. The session disables routine body checking during
 creation, as the original dump does, to allow references between routines.
 The setup creates objects once; it is not an upgrade script or safe to rerun
 against an existing schema. No data or reference-data seeds are included.

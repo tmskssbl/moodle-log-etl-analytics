@@ -5,5 +5,5 @@
 \ir functions.sql
 \ir procedures.sql
 \ir constraints.sql
-\ir indexes.sql
 \ir views.sql
+\ir indexes.sql

@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict ycs13zFD9fvT6dfurIn3ghdvcEIefpRSINz9JBGwoa1xVUsNivX7gcpzU45sKTH
+\restrict Zb9m0mjyfkk7ozPccSMiPmbjcSurTXb0DApMmMeid7tyRLT0ClfUbEgYfaANAsR
 
 -- Dumped from database version 18.3
 -- Dumped by pg_dump version 18.3
@@ -29,7 +29,7 @@ CREATE PROCEDURE public.add_to_dim_component(IN p_batch_id bigint)
 	BEGIN
 		INSERT INTO dim_component (component) 
 			SELECT DISTINCT component 
-			FROM clean_data 
+			FROM clean_logs_data 
 			WHERE batch_id = p_batch_id 
 			AND component IS NOT NULL
 		ON CONFLICT DO NOTHING;
@@ -47,7 +47,7 @@ CREATE PROCEDURE public.add_to_dim_event_name(IN p_batch_id bigint)
 	BEGIN		
 		INSERT INTO dim_event_name (event_name) 
 			SELECT DISTINCT event_name 
-			FROM clean_data 
+			FROM clean_logs_data 
 			WHERE batch_id = p_batch_id 
 		ON CONFLICT DO NOTHING;
 	END;
@@ -70,7 +70,7 @@ CREATE PROCEDURE public.add_to_dim_ip_address(IN p_batch_id bigint)
 					WHEN ip_origin = 'internal' THEN TRUE 
 					ELSE FALSE 
 				END 
-			FROM clean_data 
+			FROM clean_logs_data 
 			WHERE batch_id = p_batch_id 
 				AND ip_address_ref IS NOT NULL 
 		ON CONFLICT DO NOTHING; 	END;
@@ -87,7 +87,7 @@ CREATE PROCEDURE public.add_to_dim_origin(IN p_batch_id bigint)
 	BEGIN		
 		INSERT INTO dim_origin (origin) 
 			SELECT DISTINCT origin 
-			FROM clean_data 
+			FROM clean_logs_data 
 			WHERE batch_id = p_batch_id 
 				AND ip_address_ref IS NOT NULL 
 		ON CONFLICT DO NOTHING; 	
@@ -171,7 +171,7 @@ BEGIN
             WHEN '25262' THEN '2026-05-16 23:59:59 Europe/Budapest'::timestamptz
         END AS end_date
 
-    FROM public.clean_data cd
+    FROM public.clean_logs_data cd
     JOIN public.raw_source_files rsf
         ON rsf.source_file_id = cd.source_file_id
 
@@ -207,7 +207,7 @@ BEGIN
         cd.target_type,
         cd.target_name,
         c.course_id
-    FROM public.clean_data cd
+    FROM public.clean_logs_data cd
     JOIN public.subjects s
         ON s.subject_name = cd.subject_name
 		AND s.subject_key = cd.subject_key
@@ -251,7 +251,7 @@ BEGIN
         SELECT
             username_ref,
             internal_user_id
-        FROM public.clean_data
+        FROM public.clean_logs_data
         WHERE batch_id = p_batch_id
 
         UNION
@@ -259,7 +259,7 @@ BEGIN
         SELECT
             affected_username_ref,
             internal_aff_user_id
-        FROM public.clean_data
+        FROM public.clean_logs_data
         WHERE batch_id = p_batch_id
     ),
 
@@ -325,7 +325,7 @@ BEGIN
                 FROM 'assigned the role with id ''([0-9]+)'''
             )::integer AS role_id
 
-        FROM public.clean_data AS dc
+        FROM public.clean_logs_data AS dc
         WHERE dc.batch_id = p_batch_id
           AND dc.event_name = 'Role assigned'
           AND dc.description IS NOT NULL
@@ -435,6 +435,90 @@ BEGIN
 	      WHERE existing.neptun_code = p.neptun_code
 	 );
 
+END;
+$$;
+
+
+--
+-- Name: claim_moodle_batch(bigint); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.claim_moodle_batch(p_source_file_id bigint) RETURNS bigint
+    LANGUAGE plpgsql
+    AS $$
+DECLARE
+    v_batch_id bigint;
+BEGIN
+    -- Serialize claims for the same file, including retries after a failure.
+    PERFORM 1
+    FROM public.raw_source_files AS f
+    WHERE f.source_file_id = p_source_file_id
+      AND f.ingestion_status = 'completed'
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Source file % does not exist or raw ingestion is incomplete', p_source_file_id
+            USING ERRCODE = '22023';
+    END IF;
+
+    IF EXISTS (
+        SELECT 1
+        FROM public.batch_source_files AS link
+        JOIN public.batches AS b ON b.batch_id = link.batch_id
+        WHERE link.source_file_id = p_source_file_id
+          AND b.status IN ('created', 'loading', 'processing', 'completed')
+    ) THEN
+        RETURN NULL;
+    END IF;
+
+    SELECT created_batch_id INTO STRICT v_batch_id
+    FROM public.create_batch(p_source_file_id);
+
+    RETURN v_batch_id;
+END;
+$$;
+
+
+--
+-- Name: claim_supplementary_batch(bigint); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.claim_supplementary_batch(p_supplementary_file_id bigint) RETURNS bigint
+    LANGUAGE plpgsql
+    AS $$
+DECLARE
+    v_clean_count integer;
+    v_batch_id bigint;
+BEGIN
+    -- Serialize processing claims for a staged file.
+    SELECT f.clean_output_row_count
+    INTO v_clean_count
+    FROM public.supplementary_source_files AS f
+    WHERE f.supplementary_file_id = p_supplementary_file_id
+      AND f.ingestion_status = 'completed'
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Supplementary file % does not exist or raw staging is incomplete',
+            p_supplementary_file_id USING ERRCODE = '22023';
+    END IF;
+
+    IF v_clean_count IS NOT NULL OR EXISTS (
+        SELECT 1
+        FROM public.batch_supplementary_files AS link
+        JOIN public.batches AS b ON b.batch_id = link.batch_id
+        WHERE link.supplementary_file_id = p_supplementary_file_id
+          AND b.status IN ('created', 'loading', 'processing', 'completed')
+    ) THEN
+        RETURN NULL;
+    END IF;
+
+    v_batch_id := public.create_batch();
+
+    INSERT INTO public.batch_supplementary_files (batch_id, supplementary_file_id)
+    VALUES (v_batch_id, p_supplementary_file_id);
+
+    RETURN v_batch_id;
 END;
 $$;
 
@@ -725,6 +809,19 @@ $$;
 
 
 --
+-- Name: create_batch(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.create_batch() RETURNS bigint
+    LANGUAGE sql
+    AS $$
+    INSERT INTO public.batches (status, current_step, load_started_at, updated_at)
+    VALUES ('created', 'batch_created', clock_timestamp(), clock_timestamp())
+    RETURNING batch_id;
+$$;
+
+
+--
 -- Name: create_batch(bigint); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -761,25 +858,10 @@ BEGIN
                 ERRCODE = '22023';
     END IF;
 
-    -- Create a new ETL processing batch.
-    INSERT INTO public.batches (
-        source_file_id,
-        source_file,
-        status,
-        current_step,
-        load_started_at,
-        updated_at
-    )
-    VALUES (
-        p_source_file_id,
-        v_source_file,
-        'created',
-        'batch_created',
-        clock_timestamp(),
-        clock_timestamp()
-    )
-    RETURNING batch_id
-    INTO v_batch_id;
+    v_batch_id := public.create_batch();
+
+    INSERT INTO public.batch_source_files (batch_id, source_file_id)
+    VALUES (v_batch_id, p_source_file_id);
 
     RETURN QUERY
     SELECT
@@ -807,22 +889,7 @@ BEGIN
                 ERRCODE = '22023';
     END IF;
 
-    INSERT INTO public.batches (
-        source_file,
-        status,
-        current_step,
-        load_started_at,
-        updated_at
-    )
-    VALUES (
-        p_source_file,
-        'created',
-        'batch_created',
-        clock_timestamp(),
-        clock_timestamp()
-    )
-    RETURNING batch_id
-    INTO v_batch_id;
+    v_batch_id := public.create_batch();
 
     RETURN QUERY
     SELECT
@@ -906,7 +973,7 @@ BEGIN
         ds.subject_id,
         dse.semester_id,
 		dc.internal_course_id
-    FROM public.clean_data dc
+    FROM public.clean_logs_data dc
     JOIN public.subjects ds
         ON ds.subject_name = dc.subject_name
 		AND ds.subject_key = dc.subject_key
@@ -1061,7 +1128,7 @@ BEGIN
                 )::integer
             END AS assigned_role_id
 
-        FROM public.clean_data cd
+        FROM public.clean_logs_data cd
 
         JOIN public.dim_semester dse
             ON dse.source_file_id = cd.source_file_id
@@ -1265,7 +1332,7 @@ BEGIN
                 ELSE cd.internal_aff_user_id
             END AS resolved_internal_aff_user_id
 
-        FROM public.clean_data cd
+        FROM public.clean_logs_data cd
         WHERE cd.batch_id = p_batch_id
     )
 
@@ -1535,7 +1602,7 @@ BEGIN
         p_batch_id,
         (
             SELECT COUNT(*)
-            FROM public.clean_data
+            FROM public.clean_logs_data
             WHERE batch_id = p_batch_id
         );
 
@@ -1766,7 +1833,7 @@ BEGIN
     )
 	WITH unique_subjects AS (
     	SELECT DISTINCT subject_name, subject_key
-    	FROM public.clean_data
+    	FROM public.clean_logs_data
     	WHERE batch_id = p_batch_id
 	),
 	timetable AS (
@@ -1833,6 +1900,46 @@ BEGIN
         classroom,
         classroom_capacity
     )
+    WITH class_occurrences AS (
+        SELECT
+            MIN(ctd.clean_timetable_id) AS clean_timetable_id,
+            ctd.academic_year,
+            ctd.semester,
+            ctd.subject_key,
+            ctd.subject_name,
+            ctd.course_code,
+            ctd.course_type,
+            ctd.start_time,
+            ctd.end_time,
+            ctd.classroom,
+
+            MAX(ctd.week_number) AS week_number,
+            MAX(ctd.day_of_week) AS day_of_week,
+            MAX(ctd.duration) AS duration,
+            MAX(ctd.classroom_capacity) AS classroom_capacity,
+
+            STRING_AGG(
+                DISTINCT ctd.instructor,
+                '; ' ORDER BY ctd.instructor
+            ) AS instructor,
+
+            STRING_AGG(
+                DISTINCT ctd.neptun_code,
+                '; ' ORDER BY ctd.neptun_code
+            ) AS neptun_code
+
+        FROM public.clean_timetable_data ctd
+        GROUP BY
+            ctd.academic_year,
+            ctd.semester,
+            ctd.subject_key,
+            ctd.subject_name,
+            ctd.course_code,
+            ctd.course_type,
+            ctd.start_time,
+            ctd.end_time,
+            ctd.classroom
+    )
     SELECT
         ctd.clean_timetable_id,
         resolved_course.course_id,
@@ -1847,7 +1954,7 @@ BEGIN
         ctd.classroom,
         ctd.classroom_capacity
 
-    FROM public.clean_timetable_data ctd
+    FROM class_occurrences ctd
 
     JOIN public.dim_semester dse
         ON dse.academic_year = ctd.academic_year
@@ -1882,8 +1989,7 @@ BEGIN
         HAVING COUNT(*) = 1
     ) resolved_course ON true
 
-    -- Keep the timetable row if its course is resolved,
-    -- even when its group is missing or ambiguous.
+    -- Retain classes with missing or ambiguous groups.
     LEFT JOIN LATERAL (
         SELECT MIN(cg.course_group_id) AS course_group_id
         FROM public.course_groups cg
@@ -1893,7 +1999,19 @@ BEGIN
         HAVING COUNT(*) = 1
     ) resolved_group ON true
 
-    ON CONFLICT (clean_timetable_id) DO NOTHING;
+    ON CONFLICT (clean_timetable_id) DO UPDATE
+    SET
+        course_id          = EXCLUDED.course_id,
+        course_group_id    = EXCLUDED.course_group_id,
+        start_time         = EXCLUDED.start_time,
+        end_time           = EXCLUDED.end_time,
+        week_number        = EXCLUDED.week_number,
+        day_of_week        = EXCLUDED.day_of_week,
+        duration           = EXCLUDED.duration,
+        instructor         = EXCLUDED.instructor,
+        neptun_code        = EXCLUDED.neptun_code,
+        classroom          = EXCLUDED.classroom,
+        classroom_capacity = EXCLUDED.classroom_capacity;
 END;
 $$;
 
@@ -2601,12 +2719,31 @@ SET default_tablespace = '';
 SET default_table_access_method = heap;
 
 --
+-- Name: batch_source_files; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.batch_source_files (
+    batch_id bigint NOT NULL,
+    source_file_id bigint NOT NULL
+);
+
+
+--
+-- Name: batch_supplementary_files; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.batch_supplementary_files (
+    batch_id bigint NOT NULL,
+    supplementary_file_id bigint NOT NULL
+);
+
+
+--
 -- Name: batches; Type: TABLE; Schema: public; Owner: -
 --
 
 CREATE TABLE public.batches (
     batch_id bigint NOT NULL,
-    source_file text NOT NULL,
     load_started_at timestamp with time zone DEFAULT now() CONSTRAINT batches_loaded_at_not_null NOT NULL,
     raw_row_count integer,
     clean_row_count integer,
@@ -2620,7 +2757,6 @@ CREATE TABLE public.batches (
     error_hint text,
     error_context text,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    source_file_id bigint,
     CONSTRAINT batches_clean_row_count_check CHECK (((clean_row_count IS NULL) OR (clean_row_count >= 0))),
     CONSTRAINT batches_invalid_row_count_check CHECK ((invalid_row_count >= 0)),
     CONSTRAINT batches_raw_row_count_check CHECK (((raw_row_count IS NULL) OR (raw_row_count >= 0))),
@@ -2662,15 +2798,15 @@ ALTER TABLE public.batches ALTER COLUMN batch_id ADD GENERATED ALWAYS AS IDENTIT
 
 
 --
--- Name: clean_data; Type: TABLE; Schema: public; Owner: -
+-- Name: clean_logs_data; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.clean_data (
-    clean_id bigint NOT NULL,
+CREATE TABLE public.clean_logs_data (
+    clean_id bigint CONSTRAINT clean_data_clean_id_not_null NOT NULL,
     raw_id bigint,
-    batch_id bigint NOT NULL,
+    batch_id bigint CONSTRAINT clean_data_batch_id_not_null NOT NULL,
     source_file_id bigint,
-    source_row_number bigint NOT NULL,
+    source_row_number bigint CONSTRAINT clean_data_source_row_number_not_null NOT NULL,
     academic_year text,
     semester text,
     event_time timestamp with time zone,
@@ -2689,7 +2825,7 @@ CREATE TABLE public.clean_data (
     origin text,
     ip_address_ref text,
     ip_origin text,
-    created_at timestamp with time zone DEFAULT now() NOT NULL
+    created_at timestamp with time zone DEFAULT now() CONSTRAINT clean_data_created_at_not_null NOT NULL
 );
 
 
@@ -2697,7 +2833,7 @@ CREATE TABLE public.clean_data (
 -- Name: clean_data_clean_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
-ALTER TABLE public.clean_data ALTER COLUMN clean_id ADD GENERATED ALWAYS AS IDENTITY (
+ALTER TABLE public.clean_logs_data ALTER COLUMN clean_id ADD GENERATED ALWAYS AS IDENTITY (
     SEQUENCE NAME public.clean_data_clean_id_seq
     START WITH 1
     INCREMENT BY 1
@@ -2717,7 +2853,12 @@ CREATE TABLE public.clean_participants_data (
     neptun_code text,
     internal_course_id bigint,
     course_code text,
-    course_type text
+    course_type text,
+    supplementary_file_id bigint,
+    source_row_number bigint,
+    source_item_number integer,
+    batch_id bigint NOT NULL,
+    CONSTRAINT clean_participants_lineage_check CHECK ((((supplementary_file_id IS NULL) AND (source_row_number IS NULL) AND (source_item_number IS NULL)) OR ((supplementary_file_id IS NOT NULL) AND (source_row_number IS NOT NULL) AND (source_item_number IS NOT NULL) AND (source_item_number > 0))))
 );
 
 
@@ -2748,7 +2889,12 @@ CREATE TABLE public.clean_results_data (
     neptun_code text,
     value text,
     type text,
-    date date
+    date date,
+    supplementary_file_id bigint,
+    source_row_number bigint,
+    source_item_number integer,
+    batch_id bigint NOT NULL,
+    CONSTRAINT clean_results_lineage_check CHECK ((((supplementary_file_id IS NULL) AND (source_row_number IS NULL) AND (source_item_number IS NULL)) OR ((supplementary_file_id IS NOT NULL) AND (source_row_number IS NOT NULL) AND (source_item_number IS NOT NULL) AND (source_item_number > 0))))
 );
 
 
@@ -2795,6 +2941,11 @@ CREATE TABLE public.clean_timetable_data (
     major text,
     language text,
     filename text,
+    supplementary_file_id bigint,
+    source_row_number bigint,
+    source_item_number integer,
+    batch_id bigint NOT NULL,
+    CONSTRAINT clean_timetable_lineage_check CHECK ((((supplementary_file_id IS NULL) AND (source_row_number IS NULL) AND (source_item_number IS NULL)) OR ((supplementary_file_id IS NOT NULL) AND (source_row_number IS NOT NULL) AND (source_item_number IS NOT NULL) AND (source_item_number > 0)))),
     CONSTRAINT timetable_time_check CHECK ((end_time > start_time))
 );
 
@@ -3239,6 +3390,115 @@ CREATE TABLE public.event_fact (
 
 
 --
+-- Name: timetable; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.timetable (
+    timetable_id bigint NOT NULL,
+    clean_timetable_id bigint,
+    course_id bigint,
+    course_group_id bigint,
+    start_time timestamp without time zone NOT NULL,
+    end_time timestamp without time zone NOT NULL,
+    week_number integer,
+    day_of_week text,
+    duration integer,
+    instructor text,
+    neptun_code text,
+    classroom text,
+    classroom_capacity integer,
+    CONSTRAINT timetable_time_bound_check CHECK ((end_time > start_time))
+);
+
+
+--
+-- Name: student_class_scope; Type: VIEW; Schema: public; Owner: -
+--
+
+CREATE VIEW public.student_class_scope AS
+ SELECT DISTINCT e.enrollment_id,
+    e.user_id,
+    t.course_id,
+    t.timetable_id,
+    t.course_group_id,
+    t.start_time AS class_start_local,
+    t.end_time AS class_end_local,
+    (t.start_time AT TIME ZONE 'Europe/Budapest'::text) AS class_start_at,
+    (t.end_time AT TIME ZONE 'Europe/Budapest'::text) AS class_end_at,
+        CASE
+            WHEN (t.course_group_id IS NULL) THEN 'course_only_missing_class_group'::text
+            WHEN (EXISTS ( SELECT 1
+               FROM public.enrollment_groups eg
+              WHERE ((eg.enrollment_id = e.enrollment_id) AND (eg.course_group_id = t.course_group_id)))) THEN 'exact_group'::text
+            ELSE 'course_only_missing_student_groups'::text
+        END AS match_quality
+   FROM ((public.timetable t
+     JOIN public.enrollments e ON (((e.course_id = t.course_id) AND (e.role_id = 5))))
+     JOIN public.dim_user u ON ((u.user_id = e.user_id)))
+  WHERE ((u.user_role = 'student'::text) AND ((t.course_group_id IS NULL) OR (EXISTS ( SELECT 1
+           FROM public.enrollment_groups eg
+          WHERE ((eg.enrollment_id = e.enrollment_id) AND (eg.course_group_id = t.course_group_id)))) OR (NOT (EXISTS ( SELECT 1
+           FROM public.enrollment_groups eg
+          WHERE (eg.enrollment_id = e.enrollment_id))))));
+
+
+--
+-- Name: event_class_timing; Type: VIEW; Schema: public; Owner: -
+--
+
+CREATE VIEW public.event_class_timing AS
+ SELECT ef.event_id,
+    ef.course_id,
+    c.subject_id,
+    c.semester_id,
+    ef.user_id,
+    ef.component_id,
+    ef.target_id,
+    ef.event_name_id,
+    ef.event_time,
+    (ef.event_time AT TIME ZONE 'Europe/Budapest'::text) AS event_time_local,
+    chosen.timetable_id,
+    chosen.course_group_id,
+    chosen.class_start_local,
+    chosen.class_end_local,
+    COALESCE(chosen.match_quality, 'unmatched'::text) AS match_quality,
+    COALESCE(chosen.candidate_count, (0)::bigint) AS candidate_count,
+        CASE
+            WHEN (chosen.timetable_id IS NULL) THEN 'unmatched'::text
+            WHEN (ef.event_time < chosen.class_start_at) THEN 'before'::text
+            WHEN (ef.event_time < chosen.class_end_at) THEN 'during'::text
+            ELSE 'after'::text
+        END AS class_phase,
+    (EXTRACT(epoch FROM (ef.event_time - chosen.class_start_at)) / 60.0) AS minutes_from_class_start,
+    (EXTRACT(epoch FROM (ef.event_time - chosen.class_end_at)) / 60.0) AS minutes_from_class_end,
+    (floor((EXTRACT(epoch FROM (ef.event_time - chosen.class_start_at)) / 3600.0)))::integer AS hour_from_class_start
+   FROM ((((public.event_fact ef
+     JOIN public.courses c ON ((c.course_id = ef.course_id)))
+     JOIN public.enrollments e ON (((e.course_id = ef.course_id) AND (e.user_id = ef.user_id) AND (e.role_id = 5))))
+     JOIN public.dim_user u ON (((u.user_id = ef.user_id) AND (u.user_role = 'student'::text))))
+     LEFT JOIN LATERAL ( SELECT sc.enrollment_id,
+            sc.user_id,
+            sc.course_id,
+            sc.timetable_id,
+            sc.course_group_id,
+            sc.class_start_local,
+            sc.class_end_local,
+            sc.class_start_at,
+            sc.class_end_at,
+            sc.match_quality,
+            count(*) OVER () AS candidate_count
+           FROM public.student_class_scope sc
+          WHERE ((sc.course_id = ef.course_id) AND (sc.user_id = ef.user_id) AND (ef.event_time >= (sc.class_start_at - '24:00:00'::interval)) AND (ef.event_time < (sc.class_end_at + '48:00:00'::interval)))
+          ORDER BY
+                CASE
+                    WHEN (ef.event_time < sc.class_start_at) THEN EXTRACT(epoch FROM (sc.class_start_at - ef.event_time))
+                    WHEN (ef.event_time >= sc.class_end_at) THEN EXTRACT(epoch FROM (ef.event_time - sc.class_end_at))
+                    ELSE (0)::numeric
+                END, (sc.match_quality = 'exact_group'::text) DESC, (abs(EXTRACT(epoch FROM (ef.event_time - sc.class_start_at)))), sc.timetable_id
+         LIMIT 1) chosen ON (true));
+
+
+--
 -- Name: event_fact_event_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
@@ -3253,13 +3513,130 @@ ALTER TABLE public.event_fact ALTER COLUMN event_id ADD GENERATED ALWAYS AS IDEN
 
 
 --
--- Name: raw_data; Type: TABLE; Schema: public; Owner: -
+-- Name: mv_student_class_scope; Type: MATERIALIZED VIEW; Schema: public; Owner: -
 --
 
-CREATE TABLE public.raw_data (
-    raw_id bigint NOT NULL,
-    source_file_id bigint NOT NULL,
-    source_row_number bigint NOT NULL,
+CREATE MATERIALIZED VIEW public.mv_student_class_scope AS
+ SELECT DISTINCT e.enrollment_id,
+    e.user_id,
+    t.course_id,
+    t.timetable_id,
+    t.course_group_id,
+    t.start_time AS class_start_local,
+    t.end_time AS class_end_local,
+    (t.start_time AT TIME ZONE 'Europe/Budapest'::text) AS class_start_at,
+    (t.end_time AT TIME ZONE 'Europe/Budapest'::text) AS class_end_at,
+        CASE
+            WHEN (t.course_group_id IS NULL) THEN 'course_only_missing_class_group'::text
+            WHEN (EXISTS ( SELECT 1
+               FROM public.enrollment_groups eg
+              WHERE ((eg.enrollment_id = e.enrollment_id) AND (eg.course_group_id = t.course_group_id)))) THEN 'exact_group'::text
+            ELSE 'course_only_missing_student_groups'::text
+        END AS match_quality
+   FROM ((public.timetable t
+     JOIN public.enrollments e ON (((e.course_id = t.course_id) AND (e.role_id = 5))))
+     JOIN public.dim_user u ON ((u.user_id = e.user_id)))
+  WHERE ((u.user_role = 'student'::text) AND ((t.course_group_id IS NULL) OR (EXISTS ( SELECT 1
+           FROM public.enrollment_groups eg
+          WHERE ((eg.enrollment_id = e.enrollment_id) AND (eg.course_group_id = t.course_group_id)))) OR (NOT (EXISTS ( SELECT 1
+           FROM public.enrollment_groups eg
+          WHERE (eg.enrollment_id = e.enrollment_id))))))
+  WITH NO DATA;
+
+
+--
+-- Name: mv_event_class_timing; Type: MATERIALIZED VIEW; Schema: public; Owner: -
+--
+
+CREATE MATERIALIZED VIEW public.mv_event_class_timing AS
+ SELECT ef.event_id,
+    ef.course_id,
+    c.subject_id,
+    c.semester_id,
+    ef.user_id,
+    ef.component_id,
+    ef.target_id,
+    ef.event_name_id,
+    ef.event_time,
+    (ef.event_time AT TIME ZONE 'Europe/Budapest'::text) AS event_time_local,
+    chosen.timetable_id,
+    chosen.course_group_id,
+    chosen.class_start_local,
+    chosen.class_end_local,
+    COALESCE(chosen.match_quality, 'unmatched'::text) AS match_quality,
+    COALESCE(chosen.candidate_count, (0)::bigint) AS candidate_count,
+        CASE
+            WHEN (chosen.timetable_id IS NULL) THEN 'unmatched'::text
+            WHEN (ef.event_time < chosen.class_start_at) THEN 'before'::text
+            WHEN (ef.event_time < chosen.class_end_at) THEN 'during'::text
+            ELSE 'after'::text
+        END AS class_phase,
+    (EXTRACT(epoch FROM (ef.event_time - chosen.class_start_at)) / 60.0) AS minutes_from_class_start,
+    (EXTRACT(epoch FROM (ef.event_time - chosen.class_end_at)) / 60.0) AS minutes_from_class_end,
+    (floor((EXTRACT(epoch FROM (ef.event_time - chosen.class_start_at)) / 3600.0)))::integer AS hour_from_class_start
+   FROM ((((public.event_fact ef
+     JOIN public.courses c ON ((c.course_id = ef.course_id)))
+     JOIN public.enrollments e ON (((e.course_id = ef.course_id) AND (e.user_id = ef.user_id) AND (e.role_id = 5))))
+     JOIN public.dim_user u ON (((u.user_id = ef.user_id) AND (u.user_role = 'student'::text))))
+     LEFT JOIN LATERAL ( SELECT sc.enrollment_id,
+            sc.user_id,
+            sc.course_id,
+            sc.timetable_id,
+            sc.course_group_id,
+            sc.class_start_local,
+            sc.class_end_local,
+            sc.class_start_at,
+            sc.class_end_at,
+            sc.match_quality,
+            count(*) OVER () AS candidate_count
+           FROM public.mv_student_class_scope sc
+          WHERE ((sc.course_id = ef.course_id) AND (sc.user_id = ef.user_id) AND (ef.event_time >= (sc.class_start_at - '24:00:00'::interval)) AND (ef.event_time < (sc.class_end_at + '48:00:00'::interval)))
+          ORDER BY
+                CASE
+                    WHEN (ef.event_time < sc.class_start_at) THEN EXTRACT(epoch FROM (sc.class_start_at - ef.event_time))
+                    WHEN (ef.event_time >= sc.class_end_at) THEN EXTRACT(epoch FROM (ef.event_time - sc.class_end_at))
+                    ELSE (0)::numeric
+                END, (sc.match_quality = 'exact_group'::text) DESC, (abs(EXTRACT(epoch FROM (ef.event_time - sc.class_start_at)))), sc.timetable_id
+         LIMIT 1) chosen ON (true))
+  WITH NO DATA;
+
+
+--
+-- Name: mv_student_course_class_activity; Type: MATERIALIZED VIEW; Schema: public; Owner: -
+--
+
+CREATE MATERIALIZED VIEW public.mv_student_course_class_activity AS
+ SELECT sc.course_id,
+    c.subject_id,
+    c.semester_id,
+    sc.user_id,
+    sc.timetable_id,
+    sc.course_group_id,
+    sc.class_start_local,
+    sc.class_end_local,
+    sc.match_quality,
+    count(et.event_id) AS event_count,
+    count(et.event_id) FILTER (WHERE (et.class_phase = 'before'::text)) AS before_event_count,
+    count(et.event_id) FILTER (WHERE (et.class_phase = 'during'::text)) AS during_event_count,
+    count(et.event_id) FILTER (WHERE (et.class_phase = 'after'::text)) AS after_event_count,
+    count(DISTINCT et.target_id) AS distinct_target_count,
+    min(et.event_time_local) AS first_activity_local,
+    max(et.event_time_local) AS last_activity_local
+   FROM ((public.mv_student_class_scope sc
+     JOIN public.courses c ON ((c.course_id = sc.course_id)))
+     LEFT JOIN public.mv_event_class_timing et ON (((et.timetable_id = sc.timetable_id) AND (et.user_id = sc.user_id))))
+  GROUP BY sc.course_id, c.subject_id, c.semester_id, sc.user_id, sc.timetable_id, sc.course_group_id, sc.class_start_local, sc.class_end_local, sc.match_quality
+  WITH NO DATA;
+
+
+--
+-- Name: raw_logs_data; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.raw_logs_data (
+    raw_id bigint CONSTRAINT raw_data_raw_id_not_null NOT NULL,
+    source_file_id bigint CONSTRAINT raw_data_source_file_id_not_null NOT NULL,
+    source_row_number bigint CONSTRAINT raw_data_source_row_number_not_null NOT NULL,
     course_name text,
     event_time_raw text,
     user_full_name text,
@@ -3271,7 +3648,7 @@ CREATE TABLE public.raw_data (
     origin text,
     ip_address text,
     ip_origin text,
-    ingested_at timestamp with time zone DEFAULT now() NOT NULL
+    ingested_at timestamp with time zone DEFAULT now() CONSTRAINT raw_data_ingested_at_not_null NOT NULL
 );
 
 
@@ -3279,13 +3656,41 @@ CREATE TABLE public.raw_data (
 -- Name: raw_data_raw_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
-ALTER TABLE public.raw_data ALTER COLUMN raw_id ADD GENERATED ALWAYS AS IDENTITY (
+ALTER TABLE public.raw_logs_data ALTER COLUMN raw_id ADD GENERATED ALWAYS AS IDENTITY (
     SEQUENCE NAME public.raw_data_raw_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
     NO MAXVALUE
     CACHE 1
+);
+
+
+--
+-- Name: raw_participants_data; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.raw_participants_data (
+    supplementary_file_id bigint NOT NULL,
+    source_row_number bigint NOT NULL,
+    payload jsonb NOT NULL,
+    rejection_reason text,
+    CONSTRAINT raw_participants_data_payload_check CHECK ((jsonb_typeof(payload) = 'object'::text)),
+    CONSTRAINT raw_participants_data_source_row_number_check CHECK ((source_row_number > 0))
+);
+
+
+--
+-- Name: raw_results_data; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.raw_results_data (
+    supplementary_file_id bigint NOT NULL,
+    source_row_number bigint NOT NULL,
+    payload jsonb NOT NULL,
+    rejection_reason text,
+    CONSTRAINT raw_results_data_payload_check CHECK ((jsonb_typeof(payload) = 'object'::text)),
+    CONSTRAINT raw_results_data_source_row_number_check CHECK ((source_row_number > 0))
 );
 
 
@@ -3305,7 +3710,6 @@ CREATE TABLE public.raw_source_files (
     ingestion_started_at timestamp with time zone,
     ingestion_finished_at timestamp with time zone,
     ingestion_error text,
-    batch_id bigint,
     CONSTRAINT chk_raw_ingestion_status CHECK ((ingestion_status = ANY (ARRAY['registered'::text, 'importing'::text, 'completed'::text, 'failed'::text]))),
     CONSTRAINT chk_sha256_lowercase CHECK (((sha256)::text = lower((sha256)::text)))
 );
@@ -3322,6 +3726,20 @@ ALTER TABLE public.raw_source_files ALTER COLUMN source_file_id ADD GENERATED AL
     NO MINVALUE
     NO MAXVALUE
     CACHE 1
+);
+
+
+--
+-- Name: raw_timetable_data; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.raw_timetable_data (
+    supplementary_file_id bigint NOT NULL,
+    source_row_number bigint NOT NULL,
+    payload jsonb NOT NULL,
+    rejection_reason text,
+    CONSTRAINT raw_timetable_data_payload_check CHECK ((jsonb_typeof(payload) = 'object'::text)),
+    CONSTRAINT raw_timetable_data_source_row_number_check CHECK ((source_row_number > 0))
 );
 
 
@@ -3351,6 +3769,33 @@ ALTER TABLE public.results ALTER COLUMN result_id ADD GENERATED ALWAYS AS IDENTI
     NO MAXVALUE
     CACHE 1
 );
+
+
+--
+-- Name: student_course_class_activity; Type: VIEW; Schema: public; Owner: -
+--
+
+CREATE VIEW public.student_course_class_activity AS
+ SELECT sc.course_id,
+    c.subject_id,
+    c.semester_id,
+    sc.user_id,
+    sc.timetable_id,
+    sc.course_group_id,
+    sc.class_start_local,
+    sc.class_end_local,
+    sc.match_quality,
+    count(et.event_id) AS event_count,
+    count(et.event_id) FILTER (WHERE (et.class_phase = 'before'::text)) AS before_event_count,
+    count(et.event_id) FILTER (WHERE (et.class_phase = 'during'::text)) AS during_event_count,
+    count(et.event_id) FILTER (WHERE (et.class_phase = 'after'::text)) AS after_event_count,
+    count(DISTINCT et.target_id) AS distinct_target_count,
+    min(et.event_time_local) AS first_activity_local,
+    max(et.event_time_local) AS last_activity_local
+   FROM ((public.student_class_scope sc
+     JOIN public.courses c ON ((c.course_id = sc.course_id)))
+     LEFT JOIN public.event_class_timing et ON (((et.timetable_id = sc.timetable_id) AND (et.user_id = sc.user_id))))
+  GROUP BY sc.course_id, c.subject_id, c.semester_id, sc.user_id, sc.timetable_id, sc.course_group_id, sc.class_start_local, sc.class_end_local, sc.match_quality;
 
 
 --
@@ -3409,6 +3854,47 @@ ALTER TABLE public.subjects ALTER COLUMN subject_id ADD GENERATED ALWAYS AS IDEN
 
 
 --
+-- Name: supplementary_source_files; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.supplementary_source_files (
+    supplementary_file_id bigint NOT NULL,
+    source_type text NOT NULL,
+    original_filename text NOT NULL,
+    archive_path text NOT NULL,
+    sha256 character(64) NOT NULL,
+    file_size_bytes bigint NOT NULL,
+    registered_at timestamp with time zone DEFAULT clock_timestamp() NOT NULL,
+    ingestion_status text DEFAULT 'registered'::text NOT NULL,
+    imported_row_count integer,
+    clean_output_row_count integer,
+    ingestion_started_at timestamp with time zone,
+    ingestion_finished_at timestamp with time zone,
+    ingestion_error text,
+    CONSTRAINT supplementary_source_files_clean_output_row_count_check CHECK ((clean_output_row_count >= 0)),
+    CONSTRAINT supplementary_source_files_file_size_bytes_check CHECK ((file_size_bytes >= 0)),
+    CONSTRAINT supplementary_source_files_imported_row_count_check CHECK ((imported_row_count >= 0)),
+    CONSTRAINT supplementary_source_files_ingestion_status_check CHECK ((ingestion_status = ANY (ARRAY['registered'::text, 'importing'::text, 'completed'::text, 'failed'::text]))),
+    CONSTRAINT supplementary_source_files_sha256_check CHECK ((sha256 ~ '^[0-9a-f]{64}$'::text)),
+    CONSTRAINT supplementary_source_files_source_type_check CHECK ((source_type = ANY (ARRAY['participants'::text, 'results'::text, 'timetable'::text])))
+);
+
+
+--
+-- Name: supplementary_source_files_supplementary_file_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.supplementary_source_files ALTER COLUMN supplementary_file_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.supplementary_source_files_supplementary_file_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
 -- Name: target_activity_summary; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -3429,28 +3915,6 @@ CREATE TABLE public.target_activity_summary (
 
 
 --
--- Name: timetable; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.timetable (
-    timetable_id bigint NOT NULL,
-    clean_timetable_id bigint,
-    course_id bigint,
-    course_group_id bigint,
-    start_time timestamp without time zone NOT NULL,
-    end_time timestamp without time zone NOT NULL,
-    week_number integer,
-    day_of_week text,
-    duration integer,
-    instructor text,
-    neptun_code text,
-    classroom text,
-    classroom_capacity integer,
-    CONSTRAINT timetable_time_bound_check CHECK ((end_time > start_time))
-);
-
-
---
 -- Name: timetable_timetable_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
@@ -3465,6 +3929,22 @@ ALTER TABLE public.timetable ALTER COLUMN timetable_id ADD GENERATED ALWAYS AS I
 
 
 --
+-- Name: batch_source_files batch_source_files_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.batch_source_files
+    ADD CONSTRAINT batch_source_files_pkey PRIMARY KEY (batch_id, source_file_id);
+
+
+--
+-- Name: batch_supplementary_files batch_supplementary_files_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.batch_supplementary_files
+    ADD CONSTRAINT batch_supplementary_files_pkey PRIMARY KEY (batch_id, supplementary_file_id);
+
+
+--
 -- Name: batches batches_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -3473,18 +3953,18 @@ ALTER TABLE ONLY public.batches
 
 
 --
--- Name: clean_data clean_data_batch_source_file_row_uk; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: clean_logs_data clean_data_batch_source_file_row_uk; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.clean_data
+ALTER TABLE ONLY public.clean_logs_data
     ADD CONSTRAINT clean_data_batch_source_file_row_uk UNIQUE (batch_id, source_file_id, source_row_number);
 
 
 --
--- Name: clean_data clean_data_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: clean_logs_data clean_data_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.clean_data
+ALTER TABLE ONLY public.clean_logs_data
     ADD CONSTRAINT clean_data_pkey PRIMARY KEY (clean_id);
 
 
@@ -3729,11 +4209,27 @@ ALTER TABLE ONLY public.event_fact
 
 
 --
--- Name: raw_data raw_data_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: raw_logs_data raw_data_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.raw_data
+ALTER TABLE ONLY public.raw_logs_data
     ADD CONSTRAINT raw_data_pkey PRIMARY KEY (raw_id);
+
+
+--
+-- Name: raw_participants_data raw_participants_data_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.raw_participants_data
+    ADD CONSTRAINT raw_participants_data_pkey PRIMARY KEY (supplementary_file_id, source_row_number);
+
+
+--
+-- Name: raw_results_data raw_results_data_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.raw_results_data
+    ADD CONSTRAINT raw_results_data_pkey PRIMARY KEY (supplementary_file_id, source_row_number);
 
 
 --
@@ -3750,6 +4246,14 @@ ALTER TABLE ONLY public.raw_source_files
 
 ALTER TABLE ONLY public.raw_source_files
     ADD CONSTRAINT raw_source_files_sha256_key UNIQUE (sha256);
+
+
+--
+-- Name: raw_timetable_data raw_timetable_data_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.raw_timetable_data
+    ADD CONSTRAINT raw_timetable_data_pkey PRIMARY KEY (supplementary_file_id, source_row_number);
 
 
 --
@@ -3774,6 +4278,22 @@ ALTER TABLE ONLY public.student_course_component_activity
 
 ALTER TABLE ONLY public.subjects
     ADD CONSTRAINT subjects_pk PRIMARY KEY (subject_id);
+
+
+--
+-- Name: supplementary_source_files supplementary_source_files_identity_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.supplementary_source_files
+    ADD CONSTRAINT supplementary_source_files_identity_key UNIQUE (source_type, original_filename, sha256);
+
+
+--
+-- Name: supplementary_source_files supplementary_source_files_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.supplementary_source_files
+    ADD CONSTRAINT supplementary_source_files_pkey PRIMARY KEY (supplementary_file_id);
 
 
 --
@@ -3817,18 +4337,46 @@ ALTER TABLE ONLY public.dim_target
 
 
 --
--- Name: raw_data uq_raw_source_row; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: raw_logs_data uq_raw_source_row; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.raw_data
+ALTER TABLE ONLY public.raw_logs_data
     ADD CONSTRAINT uq_raw_source_row UNIQUE (source_file_id, source_row_number);
 
 
 --
--- Name: idx_batches_source_file_id; Type: INDEX; Schema: public; Owner: -
+-- Name: batch_source_files_file_idx; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_batches_source_file_id ON public.batches USING btree (source_file_id);
+CREATE INDEX batch_source_files_file_idx ON public.batch_source_files USING btree (source_file_id);
+
+
+--
+-- Name: batch_supplementary_files_file_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX batch_supplementary_files_file_idx ON public.batch_supplementary_files USING btree (supplementary_file_id);
+
+
+--
+-- Name: clean_participants_lineage_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX clean_participants_lineage_idx ON public.clean_participants_data USING btree (supplementary_file_id, source_row_number, source_item_number) WHERE (supplementary_file_id IS NOT NULL);
+
+
+--
+-- Name: clean_results_lineage_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX clean_results_lineage_idx ON public.clean_results_data USING btree (supplementary_file_id, source_row_number, source_item_number) WHERE (supplementary_file_id IS NOT NULL);
+
+
+--
+-- Name: clean_timetable_lineage_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX clean_timetable_lineage_idx ON public.clean_timetable_data USING btree (supplementary_file_id, source_row_number, source_item_number) WHERE (supplementary_file_id IS NOT NULL);
 
 
 --
@@ -3836,6 +4384,13 @@ CREATE INDEX idx_batches_source_file_id ON public.batches USING btree (source_fi
 --
 
 CREATE INDEX idx_event_fact_course_time ON public.event_fact USING btree (subject_id, event_time);
+
+
+--
+-- Name: idx_event_fact_course_user_time; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_event_fact_course_user_time ON public.event_fact USING btree (course_id, user_id, event_time);
 
 
 --
@@ -3853,19 +4408,171 @@ CREATE INDEX idx_event_fact_time ON public.event_fact USING btree (event_time);
 
 
 --
--- Name: batches batches_source_file_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: idx_timetable_course_start; Type: INDEX; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.batches
-    ADD CONSTRAINT batches_source_file_id_fkey FOREIGN KEY (source_file_id) REFERENCES public.raw_source_files(source_file_id);
+CREATE INDEX idx_timetable_course_start ON public.timetable USING btree (course_id, start_time);
 
 
 --
--- Name: clean_data clean_data_batch_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: mv_class_activity_class_user_uq; Type: INDEX; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.clean_data
+CREATE UNIQUE INDEX mv_class_activity_class_user_uq ON public.mv_student_course_class_activity USING btree (timetable_id, user_id);
+
+
+--
+-- Name: mv_class_activity_course_start_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX mv_class_activity_course_start_idx ON public.mv_student_course_class_activity USING btree (course_id, class_start_local);
+
+
+--
+-- Name: mv_class_scope_course_user_time_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX mv_class_scope_course_user_time_idx ON public.mv_student_class_scope USING btree (course_id, user_id, class_start_at);
+
+
+--
+-- Name: mv_class_scope_student_class_uq; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX mv_class_scope_student_class_uq ON public.mv_student_class_scope USING btree (timetable_id, user_id);
+
+
+--
+-- Name: mv_event_timing_class_user_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX mv_event_timing_class_user_idx ON public.mv_event_class_timing USING btree (timetable_id, user_id);
+
+
+--
+-- Name: mv_event_timing_course_user_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX mv_event_timing_course_user_idx ON public.mv_event_class_timing USING btree (course_id, user_id);
+
+
+--
+-- Name: mv_event_timing_event_uq; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX mv_event_timing_event_uq ON public.mv_event_class_timing USING btree (event_id);
+
+
+--
+-- Name: batch_source_files batch_source_files_batch_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.batch_source_files
+    ADD CONSTRAINT batch_source_files_batch_fkey FOREIGN KEY (batch_id) REFERENCES public.batches(batch_id) ON DELETE CASCADE;
+
+
+--
+-- Name: batch_source_files batch_source_files_file_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.batch_source_files
+    ADD CONSTRAINT batch_source_files_file_fkey FOREIGN KEY (source_file_id) REFERENCES public.raw_source_files(source_file_id);
+
+
+--
+-- Name: batch_supplementary_files batch_supplementary_files_batch_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.batch_supplementary_files
+    ADD CONSTRAINT batch_supplementary_files_batch_fkey FOREIGN KEY (batch_id) REFERENCES public.batches(batch_id) ON DELETE CASCADE;
+
+
+--
+-- Name: batch_supplementary_files batch_supplementary_files_file_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.batch_supplementary_files
+    ADD CONSTRAINT batch_supplementary_files_file_fkey FOREIGN KEY (supplementary_file_id) REFERENCES public.supplementary_source_files(supplementary_file_id);
+
+
+--
+-- Name: clean_logs_data clean_data_batch_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.clean_logs_data
     ADD CONSTRAINT clean_data_batch_id_fkey FOREIGN KEY (batch_id) REFERENCES public.batches(batch_id);
+
+
+--
+-- Name: clean_participants_data clean_participants_batch_file_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.clean_participants_data
+    ADD CONSTRAINT clean_participants_batch_file_fkey FOREIGN KEY (batch_id, supplementary_file_id) REFERENCES public.batch_supplementary_files(batch_id, supplementary_file_id);
+
+
+--
+-- Name: clean_participants_data clean_participants_batch_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.clean_participants_data
+    ADD CONSTRAINT clean_participants_batch_fkey FOREIGN KEY (batch_id) REFERENCES public.batches(batch_id);
+
+
+--
+-- Name: clean_participants_data clean_participants_raw_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.clean_participants_data
+    ADD CONSTRAINT clean_participants_raw_fkey FOREIGN KEY (supplementary_file_id, source_row_number) REFERENCES public.raw_participants_data(supplementary_file_id, source_row_number);
+
+
+--
+-- Name: clean_results_data clean_results_batch_file_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.clean_results_data
+    ADD CONSTRAINT clean_results_batch_file_fkey FOREIGN KEY (batch_id, supplementary_file_id) REFERENCES public.batch_supplementary_files(batch_id, supplementary_file_id);
+
+
+--
+-- Name: clean_results_data clean_results_batch_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.clean_results_data
+    ADD CONSTRAINT clean_results_batch_fkey FOREIGN KEY (batch_id) REFERENCES public.batches(batch_id);
+
+
+--
+-- Name: clean_results_data clean_results_raw_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.clean_results_data
+    ADD CONSTRAINT clean_results_raw_fkey FOREIGN KEY (supplementary_file_id, source_row_number) REFERENCES public.raw_results_data(supplementary_file_id, source_row_number);
+
+
+--
+-- Name: clean_timetable_data clean_timetable_batch_file_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.clean_timetable_data
+    ADD CONSTRAINT clean_timetable_batch_file_fkey FOREIGN KEY (batch_id, supplementary_file_id) REFERENCES public.batch_supplementary_files(batch_id, supplementary_file_id);
+
+
+--
+-- Name: clean_timetable_data clean_timetable_batch_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.clean_timetable_data
+    ADD CONSTRAINT clean_timetable_batch_fkey FOREIGN KEY (batch_id) REFERENCES public.batches(batch_id);
+
+
+--
+-- Name: clean_timetable_data clean_timetable_raw_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.clean_timetable_data
+    ADD CONSTRAINT clean_timetable_raw_fkey FOREIGN KEY (supplementary_file_id, source_row_number) REFERENCES public.raw_timetable_data(supplementary_file_id, source_row_number);
 
 
 --
@@ -3977,7 +4684,7 @@ ALTER TABLE ONLY public.event_fact
 --
 
 ALTER TABLE ONLY public.event_fact
-    ADD CONSTRAINT event_fact_clean_id_fkey FOREIGN KEY (clean_id) REFERENCES public.clean_data(clean_id);
+    ADD CONSTRAINT event_fact_clean_id_fkey FOREIGN KEY (clean_id) REFERENCES public.clean_logs_data(clean_id);
 
 
 --
@@ -4053,19 +4760,35 @@ ALTER TABLE ONLY public.etl_rejected_rows
 
 
 --
--- Name: raw_data raw_data_source_file_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: raw_logs_data raw_data_source_file_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.raw_data
+ALTER TABLE ONLY public.raw_logs_data
     ADD CONSTRAINT raw_data_source_file_id_fkey FOREIGN KEY (source_file_id) REFERENCES public.raw_source_files(source_file_id);
 
 
 --
--- Name: raw_source_files raw_source_files_batch_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: raw_participants_data raw_participants_file_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.raw_source_files
-    ADD CONSTRAINT raw_source_files_batch_id_fkey FOREIGN KEY (batch_id) REFERENCES public.batches(batch_id);
+ALTER TABLE ONLY public.raw_participants_data
+    ADD CONSTRAINT raw_participants_file_fkey FOREIGN KEY (supplementary_file_id) REFERENCES public.supplementary_source_files(supplementary_file_id);
+
+
+--
+-- Name: raw_results_data raw_results_file_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.raw_results_data
+    ADD CONSTRAINT raw_results_file_fkey FOREIGN KEY (supplementary_file_id) REFERENCES public.supplementary_source_files(supplementary_file_id);
+
+
+--
+-- Name: raw_timetable_data raw_timetable_file_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.raw_timetable_data
+    ADD CONSTRAINT raw_timetable_file_fkey FOREIGN KEY (supplementary_file_id) REFERENCES public.supplementary_source_files(supplementary_file_id);
 
 
 --
@@ -4152,5 +4875,5 @@ ALTER TABLE ONLY public.timetable
 -- PostgreSQL database dump complete
 --
 
-\unrestrict ycs13zFD9fvT6dfurIn3ghdvcEIefpRSINz9JBGwoa1xVUsNivX7gcpzU45sKTH
+\unrestrict Zb9m0mjyfkk7ozPccSMiPmbjcSurTXb0DApMmMeid7tyRLT0ClfUbEgYfaANAsR
 

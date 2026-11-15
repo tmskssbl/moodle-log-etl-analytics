@@ -1,0 +1,86 @@
+# Moodle ETL & Analytics — Project Backlog
+
+**ETL/Analyzis - Moodle logs** · Updated 14 November 2026
+
+**Done** = completed. **In progress** = evidence of partial completion. **Open** = actionable. **Verify** = confirmation or measurement needed. **Frozen** = deferred. **Candidate** = proposed improvement.
+
+## ETL and data quality
+
+### Remaining implementation
+
+- [x] **ETL-13 · Open · High — Finalize batches after warehouse reconciliation.** Move `complete_batch(batch_id)` off the cleaning branch. Keep the batch in `processing` until the warehouse load and required fact check succeed. Verify warehouse failures stay failed and define the terminal outcome for valid zero-clean batches. Track the shared reporting refresh independently.
+
+- [ ] **ETL-03 · Open · High — Implement clean-to-fact reconciliation.** Compare clean events and facts per logs batch by `clean_id`. Count zero, one and multiple matches, classify missing events by eligibility and course/user resolution, and define warning and failure rules before gating batch completion. Cleaning baseline for batches 82–87: 8,401,369 raw = 7,611,357 clean + 790,012 rejected. [Thesis Tasks](https://app.notion.com/p/406d033091e9810d83cee35cad467ea1)
+
+### Progress and verification
+
+- [x] **ETL-01 · Done · Medium — Unify supplementary ingestion.** Participants, timetable and results now follow file registration and checksums, raw staging, file-level batch claims and source-specific cleaning. Detailed reject persistence is tracked in ETL-08 and rerun verification in ETL-02.
+
+- [ ] **ETL-02 · Verify — Test full runs, failures and reruns.** The latest warehouse load was reported successful. Verify unchanged-input replay, zero-clean and mixed/empty inputs, rollback, stage cleanup and retry after a controlled failure. Record observed outcomes, including failure-path email delivery and batch ID rendering.
+
+- [ ] **ETL-04 · Candidate — Formalize validation, monitoring and testing.** Define warning versus hard-fail rules. Review gaps in quality checks, lineage, quarantine, batch audit and error reporting. Add checks for schema changes, reproducibility and failures. Source: earlier **ETL improvement backlog**.
+
+- [ ] **ETL-05 · In progress — Finish documenting orchestration and source boundaries.** The controller and source-specific cleaning branches are in place. Review reproducible configuration and transaction boundaries. See ETL-09 for wiring and DWH-10–11 for the database load and refresh.
+
+- [x] **ETL-06 · Done — Wire supplementary batch claims into Alteryx.** Pass the staged file and claimed `batch_id` to the source cleaning branch. The file-to-batch link is stored in `batch_supplementary_files`.
+
+- [x] **ETL-07 · Done — Return the original Moodle filename in the raw-row query.** Join `raw_source_files` to batch-scoped `raw_logs_data` and return the filename used for semester extraction.
+
+- [ ] **ETL-08 · Frozen — Store rejected supplementary items.** Persist Alteryx validation rejects in PostgreSQL with `batch_id`, `supplementary_file_id`, `source_row_number`, `source_item_number`, the rejection reason, and the original item when available. Participants cleaning and validation are wired, with reject storage pending. Use the same table for results and timetable. Finalize each batch after its clean and reject writes finish, and verify that a rejected participant group can be traced to its source without losing valid sibling groups.
+
+- [x] **ETL-09 · Done — Wire separate warehouse and reporting steps into Alteryx.** After cleaning and reconciliation, call the PostgreSQL warehouse loader for each eligible file batch. Trigger the reporting refresh after the warehouse loads it depends on commit. Report load and refresh outcomes separately so a failed refresh can be retried independently.
+
+- [ ] **ETL-10 · Candidate — Simplify the main workflow canvas.** Label the Python ingestion tool and the source cleaning branches. Extract shared count reconciliation into a standard macro if the four sources use the same rules. Preserve the raw-side batch ID and distinguish a reconciled batch with zero clean rows from a count mismatch.
+
+- [ ] **ETL-11 · Verify — Confirm a single reconciliation output per batch.** The recent `clean_logs` output repeated summaries for batches 82–87 while the control Group By field was unset. Confirm the final grouping produces one row per `batch_id` and one downstream status update per batch. Also exercise a zero-clean batch.
+
+- [x] **ETL-12 · Done — Verify successful-run email delivery.** The successful Alteryx run delivered the notification.
+
+- [x] **ETL-13 · Done — Correct Complete Batch placement.** Verified the corrected position in a successful run.
+- [ ] **ETL-14 · Open — Archive completed input files.** Move each source file from Landing to Archive only after its warehouse load commits and `complete_batch(batch_id)` succeeds. Keep failed inputs available for retry. If the move fails after completion, retry archiving without reloading the batch. Verify a mixed-success run archives only completed files. Track reporting refresh and email failures independently.
+
+## Identity mapping and warehouse
+
+- [ ] **DWH-01 · In progress · High — Audit `internal_course_id` extraction.** The restore event containing both old ID 2034 and new ID 2844 has been identified. Verify the final extraction rule and quantify missing or misparsed IDs by semester and event type. [Thesis Tasks](https://app.notion.com/p/406d033091e98159b08be7d0d207d862)
+- [ ] **DWH-02 · Open · High — Resolve ambiguous and unmatched courses.** Measure each category separately, validate the ID and unique fallback matching paths, and record residual coverage. [Thesis Tasks](https://app.notion.com/p/406d033091e981bfabc9d50a7f6782a3)
+- [ ] **DWH-03 · Open · Medium — Validate participant-derived enrollments.** Reconcile rosters, Moodle enrollment events and group assignments. Decide how participant snapshot timing affects historical enrollment and active-student denominators. [Thesis Tasks](https://app.notion.com/p/406d033091e9812c8ad9dc6d8685e82d) · [Snapshot timing](https://app.notion.com/p/406d033091e981a49867e154696a05e1)
+- [ ] **DWH-04 · Verify — Reconcile timetable coverage and instructor rows.** Recheck the earlier 6,066 clean versus 4,109 loaded rows. Separate unresolved course/group matches from same-session instructor rows and verify distinct sessions are preserved. Sources: **Timetable rows missing check**, **Combine Teacher Rows**.
+- [ ] **DWH-05 · Verify — Check results linkage.** Verify student, course and semester matches, including missing internal course IDs. Quantify unresolved and ambiguous rows. Source: results-load work.
+- [ ] **DWH-06 · Verify — Confirm system quiz identity handling.** Check the current system-account mapping and treatment in student metrics. [Issues & Decisions](https://app.notion.com/p/406d033091e98161b771facc95dee252)
+- [ ] **DWH-07 · Open · Medium — Validate weekly and student aggregates.** Reconcile representative totals to facts. Verify denominators, zero-activity weeks and inputs to the intensity and pattern classifications. [Thesis Tasks](https://app.notion.com/p/406d033091e981dd933bc5972b93c41d)
+- [ ] **DWH-08 · Candidate — Review warehouse maintenance.** Assess foreign-key validation, schema dump organization, historical and late-arriving records, and privacy controls. Source: earlier warehouse and ETL improvement notes.
+- [ ] **DWH-09 · Open · High — Audit warehouse procedures and cross-source ID joins.** Compare live procedure definitions with current table names, keys and file lineage. Start with a read-only `load_event_fact` diagnostic for one logs batch. Keep one diagnostic row per `clean_id`, count unique, missing, ambiguous and fallback matches, and reconcile with ETL-03. Check course and semester resolution, user ID and Neptun mappings, and course groups within the resolved course. Review the supplementary loaders under DWH-03–05 for legacy joins, conflicting identifiers and scans outside the requested batch.
+- [ ] **DWH-10 · Verify — Test batch-scoped warehouse loading.** Routing worked in the latest run. Verify logs before supplementary batches, participant groups before timetable matching and replay without duplicates. Verify affected-course tracking with DWH-11.
+- [ ] **DWH-11 · Verify — Refresh reporting data by affected course.** Confirm that the refresh called by ETL-09 rebuilds each affected course’s summaries from its full warehouse history, including weekly activity and pattern classifications. Retain pending course IDs until the refresh commits. Verify that a supplementary-only batch and a correction to an earlier week both update reporting, and assess whether the class timing materialized view needs an incremental replacement.
+- [ ] **DWH-13 · Open — Load timetable-only course groups.** Create missing groups for uniquely resolved Moodle courses, reuse the participant group key, link timetable rows, and test ambiguous matches and duplicate-free replay.
+- [ ] **DWH-12 · Candidate — Review warehouse naming and lookup tables.** Evaluate dropping `dim_` prefixes after validating the loaders. If adopted, migrate the names and verify references in PostgreSQL, Alteryx and Tableau. Review IP address, event origin and component as separate concepts. Evaluate storing origin directly on the event fact if it remains a label-only lookup.
+
+## Analysis and Tableau
+
+- [ ] **BI-01 · Open — Explain Moodle component semantics.** Inspect representative `component`, `target_type`, `target_name` and `event_name` combinations. Record what the component adds to event interpretation. Source: **Component relevance analysis**.
+- [ ] **BI-02 · Open — Explain class-timing target coverage.** Trace the 76 targets in `dim_target` versus 25 in `mv_student_course_class_activity` for course 14351. Separate targets without eligible events from events without a matched session. Source: **Worksheet időeltéréshez**.
+- [ ] **BI-03 · In progress — Validate class timing and Tableau performance.** The class activity materialized view exists. Measure worksheet performance and check the refresh, Budapest-local day/night boundaries and before/during/after-class buckets. Source: **Worksheet időeltéréshez**.
+- [ ] **BI-04 · In progress · Medium — Finalize dashboard metrics and examples.** Heatmap and class-timing worksheets have been started. Verify course and student measures. Select heatmap, student progress and class-timing examples for the thesis. [Thesis Tasks](https://app.notion.com/p/406d033091e981169123e73ec64d6b02) · **Dashboard Ideas for Thesis**
+- [ ] **BI-05 · Candidate — Revisit IP-origin classification.** Assess whether usage features improve on-campus classification and document VPN and shared-IP limitations. Source: earlier IP-origin analysis.
+
+## Thesis writing and evaluation
+
+Page numbers refer to the 18-page draft uploaded on 11 November. [Current thesis draft](https://chatgpt.com/library?file_id=libfile_d50e299cc6b88191b96b5ac9a926526a\&account_id=personal)
+
+- [ ] **TH-01 · In progress · High — Complete the warehouse model (pp. 12–14).** Expand the existing outline into prose on fact and dimension grain, keys and relationships. Distinguish subject, Moodle course instance and course group. Cover enrollments, group memberships, timetable and results. Insert the current PowerDesigner schema and explain uniqueness and traceability.
+- [ ] **TH-02 · In progress · High — Update the ETL architecture and workflow (pp. 14–16).** Correct `raw_data` to `raw_logs_data` and align names with the schema. Replace the old multi-file batch description with file-level claims and both batch-file junction tables. Describe source routing, the implemented macros, supplementary raw JSONB, group/result expansion and lineage. Describe `statistics_updated`, `warehouse_loaded`, the fact reconciliation gate and the terminal status, including zero-clean and failure paths (ETL-13). Explain accepted input versus clean output counts, partial rejects, zero-clean batches, completion order, retries and transaction boundaries. Document detailed reject storage and email behavior according to their verified state (ETL-08, ETL-11, ETL-12). [Thesis Tasks](https://app.notion.com/p/406d033091e981b78781cf0fe36dde58)
+  Document the warehouse reconciliation after the load. Match log facts by `clean_id`, participants by enrollment and group membership, results by resolved course and student plus value, type and date, and timetable by grouped class occurrence. In Alteryx, combine the per-batch checks, gate the run-level refresh on passing checks, and complete each batch after the refresh succeeds.
+- [ ] **TH-03 · Open · High — Evaluate the prototype (pp. 17–18).** Report raw/clean/rejected counts and clean-to-fact coverage separately. Define the `clean_id` grain and report missing and duplicate facts with reasons. Include representative run, replay, failure and refresh results (ETL-02, ETL-03, DWH-11). Compare ordinary and materialized views using query and refresh measurements. Discuss roster snapshots, unequal source coverage, scheduled classes, system events and what Moodle activity can show about student progress. Write the conclusion against the five requirements and reserve future work for remaining improvements. [Thesis Tasks](https://app.notion.com/p/406d033091e9818e8edbd83fcf325e06)
+  Record the 13–14 November overnight warehouse reload as verification in progress. The reset preserves raw and clean staging, rejected rows, batch history and ID sequences. After the run, record per-source reconciliation counts, the number of distinct courses refreshed, runtime, and final batch statuses. The supplementary checks passed individually in PostgreSQL on sample batches of 190 participant records, 138 results and 3,138 grouped timetable occurrences. Record the overnight outcome once confirmed.
+- [ ] **TH-04 · Verify — Prepare dashboard appendix figures.** Verify final landscape exports, legibility and captions. Keep the figures necessary to interpret the results in the main text.
+- [ ] **TH-05 · In progress — Complete the introduction and theory (pp. 1–3).** Turn existing notes into prose on objectives, learning analytics, dimensional modeling, ETL/ELT, staging, data quality and identifier resolution. State the prototype and analysis questions and support key concepts with literature.
+- [ ] **TH-06 · In progress — Complete source coverage and quality (pp. 3–11).** Add a source-by-semester coverage table and measured quality indicators. Clarify source versus clean row grain, actual pseudonymization, roster snapshots, and the relationship between component, event name and target/context. Use representative examples.
+- [ ] **TH-07 · In progress · High — Complete integration (pp. 16–18).** Explain Moodle user, roster and Neptun matching, role and system accounts, course-ID precedence and ambiguous cases. Include the Course restored example. Finish roster/group/timetable linkage, repeated instructor or programme rows and results linkage with multiple attempts. Quantify residual unmatched records after DWH-01–06 and ETL-03.
+- [ ] **TH-08 · Open · High — Describe aggregates and timing methods (p. 17).** Define weekly, student–course and student–class grain, active-student denominators and zero activity. Document intensity and pattern rules, group matching and fallback, nearest scheduled class, before/during/after, Budapest local time, day/night boundaries and eligible or unmatched events. Verify the target coverage and metric definitions under DWH-07 and BI-02–03.
+  Describe how the refresh wrapper combines course IDs from Moodle event facts and participant records, deduplicates them, and rebuilds weekly, course, student, component and target aggregates. Document Budapest-local boundaries and the 15% current-roster participation rule. Describe the separate class-timing materialized-view refresh.
+- [ ] **TH-09 · Open · High — Write the analysis chapter (p. 18).** Include course overview, weekly trends and weekday heatmaps, class-relative timing, and a student-level example with results where coverage allows. For each, give the question, sample, filters, metric, figure, finding and limitations. Distinguish association from causation when comparing activity with results.
+- [ ] **TH-10 · Open — Finish main-text editing.** Remove TODOs and draft notes, move implemented macros into the ETL chapter, use consistent terminology, and check cross-references, numbering, captions and bibliography. Keep full schema and dashboard exports in the appendix where useful.
+
+## Maintaining the list
+
+Add new project to-dos to the relevant workstream. Update the existing task ID when a later discussion adds evidence or repeats a task. Mark completion after the underlying work is done. The initial list combines all eight [Thesis Tasks](https://app.notion.com/p/7c331c1985d54fa880060e9aefa35550), related [Issues & Decisions](https://app.notion.com/p/3eab7d3ff5fc47698421875790593167), and recoverable project-chat items. The [thesis brief](https://chatgpt.com/library?file_id=libfile_129f3689d2288191879a461cb4168b52\&account_id=personal) defines project scope. Older or unretrieved conversations may contain additional tasks.

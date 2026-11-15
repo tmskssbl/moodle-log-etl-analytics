@@ -13,6 +13,7 @@ destinations = {
     "SEQUENCE OWNED BY": "tables.sql", "DEFAULT": "tables.sql",
     "FUNCTION": "functions.sql", "PROCEDURE": "procedures.sql",
     "CONSTRAINT": "constraints.sql", "FK CONSTRAINT": "constraints.sql",
+    "VIEW": "views.sql", "MATERIALIZED VIEW": "views.sql",
     "INDEX": "indexes.sql",
 }
 unknown = {m[1] for m in matches} - destinations.keys()

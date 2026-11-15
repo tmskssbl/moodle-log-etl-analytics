@@ -2,12 +2,7 @@
 -- Initial event matching can still take time. Summary reads stored matches only.
 -- One transaction publishes a consistent set; normal refresh blocks readers.
 BEGIN ISOLATION LEVEL REPEATABLE READ;
-REFRESH MATERIALIZED VIEW public.mv_student_class_scope;
-ANALYZE public.mv_student_class_scope;
-REFRESH MATERIALIZED VIEW public.mv_event_class_timing;
-ANALYZE public.mv_event_class_timing;
-REFRESH MATERIALIZED VIEW public.mv_student_course_class_activity;
-ANALYZE public.mv_student_course_class_activity;
+SELECT public.refresh_class_timing_views() AS class_timing_refreshed;
 COMMIT;
 
 SELECT COUNT(*) AS student_class_rows

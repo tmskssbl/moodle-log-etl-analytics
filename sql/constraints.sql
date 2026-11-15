@@ -1,4 +1,20 @@
 --
+-- Name: batch_source_files batch_source_files_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.batch_source_files
+    ADD CONSTRAINT batch_source_files_pkey PRIMARY KEY (batch_id, source_file_id);
+
+
+--
+-- Name: batch_supplementary_files batch_supplementary_files_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.batch_supplementary_files
+    ADD CONSTRAINT batch_supplementary_files_pkey PRIMARY KEY (batch_id, supplementary_file_id);
+
+
+--
 -- Name: batches batches_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -271,11 +287,43 @@ ALTER TABLE ONLY public.raw_logs_data
 
 
 --
+-- Name: raw_participants_data raw_participants_data_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.raw_participants_data
+    ADD CONSTRAINT raw_participants_data_pkey PRIMARY KEY (supplementary_file_id, source_row_number);
+
+
+--
+-- Name: raw_results_data raw_results_data_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.raw_results_data
+    ADD CONSTRAINT raw_results_data_pkey PRIMARY KEY (supplementary_file_id, source_row_number);
+
+
+--
 -- Name: raw_source_files raw_source_files_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.raw_source_files
     ADD CONSTRAINT raw_source_files_pkey PRIMARY KEY (source_file_id);
+
+
+--
+-- Name: raw_source_files raw_source_files_sha256_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.raw_source_files
+    ADD CONSTRAINT raw_source_files_sha256_key UNIQUE (sha256);
+
+
+--
+-- Name: raw_timetable_data raw_timetable_data_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.raw_timetable_data
+    ADD CONSTRAINT raw_timetable_data_pkey PRIMARY KEY (supplementary_file_id, source_row_number);
 
 
 --
@@ -300,6 +348,22 @@ ALTER TABLE ONLY public.student_course_component_activity
 
 ALTER TABLE ONLY public.subjects
     ADD CONSTRAINT subjects_pk PRIMARY KEY (subject_id);
+
+
+--
+-- Name: supplementary_source_files supplementary_source_files_identity_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.supplementary_source_files
+    ADD CONSTRAINT supplementary_source_files_identity_key UNIQUE (source_type, original_filename, sha256);
+
+
+--
+-- Name: supplementary_source_files supplementary_source_files_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.supplementary_source_files
+    ADD CONSTRAINT supplementary_source_files_pkey PRIMARY KEY (supplementary_file_id);
 
 
 --
@@ -351,11 +415,115 @@ ALTER TABLE ONLY public.raw_logs_data
 
 
 --
+-- Name: batch_source_files batch_source_files_batch_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.batch_source_files
+    ADD CONSTRAINT batch_source_files_batch_fkey FOREIGN KEY (batch_id) REFERENCES public.batches(batch_id) ON DELETE CASCADE;
+
+
+--
+-- Name: batch_source_files batch_source_files_file_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.batch_source_files
+    ADD CONSTRAINT batch_source_files_file_fkey FOREIGN KEY (source_file_id) REFERENCES public.raw_source_files(source_file_id);
+
+
+--
+-- Name: batch_supplementary_files batch_supplementary_files_batch_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.batch_supplementary_files
+    ADD CONSTRAINT batch_supplementary_files_batch_fkey FOREIGN KEY (batch_id) REFERENCES public.batches(batch_id) ON DELETE CASCADE;
+
+
+--
+-- Name: batch_supplementary_files batch_supplementary_files_file_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.batch_supplementary_files
+    ADD CONSTRAINT batch_supplementary_files_file_fkey FOREIGN KEY (supplementary_file_id) REFERENCES public.supplementary_source_files(supplementary_file_id);
+
+
+--
 -- Name: clean_logs_data clean_data_batch_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.clean_logs_data
     ADD CONSTRAINT clean_data_batch_id_fkey FOREIGN KEY (batch_id) REFERENCES public.batches(batch_id);
+
+
+--
+-- Name: clean_participants_data clean_participants_batch_file_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.clean_participants_data
+    ADD CONSTRAINT clean_participants_batch_file_fkey FOREIGN KEY (batch_id, supplementary_file_id) REFERENCES public.batch_supplementary_files(batch_id, supplementary_file_id);
+
+
+--
+-- Name: clean_participants_data clean_participants_batch_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.clean_participants_data
+    ADD CONSTRAINT clean_participants_batch_fkey FOREIGN KEY (batch_id) REFERENCES public.batches(batch_id);
+
+
+--
+-- Name: clean_participants_data clean_participants_raw_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.clean_participants_data
+    ADD CONSTRAINT clean_participants_raw_fkey FOREIGN KEY (supplementary_file_id, source_row_number) REFERENCES public.raw_participants_data(supplementary_file_id, source_row_number);
+
+
+--
+-- Name: clean_results_data clean_results_batch_file_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.clean_results_data
+    ADD CONSTRAINT clean_results_batch_file_fkey FOREIGN KEY (batch_id, supplementary_file_id) REFERENCES public.batch_supplementary_files(batch_id, supplementary_file_id);
+
+
+--
+-- Name: clean_results_data clean_results_batch_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.clean_results_data
+    ADD CONSTRAINT clean_results_batch_fkey FOREIGN KEY (batch_id) REFERENCES public.batches(batch_id);
+
+
+--
+-- Name: clean_results_data clean_results_raw_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.clean_results_data
+    ADD CONSTRAINT clean_results_raw_fkey FOREIGN KEY (supplementary_file_id, source_row_number) REFERENCES public.raw_results_data(supplementary_file_id, source_row_number);
+
+
+--
+-- Name: clean_timetable_data clean_timetable_batch_file_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.clean_timetable_data
+    ADD CONSTRAINT clean_timetable_batch_file_fkey FOREIGN KEY (batch_id, supplementary_file_id) REFERENCES public.batch_supplementary_files(batch_id, supplementary_file_id);
+
+
+--
+-- Name: clean_timetable_data clean_timetable_batch_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.clean_timetable_data
+    ADD CONSTRAINT clean_timetable_batch_fkey FOREIGN KEY (batch_id) REFERENCES public.batches(batch_id);
+
+
+--
+-- Name: clean_timetable_data clean_timetable_raw_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.clean_timetable_data
+    ADD CONSTRAINT clean_timetable_raw_fkey FOREIGN KEY (supplementary_file_id, source_row_number) REFERENCES public.raw_timetable_data(supplementary_file_id, source_row_number);
 
 
 --
@@ -551,6 +719,30 @@ ALTER TABLE ONLY public.raw_logs_data
 
 
 --
+-- Name: raw_participants_data raw_participants_file_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.raw_participants_data
+    ADD CONSTRAINT raw_participants_file_fkey FOREIGN KEY (supplementary_file_id) REFERENCES public.supplementary_source_files(supplementary_file_id);
+
+
+--
+-- Name: raw_results_data raw_results_file_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.raw_results_data
+    ADD CONSTRAINT raw_results_file_fkey FOREIGN KEY (supplementary_file_id) REFERENCES public.supplementary_source_files(supplementary_file_id);
+
+
+--
+-- Name: raw_timetable_data raw_timetable_file_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.raw_timetable_data
+    ADD CONSTRAINT raw_timetable_file_fkey FOREIGN KEY (supplementary_file_id) REFERENCES public.supplementary_source_files(supplementary_file_id);
+
+
+--
 -- Name: results results_course_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -629,77 +821,4 @@ ALTER TABLE ONLY public.timetable
 ALTER TABLE ONLY public.timetable
     ADD CONSTRAINT timetable_course_id_fkey FOREIGN KEY (course_id) REFERENCES public.courses(course_id);
 
-ALTER TABLE ONLY public.raw_source_files
-    ADD CONSTRAINT raw_source_files_sha256_key UNIQUE (sha256);
 
-ALTER TABLE public.supplementary_source_files
-    ADD CONSTRAINT supplementary_source_files_pkey PRIMARY KEY (supplementary_file_id),
-    ADD CONSTRAINT supplementary_source_files_identity_key UNIQUE (source_type, original_filename, sha256);
-
-ALTER TABLE public.batch_source_files
-    ADD CONSTRAINT batch_source_files_pkey PRIMARY KEY (batch_id, source_file_id),
-    ADD CONSTRAINT batch_source_files_batch_fkey FOREIGN KEY (batch_id)
-        REFERENCES public.batches (batch_id) ON DELETE CASCADE,
-    ADD CONSTRAINT batch_source_files_file_fkey FOREIGN KEY (source_file_id)
-        REFERENCES public.raw_source_files (source_file_id);
-
-ALTER TABLE public.batch_supplementary_files
-    ADD CONSTRAINT batch_supplementary_files_pkey PRIMARY KEY (batch_id, supplementary_file_id),
-    ADD CONSTRAINT batch_supplementary_files_batch_fkey FOREIGN KEY (batch_id)
-        REFERENCES public.batches (batch_id) ON DELETE CASCADE,
-    ADD CONSTRAINT batch_supplementary_files_file_fkey FOREIGN KEY (supplementary_file_id)
-        REFERENCES public.supplementary_source_files (supplementary_file_id);
-
-ALTER TABLE public.raw_participants_data
-    ADD CONSTRAINT raw_participants_data_pkey PRIMARY KEY (supplementary_file_id, source_row_number),
-    ADD CONSTRAINT raw_participants_file_fkey FOREIGN KEY (supplementary_file_id)
-        REFERENCES public.supplementary_source_files (supplementary_file_id);
-
-ALTER TABLE public.clean_participants_data
-    ADD CONSTRAINT clean_participants_batch_fkey FOREIGN KEY (batch_id)
-        REFERENCES public.batches (batch_id),
-    ADD CONSTRAINT clean_participants_batch_file_fkey FOREIGN KEY (batch_id, supplementary_file_id)
-        REFERENCES public.batch_supplementary_files (batch_id, supplementary_file_id),
-    ADD CONSTRAINT clean_participants_raw_fkey FOREIGN KEY (supplementary_file_id, source_row_number)
-        REFERENCES public.raw_participants_data (supplementary_file_id, source_row_number),
-    ADD CONSTRAINT clean_participants_lineage_check CHECK (
-        (supplementary_file_id IS NULL AND source_row_number IS NULL AND source_item_number IS NULL)
-        OR (supplementary_file_id IS NOT NULL AND source_row_number IS NOT NULL
-            AND source_item_number IS NOT NULL AND source_item_number > 0)
-    );
-
-ALTER TABLE public.raw_results_data
-    ADD CONSTRAINT raw_results_data_pkey PRIMARY KEY (supplementary_file_id, source_row_number),
-    ADD CONSTRAINT raw_results_file_fkey FOREIGN KEY (supplementary_file_id)
-        REFERENCES public.supplementary_source_files (supplementary_file_id);
-
-ALTER TABLE public.clean_results_data
-    ADD CONSTRAINT clean_results_batch_fkey FOREIGN KEY (batch_id)
-        REFERENCES public.batches (batch_id),
-    ADD CONSTRAINT clean_results_batch_file_fkey FOREIGN KEY (batch_id, supplementary_file_id)
-        REFERENCES public.batch_supplementary_files (batch_id, supplementary_file_id),
-    ADD CONSTRAINT clean_results_raw_fkey FOREIGN KEY (supplementary_file_id, source_row_number)
-        REFERENCES public.raw_results_data (supplementary_file_id, source_row_number),
-    ADD CONSTRAINT clean_results_lineage_check CHECK (
-        (supplementary_file_id IS NULL AND source_row_number IS NULL AND source_item_number IS NULL)
-        OR (supplementary_file_id IS NOT NULL AND source_row_number IS NOT NULL
-            AND source_item_number IS NOT NULL AND source_item_number > 0)
-    );
-
-ALTER TABLE public.raw_timetable_data
-    ADD CONSTRAINT raw_timetable_data_pkey PRIMARY KEY (supplementary_file_id, source_row_number),
-    ADD CONSTRAINT raw_timetable_file_fkey FOREIGN KEY (supplementary_file_id)
-        REFERENCES public.supplementary_source_files (supplementary_file_id);
-
-ALTER TABLE public.clean_timetable_data
-    ADD CONSTRAINT clean_timetable_batch_fkey FOREIGN KEY (batch_id)
-        REFERENCES public.batches (batch_id),
-    ADD CONSTRAINT clean_timetable_batch_file_fkey FOREIGN KEY (batch_id, supplementary_file_id)
-        REFERENCES public.batch_supplementary_files (batch_id, supplementary_file_id),
-    ADD CONSTRAINT clean_timetable_raw_fkey FOREIGN KEY (supplementary_file_id, source_row_number)
-        REFERENCES public.raw_timetable_data (supplementary_file_id, source_row_number),
-    ADD CONSTRAINT clean_timetable_lineage_check CHECK (
-        (supplementary_file_id IS NULL AND source_row_number IS NULL AND source_item_number IS NULL)
-        OR (supplementary_file_id IS NOT NULL AND source_row_number IS NOT NULL
-            AND source_item_number IS NOT NULL AND source_item_number > 0)
-    );

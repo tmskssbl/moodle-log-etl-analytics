@@ -34,10 +34,10 @@ CREATE UNIQUE INDEX clean_timetable_lineage_idx ON public.clean_timetable_data U
 
 
 --
--- Name: idx_event_fact_course_time; Type: INDEX; Schema: public; Owner: -
+-- Name: idx_event_fact_batch_id; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_event_fact_course_time ON public.event_fact USING btree (subject_id, event_time);
+CREATE INDEX idx_event_fact_batch_id ON public.event_fact USING btree (batch_id);
 
 
 --
@@ -117,5 +117,3 @@ CREATE INDEX mv_event_timing_course_user_idx ON public.mv_event_class_timing USI
 CREATE UNIQUE INDEX mv_event_timing_event_uq ON public.mv_event_class_timing USING btree (event_id);
 
 
-
-CREATE INDEX idx_event_fact_batch_id ON public.event_fact (batch_id);

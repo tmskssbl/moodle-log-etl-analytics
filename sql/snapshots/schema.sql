@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict Zb9m0mjyfkk7ozPccSMiPmbjcSurTXb0DApMmMeid7tyRLT0ClfUbEgYfaANAsR
+\restrict 1WlJYzUNIKw1xTfXg4BiWnuNDqGHhe4sGp1CeV7cYA0J6GG9UzibfdYhl9TcWeR
 
 -- Dumped from database version 18.3
 -- Dumped by pg_dump version 18.3
@@ -524,42 +524,29 @@ $$;
 
 
 --
--- Name: classify_course_activity_patterns(bigint); Type: PROCEDURE; Schema: public; Owner: -
+-- Name: classify_course_activity_patterns(bigint[]); Type: PROCEDURE; Schema: public; Owner: -
 --
 
-CREATE PROCEDURE public.classify_course_activity_patterns(IN p_batch_id bigint)
+CREATE PROCEDURE public.classify_course_activity_patterns(IN p_course_ids bigint[])
     LANGUAGE plpgsql
     AS $$
 BEGIN
     WITH affected_courses AS (
-        SELECT DISTINCT ef.course_id
-        FROM public.event_fact ef
-        WHERE ef.batch_id = p_batch_id
-          AND ef.course_id IS NOT NULL
-    ),
-
-    enrollment_stats AS (
-        SELECT
-            e.course_id,
-            COUNT(*)::integer AS enrolled_users
-        FROM public.enrollments e
-        JOIN affected_courses ac
-            ON ac.course_id = e.course_id
-        WHERE e.role_id = 5
-          AND e.is_currently_enrolled
-        GROUP BY e.course_id
+        SELECT c.course_id
+        FROM public.courses c
+        WHERE c.course_id = ANY (p_course_ids)
     ),
 
     semester_bounds AS (
         SELECT
             c.course_id,
-            date_trunc('week', ds.start_date) AS first_week_start,
+            date_trunc('week', (ds.start_date AT TIME ZONE 'Europe/Budapest')) AS first_week_start,
 
             CEIL(
                 EXTRACT(
                     EPOCH FROM (
-                        ds.end_date::timestamp + interval '1 day'
-                        - date_trunc('week', ds.start_date)::timestamp
+                        (ds.end_date AT TIME ZONE 'Europe/Budapest')::date + interval '1 day'
+                        - date_trunc('week', (ds.start_date AT TIME ZONE 'Europe/Budapest'))::timestamp
                     )
                 ) / 604800.0
             )::integer AS semester_week_count
@@ -575,8 +562,6 @@ BEGIN
         SELECT
             cwa.course_id,
             cwa.event_count,
-            cwa.active_students_week,
-            es.enrolled_users,
             sb.semester_week_count,
 
             AVG(cwa.event_count) OVER (
@@ -585,7 +570,7 @@ BEGIN
 
             (
                 (
-                    cwa.week_start::date
+                    (cwa.week_start AT TIME ZONE 'Europe/Budapest')::date
                     - sb.first_week_start::date
                 ) / 7 + 1
             ) AS semester_week_nr,
@@ -597,8 +582,6 @@ BEGIN
         FROM public.course_weekly_activity cwa
         JOIN semester_bounds sb
             ON sb.course_id = cwa.course_id
-        LEFT JOIN enrollment_stats es
-            ON es.course_id = cwa.course_id
     ),
 
     stats AS (
@@ -606,14 +589,7 @@ BEGIN
             course_id,
 
             COUNT(*) FILTER (
-                WHERE active_students_week::numeric
-                    / NULLIF(enrolled_users, 0) >= 0.15
-            )::integer AS threshold_active_weeks,
-
-            SUM(event_count)::integer AS total_events,
-
-            COUNT(*) FILTER (
-                WHERE event_count >= avg_weekly_events * 2
+                WHERE event_count > 0 AND event_count >= avg_weekly_events * 2
             )::integer AS peak_week_count,
 
             ROUND(
@@ -640,16 +616,7 @@ BEGIN
                     0
                 )::numeric / NULLIF(SUM(event_count), 0),
                 6
-            ) AS second_half_event_share,
-
-            ROUND(
-                COUNT(*) FILTER (
-                    WHERE active_students_week::numeric
-                        / NULLIF(enrolled_users, 0) >= 0.15
-                )::numeric
-                / NULLIF(MAX(semester_week_count), 0),
-                6
-            ) AS active_week_share
+            ) AS second_half_event_share
 
         FROM weekly
         GROUP BY course_id
@@ -658,26 +625,26 @@ BEGIN
     metrics AS (
         SELECT
             ac.course_id,
-            COALESCE(s.total_events, 0) AS total_events,
-            COALESCE(es.enrolled_users, 0) AS enrolled_users,
-            COALESCE(s.threshold_active_weeks, 0) AS active_weeks,
+            COALESCE(c.total_events, 0) AS total_events,
+            COALESCE(c.enrolled_users, 0) AS enrolled_users,
+            COALESCE(c.active_weeks, 0) AS active_weeks,
             COALESCE(s.peak_week_count, 0) AS peak_week_count,
             s.peak_to_avg_ratio,
             s.first_half_event_share,
             s.second_half_event_share,
-            s.active_week_share,
+            ROUND(COALESCE(c.active_weeks, 0)::numeric / NULLIF(sb.semester_week_count, 0), 6) AS active_week_share,
 
             ROUND(
-                COALESCE(s.total_events, 0)::numeric
-                / NULLIF(es.enrolled_users, 0),
+                COALESCE(c.total_events, 0)::numeric
+                / NULLIF(c.enrolled_users, 0),
                 6
             ) AS total_events_per_enrolled_student
 
         FROM affected_courses ac
         LEFT JOIN stats s
             ON s.course_id = ac.course_id
-        LEFT JOIN enrollment_stats es
-            ON es.course_id = ac.course_id
+        JOIN public.courses c ON c.course_id = ac.course_id
+        LEFT JOIN semester_bounds sb ON sb.course_id = ac.course_id
     ),
 
     classified AS (
@@ -770,9 +737,6 @@ BEGIN
         second_half_event_share = cl.second_half_event_share,
         active_week_share = cl.active_week_share,
 
-        active_weeks = cl.active_weeks,
-        total_events = cl.total_events,
-        enrolled_users = cl.enrolled_users,
         total_events_per_enrolled_student =
             cl.total_events_per_enrolled_student,
 
@@ -991,19 +955,20 @@ $$;
 
 
 --
--- Name: load_enrollment_groups(); Type: PROCEDURE; Schema: public; Owner: -
+-- Name: load_enrollment_groups(bigint); Type: PROCEDURE; Schema: public; Owner: -
 --
 
-CREATE PROCEDURE public.load_enrollment_groups()
+CREATE PROCEDURE public.load_enrollment_groups(IN p_batch_id bigint)
     LANGUAGE plpgsql
     AS $$
 BEGIN
     -- Each participant must resolve to exactly one course.
-    IF EXISTS (
+    IF EXISTS (	
         SELECT 1
         FROM public.clean_participants_data cp
         LEFT JOIN public.courses c
             ON c.internal_course_id = cp.internal_course_id
+		WHERE cp.batch_id = p_batch_id
         GROUP BY cp.participant_id
         HAVING COUNT(c.course_id) <> 1
     ) THEN
@@ -1017,6 +982,7 @@ BEGIN
         FROM public.clean_participants_data cp
         LEFT JOIN public.dim_user du
             ON du.neptun_code = cp.neptun_code
+		WHERE cp.batch_id = p_batch_id
         GROUP BY cp.participant_id
         HAVING COUNT(du.user_id) <> 1
     ) THEN
@@ -1035,8 +1001,11 @@ BEGIN
             ON cg.course_id = c.course_id
            AND cg.course_code = cp.course_code
            AND cg.course_type = cp.course_type
-        WHERE NULLIF(BTRIM(cp.course_code), '') IS NOT NULL
-           OR NULLIF(BTRIM(cp.course_type), '') IS NOT NULL
+		WHERE cp.batch_id = p_batch_id
+        AND (
+			NULLIF(BTRIM(cp.course_code), '') IS NOT NULL
+            OR NULLIF(BTRIM(cp.course_type), '') IS NOT NULL
+			)
         GROUP BY cp.participant_id
         HAVING COUNT(cg.course_group_id) <> 1
     ) THEN
@@ -1069,7 +1038,7 @@ BEGIN
         ON du.neptun_code = cp.neptun_code
     JOIN public.courses c
         ON c.internal_course_id = cp.internal_course_id
-
+	WHERE cp.batch_id = p_batch_id
     ON CONFLICT (user_id, course_id)
     DO UPDATE SET
         role_id = 5,
@@ -1096,7 +1065,7 @@ BEGIN
         ON cg.course_id = c.course_id
        AND cg.course_code = cp.course_code
        AND cg.course_type = cp.course_type
-
+	WHERE cp.batch_id = p_batch_id
     ON CONFLICT (enrollment_id, course_group_id)
     DO NOTHING;
 END;
@@ -1360,7 +1329,7 @@ BEGIN
         resolved_users.user_id,
         resolved_users.affected_user_id,
         s.subject_id,
-        resolved_course.course_id,
+        COALESCE(exact_course.course_id, sole_course.course_id),
         dt.target_id,
         dcomp.component_id,
         den.event_name_id,
@@ -1409,71 +1378,27 @@ BEGIN
             END AS affected_user_id
     ) resolved_users
 
-    -- Choose whose enrollment can help resolve the course.
-    -- This does not change the actor stored in event_fact.
-    CROSS JOIN LATERAL (
-        SELECT
-            CASE
-                WHEN cd.event_name IN (
-                    'User enrolled in course',
-                    'User unenrolled from course',
-                    'User enrolment updated',
-                    'Role assigned'
-                )
-                AND (
-                    cd.resolved_internal_aff_user_id IS NOT NULL
-                    OR NULLIF(cd.affected_username_ref, '') IS NOT NULL
-                )
-                    THEN resolved_users.affected_user_id
-                ELSE resolved_users.user_id
-            END AS enrollment_user_id
-    ) enrollment_person
-
     LEFT JOIN public.subjects s
         ON s.subject_name = cd.subject_name
        AND s.subject_key = cd.subject_key
 
-    LEFT JOIN LATERAL (
-        SELECT MIN(co.course_id) AS course_id
-        FROM public.courses co
-        WHERE co.subject_id = s.subject_id
-          AND co.semester_id = dse.semester_id
-          AND (
-              -- If supplied, the internal course ID must match.
-              (
-                  cd.internal_course_id IS NOT NULL
-                  AND co.internal_course_id = cd.internal_course_id
-              )
-
-              OR
-
-              -- Without an internal ID, accept the only course
-              -- or require a unique enrollment-based match.
-              (
-                  cd.internal_course_id IS NULL
-                  AND (
-                      (
-                          SELECT COUNT(*)
-                          FROM public.courses candidate
-                          WHERE candidate.subject_id = s.subject_id
-                            AND candidate.semester_id = dse.semester_id
-                      ) = 1
-
-                      OR EXISTS (
-                          SELECT 1
-                          FROM public.enrollments en
-                          WHERE en.course_id = co.course_id
-                            AND en.user_id =
-                                enrollment_person.enrollment_user_id
-                      )
-                  )
-              )
-          )
-        HAVING COUNT(*) = 1
-    ) resolved_course ON true
+    LEFT JOIN public.courses AS exact_course
+	    ON exact_course.subject_id = s.subject_id
+	   AND exact_course.semester_id = dse.semester_id
+	   AND exact_course.internal_course_id = cd.internal_course_id
+	
+	LEFT JOIN (
+	    SELECT subject_id, semester_id, MIN(course_id) AS course_id
+	    FROM public.courses
+	    GROUP BY subject_id, semester_id
+	    HAVING COUNT(*) = 1
+	) AS sole_course
+	    ON cd.internal_course_id IS NULL
+	   AND sole_course.subject_id = s.subject_id
+	   AND sole_course.semester_id = dse.semester_id
 
     LEFT JOIN public.dim_target dt
-        ON dt.parent_course_id = resolved_course.course_id
+        ON dt.parent_course_id = COALESCE(exact_course.course_id, sole_course.course_id)
        AND dt.target_name IS NOT DISTINCT FROM cd.target_name
        AND dt.target_type = cd.target_type
 
@@ -1496,10 +1421,10 @@ $$;
 
 
 --
--- Name: load_results(); Type: PROCEDURE; Schema: public; Owner: -
+-- Name: load_results(bigint); Type: PROCEDURE; Schema: public; Owner: -
 --
 
-CREATE PROCEDURE public.load_results()
+CREATE PROCEDURE public.load_results(IN p_batch_id bigint)
     LANGUAGE plpgsql
     AS $$
 BEGIN
@@ -1553,261 +1478,8 @@ BEGIN
               )
           )
         HAVING COUNT(*) = 1
-    ) resolved_course ON true;
-END;
-$$;
-
-
---
--- Name: load_schema(bigint); Type: PROCEDURE; Schema: public; Owner: -
---
-
-CREATE PROCEDURE public.load_schema(IN p_batch_id bigint)
-    LANGUAGE plpgsql
-    AS $$
-DECLARE
-    v_error_message  text;
-    v_error_sqlstate text;
-    v_error_detail   text;
-    v_error_hint     text;
-    v_error_context  text;
-BEGIN
-    IF p_batch_id IS NULL THEN
-        RAISE EXCEPTION 'No batch ID was provided.';
-    END IF;
-
-    IF NOT EXISTS (
-        SELECT 1
-        FROM public.batches
-        WHERE batch_id = p_batch_id
-    ) THEN
-        RAISE EXCEPTION 'Batch % does not exist.', p_batch_id;
-    END IF;
-
-    UPDATE public.batches
-    SET
-        status = 'processing',
-        current_step = 'load_schema_started',
-        load_finished_at = NULL,
-        error_message = NULL,
-        error_sqlstate = NULL,
-        error_detail = NULL,
-        error_hint = NULL,
-        error_context = NULL,
-        updated_at = clock_timestamp()
-    WHERE batch_id = p_batch_id;
-
-    RAISE NOTICE '[%] Started batch %: % clean rows',
-        clock_timestamp(),
-        p_batch_id,
-        (
-            SELECT COUNT(*)
-            FROM public.clean_logs_data
-            WHERE batch_id = p_batch_id
-        );
-
-    UPDATE public.batches
-    SET
-        current_step = 'dropping_event_fact_indexes',
-        updated_at = clock_timestamp()
-    WHERE batch_id = p_batch_id;
-
-    DROP INDEX IF EXISTS public.idx_event_fact_course_time;
-    DROP INDEX IF EXISTS public.idx_event_fact_time;
-
-    UPDATE public.batches
-    SET
-        current_step = 'loading_dim_semester',
-        updated_at = clock_timestamp()
-    WHERE batch_id = p_batch_id;
-
-    CALL public.add_to_dim_semester(p_batch_id);
-
-    UPDATE public.batches
-    SET
-        current_step = 'loading_subjects',
-        updated_at = clock_timestamp()
-    WHERE batch_id = p_batch_id;
-
-	RAISE NOTICE 'loading_subjects';
-    CALL public.load_subjects(p_batch_id);
-
-    UPDATE public.batches
-    SET
-        current_step = 'loading_dim_user',
-        updated_at = clock_timestamp()
-    WHERE batch_id = p_batch_id;
-
-    CALL public.add_to_dim_user(p_batch_id);
-
-    UPDATE public.batches
-    SET
-        current_step = 'loading_dim_component',
-        updated_at = clock_timestamp()
-    WHERE batch_id = p_batch_id;
-
-    CALL public.add_to_dim_component(p_batch_id);
-
-    UPDATE public.batches
-    SET
-        current_step = 'loading_dim_event_name',
-        updated_at = clock_timestamp()
-    WHERE batch_id = p_batch_id;
-
-    CALL public.add_to_dim_event_name(p_batch_id);
-
-    UPDATE public.batches
-    SET
-        current_step = 'loading_dim_origin',
-        updated_at = clock_timestamp()
-    WHERE batch_id = p_batch_id;
-
-    CALL public.add_to_dim_origin(p_batch_id);
-
-    UPDATE public.batches
-    SET
-        current_step = 'loading_dim_ip_address',
-        updated_at = clock_timestamp()
-    WHERE batch_id = p_batch_id;
-
-    CALL public.add_to_dim_ip_address(p_batch_id);
-
-    UPDATE public.batches
-    SET
-        current_step = 'loading_courses',
-        updated_at = clock_timestamp()
-    WHERE batch_id = p_batch_id;
-
-	RAISE NOTICE 'loading_courses';
-    CALL public.load_courses(p_batch_id);
-	CALL load_course_groups(p_batch_id);
-
-	UPDATE public.batches
-    SET
-        current_step = 'loading_course_enrollment_fact',
-        updated_at = clock_timestamp()
-    WHERE batch_id = p_batch_id;
-
-    CALL public.load_enrollments(p_batch_id);
-	CALL load_enrollment_groups();
-	CALL load_results();
-	CALL load_timetable(p_batch_id);
-
-    UPDATE public.batches
-    SET
-        current_step = 'loading_dim_target',
-        updated_at = clock_timestamp()
-    WHERE batch_id = p_batch_id;
-
-    CALL public.add_to_dim_target(p_batch_id);
-
-    UPDATE public.batches
-    SET
-        current_step = 'loading_event_fact',
-        updated_at = clock_timestamp()
-    WHERE batch_id = p_batch_id;
-
-    CALL public.load_event_fact(p_batch_id);
-
-    
-
-    UPDATE public.batches
-    SET
-        current_step = 'refreshing_course_weekly_activity',
-        updated_at = clock_timestamp()
-    WHERE batch_id = p_batch_id;
-
-    CALL public.refresh_course_weekly_activity(p_batch_id);
-
-    UPDATE public.batches
-    SET
-        current_step = 'updating_courses_stats',
-        updated_at = clock_timestamp()
-    WHERE batch_id = p_batch_id;
-
-    CALL public.update_courses(p_batch_id);
-
-    UPDATE public.batches
-    SET
-        current_step = 'classifying_course_activity_patterns',
-        updated_at = clock_timestamp()
-    WHERE batch_id = p_batch_id;
-
-    CALL public.classify_course_activity_patterns(p_batch_id);
-
-    UPDATE public.batches
-    SET
-        current_step = 'refreshing_course_student_activity_summary',
-        updated_at = clock_timestamp()
-    WHERE batch_id = p_batch_id;
-
-    CALL public.refresh_course_student_activity_summary(p_batch_id);
-
-     UPDATE public.batches
-     SET
-         current_step = 'refreshing_student_course_component_activity',
-         updated_at = clock_timestamp()
-     WHERE batch_id = p_batch_id;
-    
-    CALL public.refresh_student_course_component_activity(p_batch_id);
-
-	CALL public.refresh_target_activity_summary(p_batch_id);
-
-	
-
-    UPDATE public.batches
-    SET
-        current_step = 'rebuilding_event_fact_indexes',
-        updated_at = clock_timestamp()
-    WHERE batch_id = p_batch_id;
-
-    CREATE INDEX IF NOT EXISTS idx_event_fact_course_time
-        ON public.event_fact (subject_id, event_time);
-
-    CREATE INDEX IF NOT EXISTS idx_event_fact_time
-        ON public.event_fact (event_time);
-
-    UPDATE public.batches
-    SET
-        current_step = 'analyzing_tables',
-        updated_at = clock_timestamp()
-    WHERE batch_id = p_batch_id;
-
-    ANALYZE public.event_fact;
-    ANALYZE public.course_weekly_activity;
-    ANALYZE public.courses;
-
-EXCEPTION
-    WHEN OTHERS THEN
-        GET STACKED DIAGNOSTICS
-            v_error_message  = MESSAGE_TEXT,
-            v_error_sqlstate = RETURNED_SQLSTATE,
-            v_error_detail   = PG_EXCEPTION_DETAIL,
-            v_error_hint     = PG_EXCEPTION_HINT,
-            v_error_context  = PG_EXCEPTION_CONTEXT;
-
-        UPDATE public.batches
-        SET
-            status = 'failed',
-            load_finished_at = clock_timestamp(),
-            updated_at = clock_timestamp(),
-            error_message = v_error_message,
-            error_sqlstate = v_error_sqlstate,
-            error_detail = NULLIF(v_error_detail, ''),
-            error_hint = NULLIF(v_error_hint, ''),
-            error_context = NULLIF(v_error_context, '')
-        WHERE batch_id = p_batch_id;
-
-        RAISE WARNING
-            'Batch % failed at step %: [%] %',
-            p_batch_id,
-            (
-                SELECT current_step
-                FROM public.batches
-                WHERE batch_id = p_batch_id
-            ),
-            v_error_sqlstate,
-            v_error_message;
+    ) resolved_course ON true
+	WHERE crd.batch_id = p_batch_id;
 END;
 $$;
 
@@ -1929,6 +1601,7 @@ BEGIN
             ) AS neptun_code
 
         FROM public.clean_timetable_data ctd
+		WHERE ctd.batch_id = p_batch_id
         GROUP BY
             ctd.academic_year,
             ctd.semester,
@@ -2017,20 +1690,573 @@ $$;
 
 
 --
--- Name: refresh_course_student_activity_summary(bigint); Type: PROCEDURE; Schema: public; Owner: -
+-- Name: load_warehouse(bigint); Type: PROCEDURE; Schema: public; Owner: -
 --
 
-CREATE PROCEDURE public.refresh_course_student_activity_summary(IN p_batch_id bigint)
+CREATE PROCEDURE public.load_warehouse(IN p_batch_id bigint)
+    LANGUAGE plpgsql
+    AS $$
+DECLARE
+    v_source_type text;
+    v_file_count bigint;
+    v_fact_row_count bigint;
+    v_step text := 'routing_warehouse_load';
+    v_message text;
+    v_sqlstate text;
+    v_detail text;
+    v_hint text;
+    v_context text;
+BEGIN
+    PERFORM 1 FROM public.batches WHERE batch_id = p_batch_id FOR UPDATE;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Unknown batch ID: %', p_batch_id;
+    END IF;
+
+    BEGIN
+        SELECT COUNT(*), MIN(source_type)
+        INTO v_file_count, v_source_type
+        FROM (
+            SELECT 'logs' AS source_type
+            FROM public.batch_source_files
+            WHERE batch_id = p_batch_id
+            UNION ALL
+            SELECT f.source_type
+            FROM public.batch_supplementary_files b
+            JOIN public.supplementary_source_files f USING (supplementary_file_id)
+            WHERE b.batch_id = p_batch_id
+        ) files;
+
+        IF v_file_count <> 1 THEN
+            RAISE EXCEPTION 'Batch % must link to exactly one source file (found %).',
+                p_batch_id, v_file_count;
+        END IF;
+
+        v_step := 'loading_warehouse_' || v_source_type;
+        CASE v_source_type
+            WHEN 'logs' THEN
+                CALL public.add_to_dim_semester(p_batch_id);
+                CALL public.load_subjects(p_batch_id);
+                CALL public.add_to_dim_user(p_batch_id);
+                CALL public.add_to_dim_component(p_batch_id);
+                CALL public.add_to_dim_event_name(p_batch_id);
+                CALL public.add_to_dim_origin(p_batch_id);
+                CALL public.add_to_dim_ip_address(p_batch_id);
+                CALL public.load_courses(p_batch_id);
+                CALL public.add_to_dim_target(p_batch_id);
+                CALL public.load_enrollments(p_batch_id);
+                CALL public.load_event_fact(p_batch_id);
+
+                SELECT COUNT(*)
+                INTO v_fact_row_count
+                FROM public.event_fact
+                WHERE batch_id = p_batch_id;
+            WHEN 'participants' THEN
+                -- Also fills missing Neptun codes on existing Moodle users.
+                CALL public.add_to_dim_user(p_batch_id);
+                CALL public.load_course_groups(p_batch_id);
+                CALL public.load_enrollment_groups(p_batch_id);
+            WHEN 'results' THEN
+                CALL public.load_results(p_batch_id);
+            WHEN 'timetable' THEN
+                CALL public.load_timetable(p_batch_id);
+            ELSE
+                RAISE EXCEPTION 'Unsupported warehouse source type: %', v_source_type;
+        END CASE;
+
+        UPDATE public.batches
+        SET status = 'processing',
+            current_step = 'warehouse_loaded',
+            fact_row_count = v_fact_row_count,
+            load_finished_at = NULL,
+            error_message = NULL,
+            error_sqlstate = NULL,
+            error_detail = NULL,
+            error_hint = NULL,
+            error_context = NULL,
+            updated_at = clock_timestamp()
+        WHERE batch_id = p_batch_id;
+    EXCEPTION WHEN OTHERS THEN
+        GET STACKED DIAGNOSTICS
+            v_message = MESSAGE_TEXT,
+            v_sqlstate = RETURNED_SQLSTATE,
+            v_detail = PG_EXCEPTION_DETAIL,
+            v_hint = PG_EXCEPTION_HINT,
+            v_context = PG_EXCEPTION_CONTEXT;
+
+        UPDATE public.batches
+        SET status = 'failed',
+            current_step = v_step,
+            load_finished_at = clock_timestamp(),
+            error_message = v_message,
+            error_sqlstate = v_sqlstate,
+            error_detail = NULLIF(v_detail, ''),
+            error_hint = NULLIF(v_hint, ''),
+            error_context = NULLIF(v_context, ''),
+            updated_at = clock_timestamp()
+        WHERE batch_id = p_batch_id;
+
+        RAISE WARNING 'Batch % failed at %: [%] %', p_batch_id, v_step, v_sqlstate, v_message;
+    END;
+END;
+$$;
+
+
+--
+-- Name: reconcile_supplementary_batch(bigint); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.reconcile_supplementary_batch(p_batch_id bigint) RETURNS TABLE(batch_id bigint, source_type text, expected_rows bigint, matched_rows bigint, missing_rows bigint, passed boolean)
+    LANGUAGE plpgsql STABLE
+    AS $$
+DECLARE
+    v_source_type text;
+    v_expected bigint;
+    v_matched bigint;
+BEGIN
+    SELECT f.source_type INTO STRICT v_source_type
+    FROM public.batch_supplementary_files b
+    JOIN public.supplementary_source_files f USING (supplementary_file_id)
+    WHERE b.batch_id = p_batch_id;
+
+    CASE v_source_type
+    WHEN 'participants' THEN
+        SELECT COUNT(*), COUNT(*) FILTER (WHERE EXISTS (
+            SELECT 1
+            FROM public.dim_user u
+            JOIN public.enrollments e ON e.user_id = u.user_id
+            JOIN public.courses c ON c.course_id = e.course_id
+            WHERE u.neptun_code = p.neptun_code
+              AND c.internal_course_id = p.internal_course_id
+              AND e.role_id = 5
+              AND e.is_currently_enrolled
+              AND (
+                  (NULLIF(BTRIM(p.course_code), '') IS NULL
+                   AND NULLIF(BTRIM(p.course_type), '') IS NULL)
+                  OR EXISTS (
+                      SELECT 1
+                      FROM public.enrollment_groups eg
+                      JOIN public.course_groups cg USING (course_group_id)
+                      WHERE eg.enrollment_id = e.enrollment_id
+                        AND cg.course_id = c.course_id
+                        AND cg.course_code = p.course_code
+                        AND cg.course_type = p.course_type
+                  )
+              )
+        ))
+        INTO v_expected, v_matched
+        FROM public.clean_participants_data p
+        WHERE p.batch_id = p_batch_id;
+
+    WHEN 'results' THEN
+        WITH expected AS (
+SELECT DISTINCT
+        crd.clean_result_id,
+        resolved_course.course_id,
+        du.user_id,
+        crd.value,
+        crd.type,
+        crd.date
+    FROM public.clean_results_data crd
+
+    JOIN public.dim_user du
+        ON du.neptun_code = crd.neptun_code
+
+    JOIN public.dim_semester dse
+        ON dse.academic_year = crd.academic_year
+       AND dse.semester = crd.semester
+
+    JOIN LATERAL (
+        SELECT MIN(co.course_id) AS course_id
+        FROM public.courses co
+        JOIN public.subjects s
+            ON s.subject_id = co.subject_id
+        WHERE s.subject_key = crd.subject_key
+          AND co.semester_id = dse.semester_id
+          AND (
+              -- Accept a single subjectâ€“semester course.
+              (
+                  SELECT COUNT(*)
+                  FROM public.courses candidate
+                  JOIN public.subjects candidate_subject
+                      ON candidate_subject.subject_id =
+                         candidate.subject_id
+                  WHERE candidate_subject.subject_key = crd.subject_key
+                    AND candidate.semester_id = dse.semester_id
+              ) = 1
+
+              -- Otherwise narrow candidates by student enrollment.
+              OR EXISTS (
+                  SELECT 1
+                  FROM public.enrollments en
+                  WHERE en.course_id = co.course_id
+                    AND en.user_id = du.user_id
+              )
+          )
+        HAVING COUNT(*) = 1
+    ) resolved_course ON true
+    WHERE crd.batch_id = p_batch_id
+        ), expected_counts AS (
+            SELECT course_id, user_id, value, type, date, COUNT(*) AS needed
+            FROM expected
+            GROUP BY course_id, user_id, value, type, date
+        )
+        SELECT
+            (SELECT COUNT(*) FROM public.clean_results_data cr
+             WHERE cr.batch_id = p_batch_id),
+            COALESCE(SUM(LEAST(x.needed, w.available)), 0)
+        INTO v_expected, v_matched
+        FROM expected_counts x
+        CROSS JOIN LATERAL (
+            SELECT COUNT(*) AS available
+            FROM public.results w
+            WHERE w.course_id = x.course_id
+              AND w.user_id = x.user_id
+              AND w.value IS NOT DISTINCT FROM x.value
+              AND w.type IS NOT DISTINCT FROM x.type
+              AND w.date IS NOT DISTINCT FROM x.date
+        ) w;
+
+    WHEN 'timetable' THEN
+        WITH class_occurrences AS (SELECT
+            MIN(ctd.clean_timetable_id) AS clean_timetable_id,
+            ctd.academic_year,
+            ctd.semester,
+            ctd.subject_key,
+            ctd.subject_name,
+            ctd.course_code,
+            ctd.course_type,
+            ctd.start_time,
+            ctd.end_time,
+            ctd.classroom,
+
+            MAX(ctd.week_number) AS week_number,
+            MAX(ctd.day_of_week) AS day_of_week,
+            MAX(ctd.duration) AS duration,
+            MAX(ctd.classroom_capacity) AS classroom_capacity,
+
+            STRING_AGG(
+                DISTINCT ctd.instructor,
+                '; ' ORDER BY ctd.instructor
+            ) AS instructor,
+
+            STRING_AGG(
+                DISTINCT ctd.neptun_code,
+                '; ' ORDER BY ctd.neptun_code
+            ) AS neptun_code
+
+        FROM public.clean_timetable_data ctd
+        WHERE ctd.batch_id = p_batch_id
+        GROUP BY
+            ctd.academic_year,
+            ctd.semester,
+            ctd.subject_key,
+            ctd.subject_name,
+            ctd.course_code,
+            ctd.course_type,
+            ctd.start_time,
+            ctd.end_time,
+            ctd.classroom
+    ),
+    expected AS (
+    SELECT
+        ctd.clean_timetable_id,
+        resolved_course.course_id,
+        resolved_group.course_group_id,
+        ctd.start_time,
+        ctd.end_time,
+        ctd.week_number,
+        ctd.day_of_week,
+        ctd.duration,
+        ctd.instructor,
+        ctd.neptun_code,
+        ctd.classroom,
+        ctd.classroom_capacity
+
+    FROM class_occurrences ctd
+
+    JOIN public.dim_semester dse
+        ON dse.academic_year = ctd.academic_year
+       AND dse.semester = ctd.semester
+
+    JOIN public.subjects s
+        ON s.subject_key = ctd.subject_key
+       AND s.subject_name = ctd.subject_name
+
+    -- Accept the only course, or narrow candidates by group data.
+    JOIN LATERAL (
+        SELECT MIN(co.course_id) AS course_id
+        FROM public.courses co
+        WHERE co.subject_id = s.subject_id
+          AND co.semester_id = dse.semester_id
+          AND (
+              (
+                  SELECT COUNT(*)
+                  FROM public.courses candidate
+                  WHERE candidate.subject_id = s.subject_id
+                    AND candidate.semester_id = dse.semester_id
+              ) = 1
+
+              OR EXISTS (
+                  SELECT 1
+                  FROM public.course_groups cg
+                  WHERE cg.course_id = co.course_id
+                    AND cg.course_code = ctd.course_code
+                    AND cg.course_type = ctd.course_type
+              )
+          )
+        HAVING COUNT(*) = 1
+    ) resolved_course ON true
+
+    -- Retain classes with missing or ambiguous groups.
+    LEFT JOIN LATERAL (
+        SELECT MIN(cg.course_group_id) AS course_group_id
+        FROM public.course_groups cg
+        WHERE cg.course_id = resolved_course.course_id
+          AND cg.course_code = ctd.course_code
+          AND cg.course_type = ctd.course_type
+        HAVING COUNT(*) = 1
+    ) resolved_group ON true
+    )
+        SELECT
+            (SELECT COUNT(*) FROM class_occurrences),
+            COUNT(DISTINCT x.clean_timetable_id)
+        INTO v_expected, v_matched
+        FROM expected x
+        JOIN public.timetable w
+          ON w.clean_timetable_id = x.clean_timetable_id
+         AND w.course_id = x.course_id
+         AND w.course_group_id IS NOT DISTINCT FROM x.course_group_id
+         AND w.start_time IS NOT DISTINCT FROM x.start_time
+         AND w.end_time IS NOT DISTINCT FROM x.end_time;
+
+    ELSE
+        RAISE EXCEPTION 'Unsupported supplementary source type: %', v_source_type;
+    END CASE;
+
+    RETURN QUERY SELECT p_batch_id, v_source_type, v_expected, v_matched,
+                        v_expected - v_matched, v_expected = v_matched;
+END;
+$$;
+
+
+--
+-- Name: refresh_class_timing_views(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.refresh_class_timing_views() RETURNS integer
+    LANGUAGE plpgsql
+    SET search_path TO 'pg_catalog', 'public'
+    AS $$
+BEGIN
+    REFRESH MATERIALIZED VIEW public.mv_student_class_scope;
+    ANALYZE public.mv_student_class_scope;
+
+    REFRESH MATERIALIZED VIEW public.mv_event_class_timing;
+    ANALYZE public.mv_event_class_timing;
+
+    REFRESH MATERIALIZED VIEW public.mv_student_course_class_activity;
+    ANALYZE public.mv_student_course_class_activity;
+
+    RETURN 1;
+END;
+$$;
+
+
+--
+-- Name: refresh_course_activity_for_batches(bigint[]); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.refresh_course_activity_for_batches(p_batch_ids bigint[]) RETURNS integer
+    LANGUAGE plpgsql
+    AS $$
+DECLARE
+    v_batch_ids bigint[];
+    v_course_ids bigint[];
+    v_started_at timestamptz := clock_timestamp();
+    v_step_started_at timestamptz;
+    v_step text;
+BEGIN
+    RAISE NOTICE '[%] Refresh started | PID: % | requested batches: %',
+        clock_timestamp(), pg_backend_pid(), p_batch_ids;
+
+    v_step := 'Validate batches';
+    v_step_started_at := clock_timestamp();
+    RAISE NOTICE '[%] START: %', v_step_started_at, v_step;
+
+	
+
+    v_step := 'Analyze warehouse tables';
+	v_step_started_at := clock_timestamp();
+	RAISE NOTICE '[%] START: %', v_step_started_at, v_step;
+
+	ANALYZE public.event_fact;
+	ANALYZE public.enrollments;
+	ANALYZE public.courses;
+	ANALYZE public.subjects;
+	ANALYZE public.dim_semester;
+	ANALYZE public.dim_target;
+	ANALYZE public.dim_event_name;
+	ANALYZE public.clean_participants_data;
+
+	RAISE NOTICE '[%] DONE: % | elapsed: %',
+
+	
+    clock_timestamp(), v_step,
+    clock_timestamp() - v_step_started_at;
+	SELECT ARRAY(
+        SELECT DISTINCT b.batch_id
+        FROM public.batches b
+        WHERE b.batch_id = ANY (p_batch_ids)
+          AND (
+              (b.status = 'processing'
+               AND b.current_step = 'warehouse_loaded')
+              OR
+              (b.status = 'completed'
+               AND b.current_step = 'completed')
+          )
+    ) INTO v_batch_ids;
+
+    IF EXISTS (
+        SELECT 1
+        FROM unnest(p_batch_ids) AS requested(batch_id)
+        WHERE requested.batch_id IS NOT NULL
+          AND NOT (requested.batch_id = ANY (v_batch_ids))
+    ) THEN
+        RAISE EXCEPTION 'Refresh requires successfully loaded batch IDs';
+    END IF;
+
+    RAISE NOTICE '[%] DONE: % | elapsed: % | eligible batches: %',
+        clock_timestamp(), v_step,
+        clock_timestamp() - v_step_started_at,
+        v_batch_ids;
+
+    v_step := 'Resolve affected courses';
+    v_step_started_at := clock_timestamp();
+    RAISE NOTICE '[%] START: %', v_step_started_at, v_step;
+
+    SELECT ARRAY(
+        SELECT ef.course_id
+        FROM public.event_fact ef
+        WHERE ef.batch_id = ANY (v_batch_ids)
+          AND ef.course_id IS NOT NULL
+
+        UNION
+
+        SELECT c.course_id
+        FROM public.clean_participants_data cp
+        JOIN public.courses c
+            ON c.internal_course_id = cp.internal_course_id
+        WHERE cp.batch_id = ANY (v_batch_ids)
+
+        ORDER BY course_id
+    ) INTO v_course_ids;
+
+    RAISE NOTICE '[%] DONE: % | elapsed: % | affected courses: %',
+        clock_timestamp(), v_step,
+        clock_timestamp() - v_step_started_at,
+        cardinality(v_course_ids);
+
+    IF cardinality(v_course_ids) = 0 THEN
+        RAISE NOTICE '[%] Refresh skipped: no affected courses | total elapsed: %',
+            clock_timestamp(), clock_timestamp() - v_started_at;
+        RETURN 0;
+    END IF;
+
+    v_step := 'Acquire course locks';
+    v_step_started_at := clock_timestamp();
+    RAISE NOTICE '[%] START: %', v_step_started_at, v_step;
+
+    -- Serialize reporting refreshes for overlapping courses.
+    PERFORM c.course_id
+    FROM public.courses c
+    WHERE c.course_id = ANY (v_course_ids)
+    ORDER BY c.course_id
+    FOR NO KEY UPDATE;
+
+    RAISE NOTICE '[%] DONE: % | elapsed: %',
+        clock_timestamp(), v_step,
+        clock_timestamp() - v_step_started_at;
+
+    v_step := 'refresh_course_weekly_activity';
+    v_step_started_at := clock_timestamp();
+    RAISE NOTICE '[%] START: %', v_step_started_at, v_step;
+
+    CALL public.refresh_course_weekly_activity(v_course_ids);
+
+    RAISE NOTICE '[%] DONE: % | elapsed: %',
+        clock_timestamp(), v_step,
+        clock_timestamp() - v_step_started_at;
+
+    v_step := 'update_courses';
+    v_step_started_at := clock_timestamp();
+    RAISE NOTICE '[%] START: %', v_step_started_at, v_step;
+
+    CALL public.update_courses(v_course_ids);
+
+    RAISE NOTICE '[%] DONE: % | elapsed: %',
+        clock_timestamp(), v_step,
+        clock_timestamp() - v_step_started_at;
+
+    v_step := 'classify_course_activity_patterns';
+    v_step_started_at := clock_timestamp();
+    RAISE NOTICE '[%] START: %', v_step_started_at, v_step;
+
+    CALL public.classify_course_activity_patterns(v_course_ids);
+
+    RAISE NOTICE '[%] DONE: % | elapsed: %',
+        clock_timestamp(), v_step,
+        clock_timestamp() - v_step_started_at;
+
+    v_step := 'refresh_course_student_activity_summary';
+    v_step_started_at := clock_timestamp();
+    RAISE NOTICE '[%] START: %', v_step_started_at, v_step;
+
+    CALL public.refresh_course_student_activity_summary(v_course_ids);
+
+    RAISE NOTICE '[%] DONE: % | elapsed: %',
+        clock_timestamp(), v_step,
+        clock_timestamp() - v_step_started_at;
+
+    v_step := 'refresh_student_course_component_activity';
+    v_step_started_at := clock_timestamp();
+    RAISE NOTICE '[%] START: %', v_step_started_at, v_step;
+
+    CALL public.refresh_student_course_component_activity(v_course_ids);
+
+    RAISE NOTICE '[%] DONE: % | elapsed: %',
+        clock_timestamp(), v_step,
+        clock_timestamp() - v_step_started_at;
+
+    v_step := 'refresh_target_activity_summary';
+    v_step_started_at := clock_timestamp();
+    RAISE NOTICE '[%] START: %', v_step_started_at, v_step;
+
+    CALL public.refresh_target_activity_summary(v_course_ids);
+
+    RAISE NOTICE '[%] DONE: % | elapsed: %',
+        clock_timestamp(), v_step,
+        clock_timestamp() - v_step_started_at;
+
+    RAISE NOTICE '[%] Refresh finished | courses: % | total elapsed: %',
+        clock_timestamp(),
+        cardinality(v_course_ids),
+        clock_timestamp() - v_started_at;
+
+    RETURN cardinality(v_course_ids);
+END;
+$$;
+
+
+--
+-- Name: refresh_course_student_activity_summary(bigint[]); Type: PROCEDURE; Schema: public; Owner: -
+--
+
+CREATE PROCEDURE public.refresh_course_student_activity_summary(IN p_course_ids bigint[])
     LANGUAGE plpgsql
     AS $$
 BEGIN
     DELETE FROM public.course_student_activity_summary csas
-    WHERE EXISTS (
-        SELECT 1
-        FROM public.event_fact ef
-        WHERE ef.batch_id = p_batch_id
-          AND ef.course_id = csas.course_id
-    );
+    WHERE course_id = ANY (p_course_ids);
 
     INSERT INTO public.course_student_activity_summary (
         course_id,
@@ -2044,10 +2270,9 @@ BEGIN
         calculated_at
     )
     WITH affected_courses AS (
-        SELECT DISTINCT ef.course_id
-        FROM public.event_fact ef
-        WHERE ef.batch_id = p_batch_id
-          AND ef.course_id IS NOT NULL
+        SELECT c.course_id
+        FROM public.courses c
+        WHERE c.course_id = ANY (p_course_ids)
     ),
 
     student_events AS (
@@ -2055,7 +2280,7 @@ BEGIN
             ef.course_id,
             ef.user_id,
             ef.event_time,
-            date_trunc('week', ef.event_time) AS week_start
+            date_trunc('week', ef.event_time, 'Europe/Budapest') AS week_start
 
         FROM public.event_fact ef
 
@@ -2078,7 +2303,7 @@ BEGIN
 
         WHERE s.is_relevant
           AND ef.event_time >= dse.start_date
-          AND ef.event_time < dse.end_date + interval '1 day'
+          AND ef.event_time < (((dse.end_date AT TIME ZONE 'Europe/Budapest')::date + interval '1 day') AT TIME ZONE 'Europe/Budapest')
     ),
 
     course_week_counts AS (
@@ -2135,21 +2360,16 @@ $$;
 
 
 --
--- Name: refresh_course_weekly_activity(bigint); Type: PROCEDURE; Schema: public; Owner: -
+-- Name: refresh_course_weekly_activity(bigint[]); Type: PROCEDURE; Schema: public; Owner: -
 --
 
-CREATE PROCEDURE public.refresh_course_weekly_activity(IN p_batch_id bigint)
+CREATE PROCEDURE public.refresh_course_weekly_activity(IN p_course_ids bigint[])
     LANGUAGE plpgsql
     AS $$
 BEGIN
-    -- Refresh only courses represented in this batch.
+    -- Rebuild the selected courses from all qualifying events.
     DELETE FROM public.course_weekly_activity cwa
-    WHERE EXISTS (
-        SELECT 1
-        FROM public.event_fact ef
-        WHERE ef.batch_id = p_batch_id
-          AND ef.course_id = cwa.course_id
-    );
+    WHERE course_id = ANY (p_course_ids);
 
     INSERT INTO public.course_weekly_activity (
         course_id,
@@ -2168,10 +2388,9 @@ BEGIN
         calculated_at
     )
     WITH affected_courses AS (
-        SELECT DISTINCT ef.course_id
-        FROM public.event_fact ef
-        WHERE ef.batch_id = p_batch_id
-          AND ef.course_id IS NOT NULL
+        SELECT c.course_id
+        FROM public.courses c
+        WHERE c.course_id = ANY (p_course_ids)
     ),
 
     enrollment_counts AS (
@@ -2194,9 +2413,13 @@ BEGIN
     weekly AS (
         SELECT
             ef.course_id,
-            date_trunc('week', ef.event_time) AS week_start,
+            date_trunc('week', ef.event_time, 'Europe/Budapest') AS week_start,
             COUNT(*)::integer AS event_count,
-            COUNT(DISTINCT ef.user_id)::integer AS active_students_week
+            COUNT(DISTINCT ef.user_id)::integer AS active_students_week,
+            COUNT(*) FILTER (WHERE e.is_currently_enrolled) AS current_roster_events,
+            COUNT(DISTINCT ef.user_id) FILTER (
+                WHERE e.is_currently_enrolled
+            ) AS active_current_students
 
         FROM public.event_fact ef
 
@@ -2219,11 +2442,11 @@ BEGIN
 
         WHERE s.is_relevant
           AND ef.event_time >= dse.start_date
-          AND ef.event_time < dse.end_date + interval '1 day'
+          AND ef.event_time < (((dse.end_date AT TIME ZONE 'Europe/Budapest')::date + interval '1 day') AT TIME ZONE 'Europe/Budapest')
 
         GROUP BY
             ef.course_id,
-            date_trunc('week', ef.event_time)
+            date_trunc('week', ef.event_time, 'Europe/Budapest')
     ),
 
     course_totals AS (
@@ -2270,13 +2493,13 @@ BEGIN
         ) AS event_count_vs_avg_week_proxy,
 
         ROUND(
-            w.event_count::numeric
+            w.current_roster_events::numeric
             / NULLIF(ec.currently_enrolled_students, 0),
             6
         ) AS events_per_currently_enrolled_student,
 
         ROUND(
-            w.active_students_week::numeric
+            w.active_current_students::numeric
             / NULLIF(ec.currently_enrolled_students, 0),
             6
         ) AS active_share_of_currently_enrolled,
@@ -2288,25 +2511,24 @@ BEGIN
         ON ct.course_id = w.course_id
     JOIN enrollment_counts ec
         ON ec.course_id = w.course_id;
+
+	
+	ANALYZE public.course_weekly_activity;
+	
 END;
 $$;
 
 
 --
--- Name: refresh_student_course_component_activity(bigint); Type: PROCEDURE; Schema: public; Owner: -
+-- Name: refresh_student_course_component_activity(bigint[]); Type: PROCEDURE; Schema: public; Owner: -
 --
 
-CREATE PROCEDURE public.refresh_student_course_component_activity(IN p_batch_id bigint)
+CREATE PROCEDURE public.refresh_student_course_component_activity(IN p_course_ids bigint[])
     LANGUAGE plpgsql
     AS $$
 BEGIN
     DELETE FROM public.student_course_component_activity sca
-    WHERE EXISTS (
-        SELECT 1
-        FROM public.event_fact ef
-        WHERE ef.batch_id = p_batch_id
-          AND ef.course_id = sca.course_id
-    );
+    WHERE course_id = ANY (p_course_ids);
 
     INSERT INTO public.student_course_component_activity (
         course_id,
@@ -2322,15 +2544,14 @@ BEGIN
         calculated_at
     )
     WITH affected_courses AS (
-        SELECT DISTINCT ef.course_id
-        FROM public.event_fact ef
-        WHERE ef.batch_id = p_batch_id
-          AND ef.course_id IS NOT NULL
+        SELECT c.course_id
+        FROM public.courses c
+        WHERE c.course_id = ANY (p_course_ids)
     )
     SELECT
         ef.course_id,
         ef.user_id,
-        date_trunc('day', ef.event_time) AS day_start,
+        date_trunc('day', ef.event_time, 'Europe/Budapest') AS day_start,
         ef.component_id,
         ef.target_id,
         COUNT(*)::integer AS event_count,
@@ -2363,12 +2584,12 @@ BEGIN
       AND ef.component_id IS NOT NULL
       AND ef.target_id IS NOT NULL
       AND ef.event_time >= dse.start_date
-      AND ef.event_time < dse.end_date + interval '1 day'
+      AND ef.event_time < (((dse.end_date AT TIME ZONE 'Europe/Budapest')::date + interval '1 day') AT TIME ZONE 'Europe/Budapest')
 
     GROUP BY
         ef.course_id,
         ef.user_id,
-        date_trunc('day', ef.event_time),
+        date_trunc('day', ef.event_time, 'Europe/Budapest'),
         ef.component_id,
         ef.target_id;
 
@@ -2378,20 +2599,18 @@ $$;
 
 
 --
--- Name: refresh_target_activity_summary(bigint); Type: PROCEDURE; Schema: public; Owner: -
+-- Name: refresh_target_activity_summary(bigint[]); Type: PROCEDURE; Schema: public; Owner: -
 --
 
-CREATE PROCEDURE public.refresh_target_activity_summary(IN p_batch_id bigint)
+CREATE PROCEDURE public.refresh_target_activity_summary(IN p_course_ids bigint[])
     LANGUAGE plpgsql
+    SET enable_nestloop TO 'off'
     AS $$
 BEGIN
     DELETE FROM public.target_activity_summary tas
-    WHERE EXISTS (
-        SELECT 1
-        FROM public.event_fact ef
-        WHERE ef.batch_id = p_batch_id
-          AND ef.target_id = tas.target_id
-    );
+    USING public.dim_target dt
+    WHERE dt.target_id = tas.target_id
+      AND dt.parent_course_id = ANY (p_course_ids);
 
     INSERT INTO public.target_activity_summary (
         target_id,
@@ -2408,10 +2627,9 @@ BEGIN
         calculated_at
     )
     WITH affected_targets AS (
-        SELECT DISTINCT ef.target_id
-        FROM public.event_fact ef
-        WHERE ef.batch_id = p_batch_id
-          AND ef.target_id IS NOT NULL
+        SELECT dt.target_id, dt.parent_course_id
+        FROM public.dim_target dt
+        WHERE dt.parent_course_id = ANY (p_course_ids)
     ),
 
     student_events AS (
@@ -2432,12 +2650,19 @@ BEGIN
         FROM public.event_fact ef
         JOIN affected_targets atg
             ON atg.target_id = ef.target_id
+           AND atg.parent_course_id = ef.course_id
+        JOIN public.courses c ON c.course_id = ef.course_id
+        JOIN public.subjects s ON s.subject_id = c.subject_id
+        JOIN public.dim_semester ds ON ds.semester_id = c.semester_id
         JOIN public.enrollments e
             ON e.course_id = ef.course_id
            AND e.user_id = ef.user_id
            AND e.role_id = 5
         JOIN public.dim_event_name den
             ON den.event_name_id = ef.event_name_id
+        WHERE s.is_relevant
+          AND ef.event_time >= ds.start_date
+          AND ef.event_time < (((ds.end_date AT TIME ZONE 'Europe/Budapest')::date + interval '1 day') AT TIME ZONE 'Europe/Budapest')
     ),
 
     target_base AS (
@@ -2555,6 +2780,9 @@ BEGIN
         ON pa.target_id = tb.target_id
     LEFT JOIN post_finish pf
         ON pf.target_id = tb.target_id;
+
+	ANALYZE public.target_activity_summary;
+
 END;
 $$;
 
@@ -2567,8 +2795,14 @@ CREATE FUNCTION public.run_schema_load(p_batch_id bigint) RETURNS bigint
     LANGUAGE plpgsql
     AS $$
 BEGIN
-    CALL public.load_schema(p_batch_id);
-    RETURN p_batch_id;
+    CALL public.load_warehouse(p_batch_id);
+    RETURN (
+        SELECT batch_id
+        FROM public.batches
+        WHERE batch_id = p_batch_id
+          AND status = 'processing'
+          AND current_step = 'warehouse_loaded'
+    );
 END;
 $$;
 
@@ -2651,18 +2885,17 @@ $$;
 
 
 --
--- Name: update_courses(bigint); Type: PROCEDURE; Schema: public; Owner: -
+-- Name: update_courses(bigint[]); Type: PROCEDURE; Schema: public; Owner: -
 --
 
-CREATE PROCEDURE public.update_courses(IN p_batch_id bigint)
+CREATE PROCEDURE public.update_courses(IN p_course_ids bigint[])
     LANGUAGE plpgsql
     AS $$
 BEGIN
     WITH affected_courses AS (
-        SELECT DISTINCT ef.course_id
-        FROM public.event_fact ef
-        WHERE ef.batch_id = p_batch_id
-          AND ef.course_id IS NOT NULL
+        SELECT c.course_id
+        FROM public.courses c
+        WHERE c.course_id = ANY (p_course_ids)
     ),
 
     enrollment_stats AS (
@@ -2683,15 +2916,12 @@ BEGIN
             SUM(cwa.event_count)::integer AS total_events,
 
             COUNT(*) FILTER (
-                WHERE cwa.active_students_week::numeric
-                    / NULLIF(es.enrolled_users, 0) >= 0.15
+                WHERE cwa.active_share_of_currently_enrolled >= 0.15
             )::integer AS active_weeks
 
         FROM public.course_weekly_activity cwa
         JOIN affected_courses ac
             ON ac.course_id = cwa.course_id
-        LEFT JOIN enrollment_stats es
-            ON es.course_id = cwa.course_id
 
         GROUP BY cwa.course_id
     )
@@ -2757,7 +2987,9 @@ CREATE TABLE public.batches (
     error_hint text,
     error_context text,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    fact_row_count bigint,
     CONSTRAINT batches_clean_row_count_check CHECK (((clean_row_count IS NULL) OR (clean_row_count >= 0))),
+    CONSTRAINT batches_fact_row_count_check CHECK ((fact_row_count >= 0)),
     CONSTRAINT batches_invalid_row_count_check CHECK ((invalid_row_count >= 0)),
     CONSTRAINT batches_raw_row_count_check CHECK (((raw_row_count IS NULL) OR (raw_row_count >= 0))),
     CONSTRAINT batches_status_check CHECK ((status = ANY (ARRAY['created'::text, 'loading'::text, 'processing'::text, 'completed'::text, 'failed'::text, 'deleted'::text])))
@@ -4380,10 +4612,10 @@ CREATE UNIQUE INDEX clean_timetable_lineage_idx ON public.clean_timetable_data U
 
 
 --
--- Name: idx_event_fact_course_time; Type: INDEX; Schema: public; Owner: -
+-- Name: idx_event_fact_batch_id; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_event_fact_course_time ON public.event_fact USING btree (subject_id, event_time);
+CREATE INDEX idx_event_fact_batch_id ON public.event_fact USING btree (batch_id);
 
 
 --
@@ -4875,5 +5107,5 @@ ALTER TABLE ONLY public.timetable
 -- PostgreSQL database dump complete
 --
 
-\unrestrict Zb9m0mjyfkk7ozPccSMiPmbjcSurTXb0DApMmMeid7tyRLT0ClfUbEgYfaANAsR
+\unrestrict 1WlJYzUNIKw1xTfXg4BiWnuNDqGHhe4sGp1CeV7cYA0J6GG9UzibfdYhl9TcWeR
 

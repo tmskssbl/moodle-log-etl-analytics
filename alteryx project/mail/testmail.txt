@@ -1,5 +1,0 @@
-From: kiss.tamas.bela@hallgato.ppke.hu
-To: kiss.tamas.bela@hallgato.ppke.hu
-Subject: SMTP test
-
-This is a test email sent through the PPKE SMTP server.

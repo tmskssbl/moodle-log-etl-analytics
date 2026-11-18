@@ -227,116 +227,12 @@ $$;
 
 
 --
--- Name: run_schema_load(bigint); Type: FUNCTION; Schema: public; Owner: -
+-- Name: reconcile_supplementary_batch(bigint); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.run_schema_load(p_batch_id bigint) RETURNS bigint
-    LANGUAGE plpgsql
+CREATE FUNCTION public.reconcile_supplementary_batch(p_batch_id bigint) RETURNS TABLE(batch_id bigint, source_type text, expected_rows bigint, matched_rows bigint, missing_rows bigint, passed boolean)
+    LANGUAGE plpgsql STABLE
     AS $$
-BEGIN
-    CALL public.load_warehouse(p_batch_id);
-    RETURN (
-        SELECT batch_id
-        FROM public.batches
-        WHERE batch_id = p_batch_id
-          AND status = 'processing'
-          AND current_step = 'warehouse_loaded'
-    );
-END;
-$$;
-
-
---
--- Name: update_batch_statistics(bigint, integer, integer, integer); Type: FUNCTION; Schema: public; Owner: -
---
-
-CREATE FUNCTION public.update_batch_statistics(p_batch_id bigint, p_raw_row_count integer, p_clean_row_count integer, p_invalid_row_count integer) RETURNS bigint
-    LANGUAGE plpgsql
-    AS $$
-DECLARE
-    v_status text;
-BEGIN
-    IF p_batch_id IS NULL THEN
-        RAISE EXCEPTION 'Batch ID must not be NULL'
-            USING ERRCODE = '22004';
-    END IF;
-
-    IF p_raw_row_count IS NULL OR p_raw_row_count < 0 THEN
-        RAISE EXCEPTION 'raw_row_count must be a non-negative integer'
-            USING ERRCODE = '22023';
-    END IF;
-
-    IF p_clean_row_count IS NULL OR p_clean_row_count < 0 THEN
-        RAISE EXCEPTION 'clean_row_count must be a non-negative integer'
-            USING ERRCODE = '22023';
-    END IF;
-
-    IF p_invalid_row_count IS NULL OR p_invalid_row_count < 0 THEN
-        RAISE EXCEPTION 'invalid_row_count must be a non-negative integer'
-            USING ERRCODE = '22023';
-    END IF;
-
-    IF p_clean_row_count > p_raw_row_count THEN
-        RAISE EXCEPTION
-            'clean_row_count (%) cannot exceed raw_row_count (%)',
-            p_clean_row_count,
-            p_raw_row_count
-            USING ERRCODE = '22023';
-    END IF;
-
-    SELECT status
-    INTO v_status
-    FROM public.batches
-    WHERE batch_id = p_batch_id
-    FOR UPDATE;
-
-    IF NOT FOUND THEN
-        RAISE EXCEPTION 'Batch % does not exist', p_batch_id
-            USING ERRCODE = 'P0002';
-    END IF;
-
-    IF v_status = 'completed' THEN
-        RAISE EXCEPTION
-            'Batch % has already been completed',
-            p_batch_id
-            USING ERRCODE = '55000';
-    END IF;
-
-    IF v_status = 'failed' THEN
-        RAISE EXCEPTION
-            'Batch % is marked as failed and cannot be updated',
-            p_batch_id
-            USING ERRCODE = '55000';
-    END IF;
-
-    UPDATE public.batches
-    SET raw_row_count     = p_raw_row_count,
-        clean_row_count   = p_clean_row_count,
-        invalid_row_count = p_invalid_row_count,
-        status            = 'processing',
-        current_step      = 'statistics_updated',
-        updated_at        = now()
-    WHERE batch_id = p_batch_id;
-
-    RETURN p_batch_id;
-END;
-$$;
-
-
-
-
-CREATE FUNCTION public.reconcile_supplementary_batch(p_batch_id bigint)
-RETURNS TABLE (
-    batch_id bigint,
-    source_type text,
-    expected_rows bigint,
-    matched_rows bigint,
-    missing_rows bigint,
-    passed boolean
-)
-LANGUAGE plpgsql
-STABLE
-AS $$
 DECLARE
     v_source_type text;
     v_expected bigint;
@@ -567,11 +463,15 @@ SELECT DISTINCT
 END;
 $$;
 
-CREATE OR REPLACE FUNCTION public.refresh_class_timing_views()
-RETURNS integer
-LANGUAGE plpgsql
-SET search_path = pg_catalog, public
-AS $$
+
+--
+-- Name: refresh_class_timing_views(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.refresh_class_timing_views() RETURNS integer
+    LANGUAGE plpgsql
+    SET search_path TO 'pg_catalog', 'public'
+    AS $$
 BEGIN
     REFRESH MATERIALIZED VIEW public.mv_student_class_scope;
     ANALYZE public.mv_student_class_scope;
@@ -585,3 +485,287 @@ BEGIN
     RETURN 1;
 END;
 $$;
+
+
+--
+-- Name: refresh_course_activity_for_batches(bigint[]); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.refresh_course_activity_for_batches(p_batch_ids bigint[]) RETURNS integer
+    LANGUAGE plpgsql
+    AS $$
+DECLARE
+    v_batch_ids bigint[];
+    v_course_ids bigint[];
+    v_started_at timestamptz := clock_timestamp();
+    v_step_started_at timestamptz;
+    v_step text;
+BEGIN
+    RAISE NOTICE '[%] Refresh started | PID: % | requested batches: %',
+        clock_timestamp(), pg_backend_pid(), p_batch_ids;
+
+    v_step := 'Validate batches';
+    v_step_started_at := clock_timestamp();
+    RAISE NOTICE '[%] START: %', v_step_started_at, v_step;
+
+	
+
+    v_step := 'Analyze warehouse tables';
+	v_step_started_at := clock_timestamp();
+	RAISE NOTICE '[%] START: %', v_step_started_at, v_step;
+
+	ANALYZE public.event_fact;
+	ANALYZE public.enrollments;
+	ANALYZE public.courses;
+	ANALYZE public.subjects;
+	ANALYZE public.dim_semester;
+	ANALYZE public.dim_target;
+	ANALYZE public.dim_event_name;
+	ANALYZE public.clean_participants_data;
+
+	RAISE NOTICE '[%] DONE: % | elapsed: %',
+
+	
+    clock_timestamp(), v_step,
+    clock_timestamp() - v_step_started_at;
+	SELECT ARRAY(
+        SELECT DISTINCT b.batch_id
+        FROM public.batches b
+        WHERE b.batch_id = ANY (p_batch_ids)
+          AND (
+              (b.status = 'processing'
+               AND b.current_step = 'warehouse_loaded')
+              OR
+              (b.status = 'completed'
+               AND b.current_step = 'completed')
+          )
+    ) INTO v_batch_ids;
+
+    IF EXISTS (
+        SELECT 1
+        FROM unnest(p_batch_ids) AS requested(batch_id)
+        WHERE requested.batch_id IS NOT NULL
+          AND NOT (requested.batch_id = ANY (v_batch_ids))
+    ) THEN
+        RAISE EXCEPTION 'Refresh requires successfully loaded batch IDs';
+    END IF;
+
+    RAISE NOTICE '[%] DONE: % | elapsed: % | eligible batches: %',
+        clock_timestamp(), v_step,
+        clock_timestamp() - v_step_started_at,
+        v_batch_ids;
+
+    v_step := 'Resolve affected courses';
+    v_step_started_at := clock_timestamp();
+    RAISE NOTICE '[%] START: %', v_step_started_at, v_step;
+
+    SELECT ARRAY(
+        SELECT ef.course_id
+        FROM public.event_fact ef
+        WHERE ef.batch_id = ANY (v_batch_ids)
+          AND ef.course_id IS NOT NULL
+
+        UNION
+
+        SELECT c.course_id
+        FROM public.clean_participants_data cp
+        JOIN public.courses c
+            ON c.internal_course_id = cp.internal_course_id
+        WHERE cp.batch_id = ANY (v_batch_ids)
+
+        ORDER BY course_id
+    ) INTO v_course_ids;
+
+    RAISE NOTICE '[%] DONE: % | elapsed: % | affected courses: %',
+        clock_timestamp(), v_step,
+        clock_timestamp() - v_step_started_at,
+        cardinality(v_course_ids);
+
+    IF cardinality(v_course_ids) = 0 THEN
+        RAISE NOTICE '[%] Refresh skipped: no affected courses | total elapsed: %',
+            clock_timestamp(), clock_timestamp() - v_started_at;
+        RETURN 0;
+    END IF;
+
+    v_step := 'Acquire course locks';
+    v_step_started_at := clock_timestamp();
+    RAISE NOTICE '[%] START: %', v_step_started_at, v_step;
+
+    -- Serialize reporting refreshes for overlapping courses.
+    PERFORM c.course_id
+    FROM public.courses c
+    WHERE c.course_id = ANY (v_course_ids)
+    ORDER BY c.course_id
+    FOR NO KEY UPDATE;
+
+    RAISE NOTICE '[%] DONE: % | elapsed: %',
+        clock_timestamp(), v_step,
+        clock_timestamp() - v_step_started_at;
+
+    v_step := 'refresh_course_weekly_activity';
+    v_step_started_at := clock_timestamp();
+    RAISE NOTICE '[%] START: %', v_step_started_at, v_step;
+
+    CALL public.refresh_course_weekly_activity(v_course_ids);
+
+    RAISE NOTICE '[%] DONE: % | elapsed: %',
+        clock_timestamp(), v_step,
+        clock_timestamp() - v_step_started_at;
+
+    v_step := 'update_courses';
+    v_step_started_at := clock_timestamp();
+    RAISE NOTICE '[%] START: %', v_step_started_at, v_step;
+
+    CALL public.update_courses(v_course_ids);
+
+    RAISE NOTICE '[%] DONE: % | elapsed: %',
+        clock_timestamp(), v_step,
+        clock_timestamp() - v_step_started_at;
+
+    v_step := 'classify_course_activity_patterns';
+    v_step_started_at := clock_timestamp();
+    RAISE NOTICE '[%] START: %', v_step_started_at, v_step;
+
+    CALL public.classify_course_activity_patterns(v_course_ids);
+
+    RAISE NOTICE '[%] DONE: % | elapsed: %',
+        clock_timestamp(), v_step,
+        clock_timestamp() - v_step_started_at;
+
+    v_step := 'refresh_course_student_activity_summary';
+    v_step_started_at := clock_timestamp();
+    RAISE NOTICE '[%] START: %', v_step_started_at, v_step;
+
+    CALL public.refresh_course_student_activity_summary(v_course_ids);
+
+    RAISE NOTICE '[%] DONE: % | elapsed: %',
+        clock_timestamp(), v_step,
+        clock_timestamp() - v_step_started_at;
+
+    v_step := 'refresh_student_course_component_activity';
+    v_step_started_at := clock_timestamp();
+    RAISE NOTICE '[%] START: %', v_step_started_at, v_step;
+
+    CALL public.refresh_student_course_component_activity(v_course_ids);
+
+    RAISE NOTICE '[%] DONE: % | elapsed: %',
+        clock_timestamp(), v_step,
+        clock_timestamp() - v_step_started_at;
+
+    v_step := 'refresh_target_activity_summary';
+    v_step_started_at := clock_timestamp();
+    RAISE NOTICE '[%] START: %', v_step_started_at, v_step;
+
+    CALL public.refresh_target_activity_summary(v_course_ids);
+
+    RAISE NOTICE '[%] DONE: % | elapsed: %',
+        clock_timestamp(), v_step,
+        clock_timestamp() - v_step_started_at;
+
+    RAISE NOTICE '[%] Refresh finished | courses: % | total elapsed: %',
+        clock_timestamp(),
+        cardinality(v_course_ids),
+        clock_timestamp() - v_started_at;
+
+    RETURN cardinality(v_course_ids);
+END;
+$$;
+
+
+--
+-- Name: run_schema_load(bigint); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.run_schema_load(p_batch_id bigint) RETURNS bigint
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+    CALL public.load_warehouse(p_batch_id);
+    RETURN (
+        SELECT batch_id
+        FROM public.batches
+        WHERE batch_id = p_batch_id
+          AND status = 'processing'
+          AND current_step = 'warehouse_loaded'
+    );
+END;
+$$;
+
+
+--
+-- Name: update_batch_statistics(bigint, integer, integer, integer); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.update_batch_statistics(p_batch_id bigint, p_raw_row_count integer, p_clean_row_count integer, p_invalid_row_count integer) RETURNS bigint
+    LANGUAGE plpgsql
+    AS $$
+DECLARE
+    v_status text;
+BEGIN
+    IF p_batch_id IS NULL THEN
+        RAISE EXCEPTION 'Batch ID must not be NULL'
+            USING ERRCODE = '22004';
+    END IF;
+
+    IF p_raw_row_count IS NULL OR p_raw_row_count < 0 THEN
+        RAISE EXCEPTION 'raw_row_count must be a non-negative integer'
+            USING ERRCODE = '22023';
+    END IF;
+
+    IF p_clean_row_count IS NULL OR p_clean_row_count < 0 THEN
+        RAISE EXCEPTION 'clean_row_count must be a non-negative integer'
+            USING ERRCODE = '22023';
+    END IF;
+
+    IF p_invalid_row_count IS NULL OR p_invalid_row_count < 0 THEN
+        RAISE EXCEPTION 'invalid_row_count must be a non-negative integer'
+            USING ERRCODE = '22023';
+    END IF;
+
+    IF p_clean_row_count > p_raw_row_count THEN
+        RAISE EXCEPTION
+            'clean_row_count (%) cannot exceed raw_row_count (%)',
+            p_clean_row_count,
+            p_raw_row_count
+            USING ERRCODE = '22023';
+    END IF;
+
+    SELECT status
+    INTO v_status
+    FROM public.batches
+    WHERE batch_id = p_batch_id
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Batch % does not exist', p_batch_id
+            USING ERRCODE = 'P0002';
+    END IF;
+
+    IF v_status = 'completed' THEN
+        RAISE EXCEPTION
+            'Batch % has already been completed',
+            p_batch_id
+            USING ERRCODE = '55000';
+    END IF;
+
+    IF v_status = 'failed' THEN
+        RAISE EXCEPTION
+            'Batch % is marked as failed and cannot be updated',
+            p_batch_id
+            USING ERRCODE = '55000';
+    END IF;
+
+    UPDATE public.batches
+    SET raw_row_count     = p_raw_row_count,
+        clean_row_count   = p_clean_row_count,
+        invalid_row_count = p_invalid_row_count,
+        status            = 'processing',
+        current_step      = 'statistics_updated',
+        updated_at        = now()
+    WHERE batch_id = p_batch_id;
+
+    RETURN p_batch_id;
+END;
+$$;
+
+

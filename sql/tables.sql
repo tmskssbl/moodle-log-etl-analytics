@@ -38,8 +38,8 @@ CREATE TABLE public.batches (
     error_context text,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
     fact_row_count bigint,
-    CONSTRAINT batches_fact_row_count_check CHECK (fact_row_count >= 0),
     CONSTRAINT batches_clean_row_count_check CHECK (((clean_row_count IS NULL) OR (clean_row_count >= 0))),
+    CONSTRAINT batches_fact_row_count_check CHECK ((fact_row_count >= 0)),
     CONSTRAINT batches_invalid_row_count_check CHECK ((invalid_row_count >= 0)),
     CONSTRAINT batches_raw_row_count_check CHECK (((raw_row_count IS NULL) OR (raw_row_count >= 0))),
     CONSTRAINT batches_status_check CHECK ((status = ANY (ARRAY['created'::text, 'loading'::text, 'processing'::text, 'completed'::text, 'failed'::text, 'deleted'::text])))

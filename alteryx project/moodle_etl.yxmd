@@ -1701,7 +1701,7 @@ WHERE p.batch_id &gt; 0;</Query>
             </Configuration>
             <Annotation DisplayMode="0">
               <Name />
-              <AnnotationText>Creating body text</AnnotationText>
+              <AnnotationText>Creating failed body text</AnnotationText>
               <DefaultAnnotationText>body = IF !IsNull([failed_batch_id]) THEN 
 "Failed batch no. " + ToString([faile...</DefaultAnnotationText>
               <Left value="False" />
@@ -1754,7 +1754,7 @@ WHERE p.batch_id &gt; 0;</Query>
             </Configuration>
             <Annotation DisplayMode="0">
               <Name />
-              <AnnotationText>Creating body text</AnnotationText>
+              <AnnotationText>Creating completed body text</AnnotationText>
               <DefaultAnnotationText>body = IF !IsNull([completed_batch_id]) THEN 
 "Finished batch no. " + ToString([...</DefaultAnnotationText>
               <Left value="False" />
@@ -2011,7 +2011,7 @@ run_started_at = DateTimeStart()...</DefaultAnnotationText>
       <Origin ToolID="371" Connection="Output" />
       <Destination ToolID="358" Connection="Input" />
     </Connection>
-    <Connection>
+    <Connection Wireless="True">
       <Origin ToolID="358" Connection="Output" />
       <Destination ToolID="229" Connection="Input" />
     </Connection>
@@ -2087,6 +2087,10 @@ run_started_at = DateTimeStart()...</DefaultAnnotationText>
       <Origin ToolID="364" Connection="loaded raw batches" />
       <Destination ToolID="260" Connection="Input" />
     </Connection>
+    <Connection>
+      <Origin ToolID="345" Connection="Log" />
+      <Destination ToolID="307" Connection="Control" />
+    </Connection>
     <Connection name="#1">
       <Origin ToolID="202" Connection="Output" />
       <Destination ToolID="336" Connection="Input" />
@@ -2143,7 +2147,7 @@ run_started_at = DateTimeStart()...</DefaultAnnotationText>
       <Origin ToolID="348" Connection="Output" />
       <Destination ToolID="355" Connection="Input" />
     </Connection>
-    <Connection>
+    <Connection Wireless="True">
       <Origin ToolID="336" Connection="Output" />
       <Destination ToolID="232" Connection="Input" />
     </Connection>

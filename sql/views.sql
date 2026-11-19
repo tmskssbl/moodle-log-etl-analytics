@@ -2,7 +2,7 @@
 -- Name: student_class_scope; Type: VIEW; Schema: public; Owner: -
 --
 
-CREATE VIEW public.student_class_scope AS
+CREATE VIEW  student_class_scope AS
  SELECT DISTINCT e.enrollment_id,
     e.user_id,
     t.course_id,
@@ -15,17 +15,17 @@ CREATE VIEW public.student_class_scope AS
         CASE
             WHEN (t.course_group_id IS NULL) THEN 'course_only_missing_class_group'::text
             WHEN (EXISTS ( SELECT 1
-               FROM public.enrollment_groups eg
+               FROM  enrollment_groups eg
               WHERE ((eg.enrollment_id = e.enrollment_id) AND (eg.course_group_id = t.course_group_id)))) THEN 'exact_group'::text
             ELSE 'course_only_missing_student_groups'::text
         END AS match_quality
-   FROM ((public.timetable t
-     JOIN public.enrollments e ON (((e.course_id = t.course_id) AND (e.role_id = 5))))
-     JOIN public.dim_user u ON ((u.user_id = e.user_id)))
+   FROM (( timetable t
+     JOIN  enrollments e ON (((e.course_id = t.course_id) AND (e.role_id = 5))))
+     JOIN  dim_user u ON ((u.user_id = e.user_id)))
   WHERE ((u.user_role = 'student'::text) AND ((t.course_group_id IS NULL) OR (EXISTS ( SELECT 1
-           FROM public.enrollment_groups eg
+           FROM  enrollment_groups eg
           WHERE ((eg.enrollment_id = e.enrollment_id) AND (eg.course_group_id = t.course_group_id)))) OR (NOT (EXISTS ( SELECT 1
-           FROM public.enrollment_groups eg
+           FROM  enrollment_groups eg
           WHERE (eg.enrollment_id = e.enrollment_id))))));
 
 
@@ -33,7 +33,7 @@ CREATE VIEW public.student_class_scope AS
 -- Name: event_class_timing; Type: VIEW; Schema: public; Owner: -
 --
 
-CREATE VIEW public.event_class_timing AS
+CREATE VIEW  event_class_timing AS
  SELECT ef.event_id,
     ef.course_id,
     c.subject_id,
@@ -59,10 +59,10 @@ CREATE VIEW public.event_class_timing AS
     (EXTRACT(epoch FROM (ef.event_time - chosen.class_start_at)) / 60.0) AS minutes_from_class_start,
     (EXTRACT(epoch FROM (ef.event_time - chosen.class_end_at)) / 60.0) AS minutes_from_class_end,
     (floor((EXTRACT(epoch FROM (ef.event_time - chosen.class_start_at)) / 3600.0)))::integer AS hour_from_class_start
-   FROM ((((public.event_fact ef
-     JOIN public.courses c ON ((c.course_id = ef.course_id)))
-     JOIN public.enrollments e ON (((e.course_id = ef.course_id) AND (e.user_id = ef.user_id) AND (e.role_id = 5))))
-     JOIN public.dim_user u ON (((u.user_id = ef.user_id) AND (u.user_role = 'student'::text))))
+   FROM (((( event_fact ef
+     JOIN  courses c ON ((c.course_id = ef.course_id)))
+     JOIN  enrollments e ON (((e.course_id = ef.course_id) AND (e.user_id = ef.user_id) AND (e.role_id = 5))))
+     JOIN  dim_user u ON (((u.user_id = ef.user_id) AND (u.user_role = 'student'::text))))
      LEFT JOIN LATERAL ( SELECT sc.enrollment_id,
             sc.user_id,
             sc.course_id,
@@ -74,7 +74,7 @@ CREATE VIEW public.event_class_timing AS
             sc.class_end_at,
             sc.match_quality,
             count(*) OVER () AS candidate_count
-           FROM public.student_class_scope sc
+           FROM  student_class_scope sc
           WHERE ((sc.course_id = ef.course_id) AND (sc.user_id = ef.user_id) AND (ef.event_time >= (sc.class_start_at - '24:00:00'::interval)) AND (ef.event_time < (sc.class_end_at + '48:00:00'::interval)))
           ORDER BY
                 CASE
@@ -89,7 +89,7 @@ CREATE VIEW public.event_class_timing AS
 -- Name: mv_student_class_scope; Type: MATERIALIZED VIEW; Schema: public; Owner: -
 --
 
-CREATE MATERIALIZED VIEW public.mv_student_class_scope AS
+CREATE MATERIALIZED VIEW  mv_student_class_scope AS
  SELECT DISTINCT e.enrollment_id,
     e.user_id,
     t.course_id,
@@ -102,17 +102,17 @@ CREATE MATERIALIZED VIEW public.mv_student_class_scope AS
         CASE
             WHEN (t.course_group_id IS NULL) THEN 'course_only_missing_class_group'::text
             WHEN (EXISTS ( SELECT 1
-               FROM public.enrollment_groups eg
+               FROM  enrollment_groups eg
               WHERE ((eg.enrollment_id = e.enrollment_id) AND (eg.course_group_id = t.course_group_id)))) THEN 'exact_group'::text
             ELSE 'course_only_missing_student_groups'::text
         END AS match_quality
-   FROM ((public.timetable t
-     JOIN public.enrollments e ON (((e.course_id = t.course_id) AND (e.role_id = 5))))
-     JOIN public.dim_user u ON ((u.user_id = e.user_id)))
+   FROM (( timetable t
+     JOIN  enrollments e ON (((e.course_id = t.course_id) AND (e.role_id = 5))))
+     JOIN  dim_user u ON ((u.user_id = e.user_id)))
   WHERE ((u.user_role = 'student'::text) AND ((t.course_group_id IS NULL) OR (EXISTS ( SELECT 1
-           FROM public.enrollment_groups eg
+           FROM  enrollment_groups eg
           WHERE ((eg.enrollment_id = e.enrollment_id) AND (eg.course_group_id = t.course_group_id)))) OR (NOT (EXISTS ( SELECT 1
-           FROM public.enrollment_groups eg
+           FROM  enrollment_groups eg
           WHERE (eg.enrollment_id = e.enrollment_id))))))
   WITH NO DATA;
 
@@ -121,7 +121,7 @@ CREATE MATERIALIZED VIEW public.mv_student_class_scope AS
 -- Name: mv_event_class_timing; Type: MATERIALIZED VIEW; Schema: public; Owner: -
 --
 
-CREATE MATERIALIZED VIEW public.mv_event_class_timing AS
+CREATE MATERIALIZED VIEW  mv_event_class_timing AS
  SELECT ef.event_id,
     ef.course_id,
     c.subject_id,
@@ -147,10 +147,10 @@ CREATE MATERIALIZED VIEW public.mv_event_class_timing AS
     (EXTRACT(epoch FROM (ef.event_time - chosen.class_start_at)) / 60.0) AS minutes_from_class_start,
     (EXTRACT(epoch FROM (ef.event_time - chosen.class_end_at)) / 60.0) AS minutes_from_class_end,
     (floor((EXTRACT(epoch FROM (ef.event_time - chosen.class_start_at)) / 3600.0)))::integer AS hour_from_class_start
-   FROM ((((public.event_fact ef
-     JOIN public.courses c ON ((c.course_id = ef.course_id)))
-     JOIN public.enrollments e ON (((e.course_id = ef.course_id) AND (e.user_id = ef.user_id) AND (e.role_id = 5))))
-     JOIN public.dim_user u ON (((u.user_id = ef.user_id) AND (u.user_role = 'student'::text))))
+   FROM (((( event_fact ef
+     JOIN  courses c ON ((c.course_id = ef.course_id)))
+     JOIN  enrollments e ON (((e.course_id = ef.course_id) AND (e.user_id = ef.user_id) AND (e.role_id = 5))))
+     JOIN  dim_user u ON (((u.user_id = ef.user_id) AND (u.user_role = 'student'::text))))
      LEFT JOIN LATERAL ( SELECT sc.enrollment_id,
             sc.user_id,
             sc.course_id,
@@ -162,7 +162,7 @@ CREATE MATERIALIZED VIEW public.mv_event_class_timing AS
             sc.class_end_at,
             sc.match_quality,
             count(*) OVER () AS candidate_count
-           FROM public.mv_student_class_scope sc
+           FROM  mv_student_class_scope sc
           WHERE ((sc.course_id = ef.course_id) AND (sc.user_id = ef.user_id) AND (ef.event_time >= (sc.class_start_at - '24:00:00'::interval)) AND (ef.event_time < (sc.class_end_at + '48:00:00'::interval)))
           ORDER BY
                 CASE
@@ -178,7 +178,7 @@ CREATE MATERIALIZED VIEW public.mv_event_class_timing AS
 -- Name: mv_student_course_class_activity; Type: MATERIALIZED VIEW; Schema: public; Owner: -
 --
 
-CREATE MATERIALIZED VIEW public.mv_student_course_class_activity AS
+CREATE MATERIALIZED VIEW  mv_student_course_class_activity AS
  SELECT sc.course_id,
     c.subject_id,
     c.semester_id,
@@ -195,9 +195,9 @@ CREATE MATERIALIZED VIEW public.mv_student_course_class_activity AS
     count(DISTINCT et.target_id) AS distinct_target_count,
     min(et.event_time_local) AS first_activity_local,
     max(et.event_time_local) AS last_activity_local
-   FROM ((public.mv_student_class_scope sc
-     JOIN public.courses c ON ((c.course_id = sc.course_id)))
-     LEFT JOIN public.mv_event_class_timing et ON (((et.timetable_id = sc.timetable_id) AND (et.user_id = sc.user_id))))
+   FROM (( mv_student_class_scope sc
+     JOIN  courses c ON ((c.course_id = sc.course_id)))
+     LEFT JOIN  mv_event_class_timing et ON (((et.timetable_id = sc.timetable_id) AND (et.user_id = sc.user_id))))
   GROUP BY sc.course_id, c.subject_id, c.semester_id, sc.user_id, sc.timetable_id, sc.course_group_id, sc.class_start_local, sc.class_end_local, sc.match_quality
   WITH NO DATA;
 
@@ -206,7 +206,7 @@ CREATE MATERIALIZED VIEW public.mv_student_course_class_activity AS
 -- Name: student_course_class_activity; Type: VIEW; Schema: public; Owner: -
 --
 
-CREATE VIEW public.student_course_class_activity AS
+CREATE VIEW  student_course_class_activity AS
  SELECT sc.course_id,
     c.subject_id,
     c.semester_id,
@@ -223,9 +223,9 @@ CREATE VIEW public.student_course_class_activity AS
     count(DISTINCT et.target_id) AS distinct_target_count,
     min(et.event_time_local) AS first_activity_local,
     max(et.event_time_local) AS last_activity_local
-   FROM ((public.student_class_scope sc
-     JOIN public.courses c ON ((c.course_id = sc.course_id)))
-     LEFT JOIN public.event_class_timing et ON (((et.timetable_id = sc.timetable_id) AND (et.user_id = sc.user_id))))
+   FROM (( student_class_scope sc
+     JOIN  courses c ON ((c.course_id = sc.course_id)))
+     LEFT JOIN  event_class_timing et ON (((et.timetable_id = sc.timetable_id) AND (et.user_id = sc.user_id))))
   GROUP BY sc.course_id, c.subject_id, c.semester_id, sc.user_id, sc.timetable_id, sc.course_group_id, sc.class_start_local, sc.class_end_local, sc.match_quality;
 
 

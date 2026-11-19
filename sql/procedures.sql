@@ -2,7 +2,7 @@
 -- Name: add_to_dim_component(bigint); Type: PROCEDURE; Schema: public; Owner: -
 --
 
-CREATE PROCEDURE public.add_to_dim_component(IN p_batch_id bigint)
+CREATE PROCEDURE add_to_dim_component(IN p_batch_id bigint)
     LANGUAGE plpgsql
     AS $$
 	BEGIN
@@ -20,7 +20,7 @@ $$;
 -- Name: add_to_dim_event_name(bigint); Type: PROCEDURE; Schema: public; Owner: -
 --
 
-CREATE PROCEDURE public.add_to_dim_event_name(IN p_batch_id bigint)
+CREATE PROCEDURE add_to_dim_event_name(IN p_batch_id bigint)
     LANGUAGE plpgsql
     AS $$
 	BEGIN		
@@ -37,7 +37,7 @@ $$;
 -- Name: add_to_dim_ip_address(bigint); Type: PROCEDURE; Schema: public; Owner: -
 --
 
-CREATE PROCEDURE public.add_to_dim_ip_address(IN p_batch_id bigint)
+CREATE PROCEDURE add_to_dim_ip_address(IN p_batch_id bigint)
     LANGUAGE plpgsql
     AS $$
 	BEGIN		
@@ -60,7 +60,7 @@ $$;
 -- Name: add_to_dim_origin(bigint); Type: PROCEDURE; Schema: public; Owner: -
 --
 
-CREATE PROCEDURE public.add_to_dim_origin(IN p_batch_id bigint)
+CREATE PROCEDURE add_to_dim_origin(IN p_batch_id bigint)
     LANGUAGE plpgsql
     AS $$
 	BEGIN		
@@ -78,11 +78,11 @@ $$;
 -- Name: add_to_dim_semester(bigint); Type: PROCEDURE; Schema: public; Owner: -
 --
 
-CREATE PROCEDURE public.add_to_dim_semester(IN p_batch_id bigint)
+CREATE PROCEDURE add_to_dim_semester(IN p_batch_id bigint)
     LANGUAGE plpgsql
     AS $$
 BEGIN
-    INSERT INTO public.dim_semester (
+    INSERT INTO dim_semester (
         source_file_id,
         semester_code,
         academic_year,
@@ -150,8 +150,8 @@ BEGIN
             WHEN '25262' THEN '2026-05-16 23:59:59 Europe/Budapest'::timestamptz
         END AS end_date
 
-    FROM public.clean_logs_data cd
-    JOIN public.raw_source_files rsf
+    FROM clean_logs_data cd
+    JOIN raw_source_files rsf
         ON rsf.source_file_id = cd.source_file_id
 
     WHERE cd.batch_id = p_batch_id
@@ -171,13 +171,13 @@ $$;
 -- Name: add_to_dim_target(bigint); Type: PROCEDURE; Schema: public; Owner: -
 --
 
-CREATE PROCEDURE public.add_to_dim_target(IN p_batch_id bigint)
+CREATE PROCEDURE add_to_dim_target(IN p_batch_id bigint)
     LANGUAGE plpgsql
     AS $$
 BEGIN
     RAISE NOTICE 'filling target dimension';
 
-    INSERT INTO public.dim_target (
+    INSERT INTO dim_target (
         target_type,
         target_name,
         parent_course_id
@@ -186,14 +186,14 @@ BEGIN
         cd.target_type,
         cd.target_name,
         c.course_id
-    FROM public.clean_logs_data cd
-    JOIN public.subjects s
+    FROM clean_logs_data cd
+    JOIN subjects s
         ON s.subject_name = cd.subject_name
 		AND s.subject_key = cd.subject_key
-	JOIN public.dim_semester dse
+	JOIN dim_semester dse
 		ON dse.academic_year = cd.academic_year
 		AND dse.semester = cd.semester
-    JOIN public.courses c
+    JOIN courses c
         ON c.semester_id = dse.semester_id
        AND c.subject_id = s.subject_id
     WHERE cd.batch_id = p_batch_id
@@ -220,7 +220,7 @@ $$;
 -- Name: add_to_dim_user(bigint); Type: PROCEDURE; Schema: public; Owner: -
 --
 
-CREATE PROCEDURE public.add_to_dim_user(IN p_batch_id bigint)
+CREATE PROCEDURE add_to_dim_user(IN p_batch_id bigint)
     LANGUAGE plpgsql
     AS $$
 BEGIN
@@ -230,7 +230,7 @@ BEGIN
         SELECT
             username_ref,
             internal_user_id
-        FROM public.clean_logs_data
+        FROM clean_logs_data
         WHERE batch_id = p_batch_id
 
         UNION
@@ -238,7 +238,7 @@ BEGIN
         SELECT
             affected_username_ref,
             internal_aff_user_id
-        FROM public.clean_logs_data
+        FROM clean_logs_data
         WHERE batch_id = p_batch_id
     ),
 
@@ -268,7 +268,7 @@ BEGIN
         WHERE NULLIF(BTRIM(username_ref), '') IS NOT NULL
     )
 
-    INSERT INTO public.dim_user (
+    INSERT INTO dim_user (
         username_ref,
         internal_user_id,
         user_role
@@ -304,7 +304,7 @@ BEGIN
                 FROM 'assigned the role with id ''([0-9]+)'''
             )::integer AS role_id
 
-        FROM public.clean_logs_data AS dc
+        FROM clean_logs_data AS dc
         WHERE dc.batch_id = p_batch_id
           AND dc.event_name = 'Role assigned'
           AND dc.description IS NOT NULL
@@ -312,7 +312,7 @@ BEGIN
 
     unique_names AS (
         SELECT username_ref
-        FROM public.dim_user
+        FROM dim_user
         GROUP BY username_ref
         HAVING COUNT(*) = 1
     ),
@@ -320,7 +320,7 @@ BEGIN
     teachers AS (
         SELECT DISTINCT u.user_id
         FROM role_events AS re
-        JOIN public.dim_user AS u
+        JOIN dim_user AS u
           ON u.username_ref = re.username_ref
          AND (
              (
@@ -344,7 +344,7 @@ BEGIN
           )
     )
 
-    UPDATE public.dim_user AS u
+    UPDATE dim_user AS u
     SET user_role = 'teacher'
     FROM teachers AS t
     WHERE u.user_id = t.user_id
@@ -354,7 +354,7 @@ BEGIN
       );
 
     -- Special-account overrides.
-    UPDATE public.dim_user
+    UPDATE dim_user
     SET user_role =
         CASE
             WHEN username_ref IN (
@@ -377,7 +377,7 @@ BEGIN
 
 	WITH unique_dimension_names AS (
     	SELECT username_ref
-	    FROM public.dim_user
+	    FROM dim_user
 	    GROUP BY username_ref
 	    HAVING COUNT(*) = 1
 	),
@@ -385,7 +385,7 @@ BEGIN
     	SELECT
 	        username_ref,
 	        MIN(neptun_code) AS neptun_code
-	    FROM public.clean_participants_data
+	    FROM clean_participants_data
 	    WHERE NULLIF(BTRIM(username_ref), '') IS NOT NULL
 	      AND NULLIF(BTRIM(neptun_code), '') IS NOT NULL
 	    GROUP BY username_ref
@@ -393,13 +393,13 @@ BEGIN
 	),
 	unique_participant_codes AS (
 	    SELECT neptun_code
-	    FROM public.clean_participants_data
+	    FROM clean_participants_data
 	    WHERE NULLIF(BTRIM(username_ref), '') IS NOT NULL
 	      AND NULLIF(BTRIM(neptun_code), '') IS NOT NULL
 	    GROUP BY neptun_code
 	    HAVING COUNT(DISTINCT username_ref) = 1
 	)
-	UPDATE public.dim_user AS u
+	UPDATE dim_user AS u
 	SET neptun_code = p.neptun_code
 	FROM unique_dimension_names AS n
 	JOIN unique_participant_names AS p
@@ -410,7 +410,7 @@ BEGIN
 	  AND u.neptun_code IS NULL
 	  AND NOT EXISTS (
 	      SELECT 1
-	      FROM public.dim_user AS existing
+	      FROM dim_user AS existing
 	      WHERE existing.neptun_code = p.neptun_code
 	 );
 
@@ -422,13 +422,13 @@ $$;
 -- Name: classify_course_activity_patterns(bigint[]); Type: PROCEDURE; Schema: public; Owner: -
 --
 
-CREATE PROCEDURE public.classify_course_activity_patterns(IN p_course_ids bigint[])
+CREATE PROCEDURE classify_course_activity_patterns(IN p_course_ids bigint[])
     LANGUAGE plpgsql
     AS $$
 BEGIN
     WITH affected_courses AS (
         SELECT c.course_id
-        FROM public.courses c
+        FROM courses c
         WHERE c.course_id = ANY (p_course_ids)
     ),
 
@@ -446,10 +446,10 @@ BEGIN
                 ) / 604800.0
             )::integer AS semester_week_count
 
-        FROM public.courses c
+        FROM courses c
         JOIN affected_courses ac
             ON ac.course_id = c.course_id
-        JOIN public.dim_semester ds
+        JOIN dim_semester ds
             ON ds.semester_id = c.semester_id
     ),
 
@@ -474,7 +474,7 @@ BEGIN
                 sb.semester_week_count / 2.0
             )::integer AS semester_mid_week
 
-        FROM public.course_weekly_activity cwa
+        FROM course_weekly_activity cwa
         JOIN semester_bounds sb
             ON sb.course_id = cwa.course_id
     ),
@@ -538,7 +538,7 @@ BEGIN
         FROM affected_courses ac
         LEFT JOIN stats s
             ON s.course_id = ac.course_id
-        JOIN public.courses c ON c.course_id = ac.course_id
+        JOIN courses c ON c.course_id = ac.course_id
         LEFT JOIN semester_bounds sb ON sb.course_id = ac.course_id
     ),
 
@@ -586,7 +586,7 @@ BEGIN
         FROM metrics m
     )
 
-    UPDATE public.courses c
+    UPDATE courses c
     SET
         activity_intensity = cl.activity_intensity,
 
@@ -647,7 +647,7 @@ $$;
 -- Name: load_course_groups(bigint); Type: PROCEDURE; Schema: public; Owner: -
 --
 
-CREATE PROCEDURE public.load_course_groups(IN p_batch_id bigint)
+CREATE PROCEDURE load_course_groups(IN p_batch_id bigint)
     LANGUAGE plpgsql
     AS $$
 BEGIN
@@ -675,11 +675,11 @@ $$;
 -- Name: load_courses(bigint); Type: PROCEDURE; Schema: public; Owner: -
 --
 
-CREATE PROCEDURE public.load_courses(IN p_batch_id bigint)
+CREATE PROCEDURE load_courses(IN p_batch_id bigint)
     LANGUAGE plpgsql
     AS $$
 BEGIN
-    INSERT INTO public.courses (
+    INSERT INTO courses (
         subject_id,
 		semester_id,
         internal_course_id
@@ -688,11 +688,11 @@ BEGIN
         ds.subject_id,
         dse.semester_id,
 		dc.internal_course_id
-    FROM public.clean_logs_data dc
-    JOIN public.subjects ds
+    FROM clean_logs_data dc
+    JOIN subjects ds
         ON ds.subject_name = dc.subject_name
 		AND ds.subject_key = dc.subject_key
-	JOIN public.dim_semester dse
+	JOIN dim_semester dse
 		ON dse.academic_year = dc.academic_year
 		AND dse.semester = dc.semester
     WHERE dc.batch_id = p_batch_id
@@ -709,15 +709,15 @@ $$;
 -- Name: load_enrollment_groups(bigint); Type: PROCEDURE; Schema: public; Owner: -
 --
 
-CREATE PROCEDURE public.load_enrollment_groups(IN p_batch_id bigint)
+CREATE PROCEDURE load_enrollment_groups(IN p_batch_id bigint)
     LANGUAGE plpgsql
     AS $$
 BEGIN
     -- Each participant must resolve to exactly one course.
     IF EXISTS (	
         SELECT 1
-        FROM public.clean_participants_data cp
-        LEFT JOIN public.courses c
+        FROM clean_participants_data cp
+        LEFT JOIN courses c
             ON c.internal_course_id = cp.internal_course_id
 		WHERE cp.batch_id = p_batch_id
         GROUP BY cp.participant_id
@@ -730,8 +730,8 @@ BEGIN
     -- Resolve users using their unique Neptun code.
     IF EXISTS (
         SELECT 1
-        FROM public.clean_participants_data cp
-        LEFT JOIN public.dim_user du
+        FROM clean_participants_data cp
+        LEFT JOIN dim_user du
             ON du.neptun_code = cp.neptun_code
 		WHERE cp.batch_id = p_batch_id
         GROUP BY cp.participant_id
@@ -745,10 +745,10 @@ BEGIN
     -- Rows with neither group field still establish enrollment.
     IF EXISTS (
         SELECT 1
-        FROM public.clean_participants_data cp
-        JOIN public.courses c
+        FROM clean_participants_data cp
+        JOIN courses c
             ON c.internal_course_id = cp.internal_course_id
-        LEFT JOIN public.course_groups cg
+        LEFT JOIN course_groups cg
             ON cg.course_id = c.course_id
            AND cg.course_code = cp.course_code
            AND cg.course_type = cp.course_type
@@ -765,7 +765,7 @@ BEGIN
     END IF;
 
     -- One enrollment per student and course.
-    INSERT INTO public.enrollments (
+    INSERT INTO enrollments (
         user_id,
         course_id,
         role_id,
@@ -784,10 +784,10 @@ BEGIN
         true,
         0,
         now()
-    FROM public.clean_participants_data cp
-    JOIN public.dim_user du
+    FROM clean_participants_data cp
+    JOIN dim_user du
         ON du.neptun_code = cp.neptun_code
-    JOIN public.courses c
+    JOIN courses c
         ON c.internal_course_id = cp.internal_course_id
 	WHERE cp.batch_id = p_batch_id
     ON CONFLICT (user_id, course_id)
@@ -797,22 +797,22 @@ BEGIN
         calculated_at = now();
 
     -- Multiple groups can reference the same enrollment.
-    INSERT INTO public.enrollment_groups (
+    INSERT INTO enrollment_groups (
         enrollment_id,
         course_group_id
     )
     SELECT DISTINCT
         e.enrollment_id,
         cg.course_group_id
-    FROM public.clean_participants_data cp
-    JOIN public.dim_user du
+    FROM clean_participants_data cp
+    JOIN dim_user du
         ON du.neptun_code = cp.neptun_code
-    JOIN public.courses c
+    JOIN courses c
         ON c.internal_course_id = cp.internal_course_id
-    JOIN public.enrollments e
+    JOIN enrollments e
         ON e.user_id = du.user_id
        AND e.course_id = c.course_id
-    JOIN public.course_groups cg
+    JOIN course_groups cg
         ON cg.course_id = c.course_id
        AND cg.course_code = cp.course_code
        AND cg.course_type = cp.course_type
@@ -827,7 +827,7 @@ $$;
 -- Name: load_enrollments(bigint); Type: PROCEDURE; Schema: public; Owner: -
 --
 
-CREATE PROCEDURE public.load_enrollments(IN p_batch_id bigint)
+CREATE PROCEDURE load_enrollments(IN p_batch_id bigint)
     LANGUAGE plpgsql
     AS $$
 BEGIN
@@ -848,9 +848,9 @@ BEGIN
                 )::integer
             END AS assigned_role_id
 
-        FROM public.clean_logs_data cd
+        FROM clean_logs_data cd
 
-        JOIN public.dim_semester dse
+        JOIN dim_semester dse
             ON dse.source_file_id = cd.source_file_id
 
         -- Resolve the course.
@@ -858,8 +858,8 @@ BEGIN
         -- subject + semester match.
         JOIN LATERAL (
             SELECT MIN(co.course_id) AS course_id
-            FROM public.courses co
-            JOIN public.subjects s
+            FROM courses co
+            JOIN subjects s
                 ON s.subject_id = co.subject_id
             WHERE s.subject_key = cd.subject_key
               AND co.semester_id = dse.semester_id
@@ -893,7 +893,7 @@ BEGIN
         -- With a missing identifier, accept only a unique match.
         JOIN LATERAL (
             SELECT MIN(u.user_id) AS user_id
-            FROM public.dim_user u
+            FROM dim_user u
             WHERE (
                 person.internal_user_id IS NOT NULL
                 AND u.internal_user_id = person.internal_user_id
@@ -975,7 +975,7 @@ BEGIN
             ee.user_id
     )
 
-    INSERT INTO public.enrollments (
+    INSERT INTO enrollments (
         course_id,
         user_id,
         role_id,
@@ -1018,7 +1018,7 @@ $$;
 -- Name: load_event_fact(bigint); Type: PROCEDURE; Schema: public; Owner: -
 --
 
-CREATE PROCEDURE public.load_event_fact(IN p_batch_id bigint)
+CREATE PROCEDURE load_event_fact(IN p_batch_id bigint)
     LANGUAGE plpgsql
     AS $$
 BEGIN
@@ -1026,7 +1026,7 @@ BEGIN
         SELECT
             username_ref,
             MIN(user_id) AS user_id
-        FROM public.dim_user
+        FROM dim_user
         GROUP BY username_ref
         HAVING COUNT(*) = 1
     ),
@@ -1052,11 +1052,11 @@ BEGIN
                 ELSE cd.internal_aff_user_id
             END AS resolved_internal_aff_user_id
 
-        FROM public.clean_logs_data cd
+        FROM clean_logs_data cd
         WHERE cd.batch_id = p_batch_id
     )
 
-    INSERT INTO public.event_fact (
+    INSERT INTO event_fact (
         clean_id,
         batch_id,
         event_time,
@@ -1090,12 +1090,12 @@ BEGIN
 
     FROM batch_events cd
 
-    LEFT JOIN public.dim_semester dse
+    LEFT JOIN dim_semester dse
         ON dse.academic_year = cd.academic_year
        AND dse.semester = cd.semester
 
     -- Exact acting-user match.
-    LEFT JOIN public.dim_user du
+    LEFT JOIN dim_user du
         ON du.username_ref = cd.username_ref
        AND du.internal_user_id = cd.resolved_internal_user_id
 
@@ -1105,7 +1105,7 @@ BEGIN
        AND cd.resolved_internal_user_id IS NULL
 
     -- Exact affected-user match.
-    LEFT JOIN public.dim_user dau
+    LEFT JOIN dim_user dau
         ON dau.username_ref = cd.affected_username_ref
        AND dau.internal_user_id = cd.resolved_internal_aff_user_id
 
@@ -1129,18 +1129,18 @@ BEGIN
             END AS affected_user_id
     ) resolved_users
 
-    LEFT JOIN public.subjects s
+    LEFT JOIN subjects s
         ON s.subject_name = cd.subject_name
        AND s.subject_key = cd.subject_key
 
-    LEFT JOIN public.courses AS exact_course
+    LEFT JOIN courses AS exact_course
 	    ON exact_course.subject_id = s.subject_id
 	   AND exact_course.semester_id = dse.semester_id
 	   AND exact_course.internal_course_id = cd.internal_course_id
 	
 	LEFT JOIN (
 	    SELECT subject_id, semester_id, MIN(course_id) AS course_id
-	    FROM public.courses
+	    FROM courses
 	    GROUP BY subject_id, semester_id
 	    HAVING COUNT(*) = 1
 	) AS sole_course
@@ -1148,21 +1148,21 @@ BEGIN
 	   AND sole_course.subject_id = s.subject_id
 	   AND sole_course.semester_id = dse.semester_id
 
-    LEFT JOIN public.dim_target dt
+    LEFT JOIN dim_target dt
         ON dt.parent_course_id = COALESCE(exact_course.course_id, sole_course.course_id)
        AND dt.target_name IS NOT DISTINCT FROM cd.target_name
        AND dt.target_type = cd.target_type
 
-    LEFT JOIN public.dim_component dcomp
+    LEFT JOIN dim_component dcomp
         ON dcomp.component = cd.component
 
-    LEFT JOIN public.dim_event_name den
+    LEFT JOIN dim_event_name den
         ON den.event_name = cd.event_name
 
-    LEFT JOIN public.dim_origin dor
+    LEFT JOIN dim_origin dor
         ON dor.origin = cd.origin
 
-    LEFT JOIN public.dim_ip_address dip
+    LEFT JOIN dim_ip_address dip
         ON dip.ip_address = cd.ip_address_ref
 
     WHERE true
@@ -1175,11 +1175,11 @@ $$;
 -- Name: load_results(bigint); Type: PROCEDURE; Schema: public; Owner: -
 --
 
-CREATE PROCEDURE public.load_results(IN p_batch_id bigint)
+CREATE PROCEDURE load_results(IN p_batch_id bigint)
     LANGUAGE plpgsql
     AS $$
 BEGIN
-    INSERT INTO public.results (
+    INSERT INTO results (
         course_id,
         user_id,
         value,
@@ -1192,19 +1192,19 @@ BEGIN
         crd.value,
         crd.type,
         crd.date
-    FROM public.clean_results_data crd
+    FROM clean_results_data crd
 
-    JOIN public.dim_user du
+    JOIN dim_user du
         ON du.neptun_code = crd.neptun_code
 
-    JOIN public.dim_semester dse
+    JOIN dim_semester dse
         ON dse.academic_year = crd.academic_year
        AND dse.semester = crd.semester
 
     JOIN LATERAL (
         SELECT MIN(co.course_id) AS course_id
-        FROM public.courses co
-        JOIN public.subjects s
+        FROM courses co
+        JOIN subjects s
             ON s.subject_id = co.subject_id
         WHERE s.subject_key = crd.subject_key
           AND co.semester_id = dse.semester_id
@@ -1212,8 +1212,8 @@ BEGIN
               -- Accept a single subject–semester course.
               (
                   SELECT COUNT(*)
-                  FROM public.courses candidate
-                  JOIN public.subjects candidate_subject
+                  FROM courses candidate
+                  JOIN subjects candidate_subject
                       ON candidate_subject.subject_id =
                          candidate.subject_id
                   WHERE candidate_subject.subject_key = crd.subject_key
@@ -1223,7 +1223,7 @@ BEGIN
               -- Otherwise narrow candidates by student enrollment.
               OR EXISTS (
                   SELECT 1
-                  FROM public.enrollments en
+                  FROM enrollments en
                   WHERE en.course_id = co.course_id
                     AND en.user_id = du.user_id
               )
@@ -1239,7 +1239,7 @@ $$;
 -- Name: load_subjects(bigint); Type: PROCEDURE; Schema: public; Owner: -
 --
 
-CREATE PROCEDURE public.load_subjects(IN p_batch_id bigint)
+CREATE PROCEDURE load_subjects(IN p_batch_id bigint)
     LANGUAGE plpgsql
     AS $$
 BEGIN
@@ -1256,7 +1256,7 @@ BEGIN
     )
 	WITH unique_subjects AS (
     	SELECT DISTINCT subject_name, subject_key
-    	FROM public.clean_logs_data
+    	FROM clean_logs_data
     	WHERE batch_id = p_batch_id
 	),
 	timetable AS (
@@ -1268,7 +1268,7 @@ BEGIN
         	level,
         	major,
         	language
-    	FROM public.clean_timetable_data
+    	FROM clean_timetable_data
 	)
     SELECT DISTINCT
         cd.subject_name,
@@ -1305,11 +1305,11 @@ $$;
 -- Name: load_timetable(bigint); Type: PROCEDURE; Schema: public; Owner: -
 --
 
-CREATE PROCEDURE public.load_timetable(IN p_batch_id bigint)
+CREATE PROCEDURE load_timetable(IN p_batch_id bigint)
     LANGUAGE plpgsql
     AS $$
 BEGIN
-    INSERT INTO public.timetable (
+    INSERT INTO timetable (
         clean_timetable_id,
         course_id,
         course_group_id,
@@ -1351,7 +1351,7 @@ BEGIN
                 '; ' ORDER BY ctd.neptun_code
             ) AS neptun_code
 
-        FROM public.clean_timetable_data ctd
+        FROM clean_timetable_data ctd
 		WHERE ctd.batch_id = p_batch_id
         GROUP BY
             ctd.academic_year,
@@ -1380,31 +1380,31 @@ BEGIN
 
     FROM class_occurrences ctd
 
-    JOIN public.dim_semester dse
+    JOIN dim_semester dse
         ON dse.academic_year = ctd.academic_year
        AND dse.semester = ctd.semester
 
-    JOIN public.subjects s
+    JOIN subjects s
         ON s.subject_key = ctd.subject_key
        AND s.subject_name = ctd.subject_name
 
     -- Accept the only course, or narrow candidates by group data.
     JOIN LATERAL (
         SELECT MIN(co.course_id) AS course_id
-        FROM public.courses co
+        FROM courses co
         WHERE co.subject_id = s.subject_id
           AND co.semester_id = dse.semester_id
           AND (
               (
                   SELECT COUNT(*)
-                  FROM public.courses candidate
+                  FROM courses candidate
                   WHERE candidate.subject_id = s.subject_id
                     AND candidate.semester_id = dse.semester_id
               ) = 1
 
               OR EXISTS (
                   SELECT 1
-                  FROM public.course_groups cg
+                  FROM course_groups cg
                   WHERE cg.course_id = co.course_id
                     AND cg.course_code = ctd.course_code
                     AND cg.course_type = ctd.course_type
@@ -1416,7 +1416,7 @@ BEGIN
     -- Retain classes with missing or ambiguous groups.
     LEFT JOIN LATERAL (
         SELECT MIN(cg.course_group_id) AS course_group_id
-        FROM public.course_groups cg
+        FROM course_groups cg
         WHERE cg.course_id = resolved_course.course_id
           AND cg.course_code = ctd.course_code
           AND cg.course_type = ctd.course_type
@@ -1444,7 +1444,7 @@ $$;
 -- Name: load_warehouse(bigint); Type: PROCEDURE; Schema: public; Owner: -
 --
 
-CREATE PROCEDURE public.load_warehouse(IN p_batch_id bigint)
+CREATE PROCEDURE load_warehouse(IN p_batch_id bigint)
     LANGUAGE plpgsql
     AS $$
 DECLARE
@@ -1458,7 +1458,7 @@ DECLARE
     v_hint text;
     v_context text;
 BEGIN
-    PERFORM 1 FROM public.batches WHERE batch_id = p_batch_id FOR UPDATE;
+    PERFORM 1 FROM batches WHERE batch_id = p_batch_id FOR UPDATE;
     IF NOT FOUND THEN
         RAISE EXCEPTION 'Unknown batch ID: %', p_batch_id;
     END IF;
@@ -1468,12 +1468,12 @@ BEGIN
         INTO v_file_count, v_source_type
         FROM (
             SELECT 'logs' AS source_type
-            FROM public.batch_source_files
+            FROM batch_source_files
             WHERE batch_id = p_batch_id
             UNION ALL
             SELECT f.source_type
-            FROM public.batch_supplementary_files b
-            JOIN public.supplementary_source_files f USING (supplementary_file_id)
+            FROM batch_supplementary_files b
+            JOIN supplementary_source_files f USING (supplementary_file_id)
             WHERE b.batch_id = p_batch_id
         ) files;
 
@@ -1485,36 +1485,36 @@ BEGIN
         v_step := 'loading_warehouse_' || v_source_type;
         CASE v_source_type
             WHEN 'logs' THEN
-                CALL public.add_to_dim_semester(p_batch_id);
-                CALL public.load_subjects(p_batch_id);
-                CALL public.add_to_dim_user(p_batch_id);
-                CALL public.add_to_dim_component(p_batch_id);
-                CALL public.add_to_dim_event_name(p_batch_id);
-                CALL public.add_to_dim_origin(p_batch_id);
-                CALL public.add_to_dim_ip_address(p_batch_id);
-                CALL public.load_courses(p_batch_id);
-                CALL public.add_to_dim_target(p_batch_id);
-                CALL public.load_enrollments(p_batch_id);
-                CALL public.load_event_fact(p_batch_id);
+                CALL add_to_dim_semester(p_batch_id);
+                CALL load_subjects(p_batch_id);
+                CALL add_to_dim_user(p_batch_id);
+                CALL add_to_dim_component(p_batch_id);
+                CALL add_to_dim_event_name(p_batch_id);
+                CALL add_to_dim_origin(p_batch_id);
+                CALL add_to_dim_ip_address(p_batch_id);
+                CALL load_courses(p_batch_id);
+                CALL add_to_dim_target(p_batch_id);
+                CALL load_enrollments(p_batch_id);
+                CALL load_event_fact(p_batch_id);
 
                 SELECT COUNT(*)
                 INTO v_fact_row_count
-                FROM public.event_fact
+                FROM event_fact
                 WHERE batch_id = p_batch_id;
             WHEN 'participants' THEN
                 -- Also fills missing Neptun codes on existing Moodle users.
-                CALL public.add_to_dim_user(p_batch_id);
-                CALL public.load_course_groups(p_batch_id);
-                CALL public.load_enrollment_groups(p_batch_id);
+                CALL add_to_dim_user(p_batch_id);
+                CALL load_course_groups(p_batch_id);
+                CALL load_enrollment_groups(p_batch_id);
             WHEN 'results' THEN
-                CALL public.load_results(p_batch_id);
+                CALL load_results(p_batch_id);
             WHEN 'timetable' THEN
-                CALL public.load_timetable(p_batch_id);
+                CALL load_timetable(p_batch_id);
             ELSE
                 RAISE EXCEPTION 'Unsupported warehouse source type: %', v_source_type;
         END CASE;
 
-        UPDATE public.batches
+        UPDATE batches
         SET status = 'processing',
             current_step = 'warehouse_loaded',
             fact_row_count = v_fact_row_count,
@@ -1534,7 +1534,7 @@ BEGIN
             v_hint = PG_EXCEPTION_HINT,
             v_context = PG_EXCEPTION_CONTEXT;
 
-        UPDATE public.batches
+        UPDATE batches
         SET status = 'failed',
             current_step = v_step,
             load_finished_at = clock_timestamp(),
@@ -1556,14 +1556,14 @@ $$;
 -- Name: refresh_course_student_activity_summary(bigint[]); Type: PROCEDURE; Schema: public; Owner: -
 --
 
-CREATE PROCEDURE public.refresh_course_student_activity_summary(IN p_course_ids bigint[])
+CREATE PROCEDURE refresh_course_student_activity_summary(IN p_course_ids bigint[])
     LANGUAGE plpgsql
     AS $$
 BEGIN
-    DELETE FROM public.course_student_activity_summary csas
+    DELETE FROM course_student_activity_summary csas
     WHERE course_id = ANY (p_course_ids);
 
-    INSERT INTO public.course_student_activity_summary (
+    INSERT INTO course_student_activity_summary (
         course_id,
         user_id,
         total_events,
@@ -1576,7 +1576,7 @@ BEGIN
     )
     WITH affected_courses AS (
         SELECT c.course_id
-        FROM public.courses c
+        FROM courses c
         WHERE c.course_id = ANY (p_course_ids)
     ),
 
@@ -1587,23 +1587,23 @@ BEGIN
             ef.event_time,
             date_trunc('week', ef.event_time, 'Europe/Budapest') AS week_start
 
-        FROM public.event_fact ef
+        FROM event_fact ef
 
         JOIN affected_courses ac
             ON ac.course_id = ef.course_id
 
-        JOIN public.courses c
+        JOIN courses c
             ON c.course_id = ef.course_id
 
-        JOIN public.enrollments e
+        JOIN enrollments e
             ON e.course_id = ef.course_id
            AND e.user_id = ef.user_id
            AND e.role_id = 5
 
-        JOIN public.subjects s
+        JOIN subjects s
             ON s.subject_id = c.subject_id
 
-        JOIN public.dim_semester dse
+        JOIN dim_semester dse
             ON dse.semester_id = c.semester_id
 
         WHERE s.is_relevant
@@ -1659,7 +1659,7 @@ BEGIN
     JOIN course_week_counts cwc
         ON cwc.course_id = sr.course_id;
 
-    ANALYZE public.course_student_activity_summary;
+    ANALYZE course_student_activity_summary;
 END;
 $$;
 
@@ -1668,15 +1668,15 @@ $$;
 -- Name: refresh_course_weekly_activity(bigint[]); Type: PROCEDURE; Schema: public; Owner: -
 --
 
-CREATE PROCEDURE public.refresh_course_weekly_activity(IN p_course_ids bigint[])
+CREATE PROCEDURE refresh_course_weekly_activity(IN p_course_ids bigint[])
     LANGUAGE plpgsql
     AS $$
 BEGIN
     -- Rebuild the selected courses from all qualifying events.
-    DELETE FROM public.course_weekly_activity cwa
+    DELETE FROM course_weekly_activity cwa
     WHERE course_id = ANY (p_course_ids);
 
-    INSERT INTO public.course_weekly_activity (
+    INSERT INTO course_weekly_activity (
         course_id,
         week_start,
         event_count,
@@ -1694,7 +1694,7 @@ BEGIN
     )
     WITH affected_courses AS (
         SELECT c.course_id
-        FROM public.courses c
+        FROM courses c
         WHERE c.course_id = ANY (p_course_ids)
     ),
 
@@ -1708,7 +1708,7 @@ BEGIN
 
             COUNT(*)::integer AS ever_enrolled_students
 
-        FROM public.enrollments e
+        FROM enrollments e
         JOIN affected_courses ac
             ON ac.course_id = e.course_id
         WHERE e.role_id = 5
@@ -1726,21 +1726,21 @@ BEGIN
                 WHERE e.is_currently_enrolled
             ) AS active_current_students
 
-        FROM public.event_fact ef
+        FROM event_fact ef
 
         JOIN affected_courses ac
             ON ac.course_id = ef.course_id
 
-        JOIN public.courses c
+        JOIN courses c
             ON c.course_id = ef.course_id
 
-        JOIN public.subjects s
+        JOIN subjects s
             ON s.subject_id = c.subject_id
 
-        JOIN public.dim_semester dse
+        JOIN dim_semester dse
             ON dse.semester_id = c.semester_id
 
-        JOIN public.enrollments e
+        JOIN enrollments e
             ON e.course_id = ef.course_id
            AND e.user_id = ef.user_id
            AND e.role_id = 5
@@ -1818,7 +1818,7 @@ BEGIN
         ON ec.course_id = w.course_id;
 
 	
-	ANALYZE public.course_weekly_activity;
+	ANALYZE course_weekly_activity;
 	
 END;
 $$;
@@ -1828,14 +1828,14 @@ $$;
 -- Name: refresh_student_course_component_activity(bigint[]); Type: PROCEDURE; Schema: public; Owner: -
 --
 
-CREATE PROCEDURE public.refresh_student_course_component_activity(IN p_course_ids bigint[])
+CREATE PROCEDURE refresh_student_course_component_activity(IN p_course_ids bigint[])
     LANGUAGE plpgsql
     AS $$
 BEGIN
-    DELETE FROM public.student_course_component_activity sca
+    DELETE FROM student_course_component_activity sca
     WHERE course_id = ANY (p_course_ids);
 
-    INSERT INTO public.student_course_component_activity (
+    INSERT INTO student_course_component_activity (
         course_id,
         user_id,
         day_start,
@@ -1850,7 +1850,7 @@ BEGIN
     )
     WITH affected_courses AS (
         SELECT c.course_id
-        FROM public.courses c
+        FROM courses c
         WHERE c.course_id = ANY (p_course_ids)
     )
     SELECT
@@ -1866,23 +1866,23 @@ BEGIN
         MAX(ef.event_time) AS last_event_time,
         now()
 
-    FROM public.event_fact ef
+    FROM event_fact ef
 
     JOIN affected_courses ac
         ON ac.course_id = ef.course_id
 
-    JOIN public.courses c
+    JOIN courses c
         ON c.course_id = ef.course_id
 
-    JOIN public.enrollments e
+    JOIN enrollments e
         ON e.course_id = ef.course_id
        AND e.user_id = ef.user_id
        AND e.role_id = 5
 
-    JOIN public.subjects s
+    JOIN subjects s
         ON s.subject_id = c.subject_id
 
-    JOIN public.dim_semester dse
+    JOIN dim_semester dse
         ON dse.semester_id = c.semester_id
 
     WHERE s.is_relevant
@@ -1898,7 +1898,7 @@ BEGIN
         ef.component_id,
         ef.target_id;
 
-    ANALYZE public.student_course_component_activity;
+    ANALYZE student_course_component_activity;
 END;
 $$;
 
@@ -1907,17 +1907,17 @@ $$;
 -- Name: refresh_target_activity_summary(bigint[]); Type: PROCEDURE; Schema: public; Owner: -
 --
 
-CREATE PROCEDURE public.refresh_target_activity_summary(IN p_course_ids bigint[])
+CREATE PROCEDURE refresh_target_activity_summary(IN p_course_ids bigint[])
     LANGUAGE plpgsql
     SET enable_nestloop TO 'off'
     AS $$
 BEGIN
-    DELETE FROM public.target_activity_summary tas
-    USING public.dim_target dt
+    DELETE FROM target_activity_summary tas
+    USING dim_target dt
     WHERE dt.target_id = tas.target_id
       AND dt.parent_course_id = ANY (p_course_ids);
 
-    INSERT INTO public.target_activity_summary (
+    INSERT INTO target_activity_summary (
         target_id,
         student_count,
         event_count,
@@ -1933,7 +1933,7 @@ BEGIN
     )
     WITH affected_targets AS (
         SELECT dt.target_id, dt.parent_course_id
-        FROM public.dim_target dt
+        FROM dim_target dt
         WHERE dt.parent_course_id = ANY (p_course_ids)
     ),
 
@@ -1952,18 +1952,18 @@ BEGIN
                 'Quiz report viewed'
             ) AS is_non_view
 
-        FROM public.event_fact ef
+        FROM event_fact ef
         JOIN affected_targets atg
             ON atg.target_id = ef.target_id
            AND atg.parent_course_id = ef.course_id
-        JOIN public.courses c ON c.course_id = ef.course_id
-        JOIN public.subjects s ON s.subject_id = c.subject_id
-        JOIN public.dim_semester ds ON ds.semester_id = c.semester_id
-        JOIN public.enrollments e
+        JOIN courses c ON c.course_id = ef.course_id
+        JOIN subjects s ON s.subject_id = c.subject_id
+        JOIN dim_semester ds ON ds.semester_id = c.semester_id
+        JOIN enrollments e
             ON e.course_id = ef.course_id
            AND e.user_id = ef.user_id
            AND e.role_id = 5
-        JOIN public.dim_event_name den
+        JOIN dim_event_name den
             ON den.event_name_id = ef.event_name_id
         WHERE s.is_relevant
           AND ef.event_time >= ds.start_date
@@ -2086,7 +2086,7 @@ BEGIN
     LEFT JOIN post_finish pf
         ON pf.target_id = tb.target_id;
 
-	ANALYZE public.target_activity_summary;
+	ANALYZE target_activity_summary;
 
 END;
 $$;
@@ -2096,13 +2096,13 @@ $$;
 -- Name: update_courses(bigint[]); Type: PROCEDURE; Schema: public; Owner: -
 --
 
-CREATE PROCEDURE public.update_courses(IN p_course_ids bigint[])
+CREATE PROCEDURE update_courses(IN p_course_ids bigint[])
     LANGUAGE plpgsql
     AS $$
 BEGIN
     WITH affected_courses AS (
         SELECT c.course_id
-        FROM public.courses c
+        FROM courses c
         WHERE c.course_id = ANY (p_course_ids)
     ),
 
@@ -2110,7 +2110,7 @@ BEGIN
         SELECT
             e.course_id,
             COUNT(*)::integer AS enrolled_users
-        FROM public.enrollments e
+        FROM enrollments e
         JOIN affected_courses ac
             ON ac.course_id = e.course_id
         WHERE e.is_currently_enrolled
@@ -2127,14 +2127,14 @@ BEGIN
                 WHERE cwa.active_share_of_currently_enrolled >= 0.15
             )::integer AS active_weeks
 
-        FROM public.course_weekly_activity cwa
+        FROM course_weekly_activity cwa
         JOIN affected_courses ac
             ON ac.course_id = cwa.course_id
 
         GROUP BY cwa.course_id
     )
 
-    UPDATE public.courses c
+    UPDATE courses c
     SET
         enrolled_users = COALESCE(es.enrolled_users, 0),
         total_events = COALESCE(wr.total_events, 0),

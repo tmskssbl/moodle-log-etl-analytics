@@ -2,7 +2,7 @@
 -- Name: batch_source_files; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.batch_source_files (
+CREATE TABLE batch_source_files (
     batch_id bigint NOT NULL,
     source_file_id bigint NOT NULL
 );
@@ -12,7 +12,7 @@ CREATE TABLE public.batch_source_files (
 -- Name: batch_supplementary_files; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.batch_supplementary_files (
+CREATE TABLE batch_supplementary_files (
     batch_id bigint NOT NULL,
     supplementary_file_id bigint NOT NULL
 );
@@ -22,7 +22,7 @@ CREATE TABLE public.batch_supplementary_files (
 -- Name: batches; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.batches (
+CREATE TABLE batches (
     batch_id bigint NOT NULL,
     load_started_at timestamp with time zone DEFAULT now() CONSTRAINT batches_loaded_at_not_null NOT NULL,
     raw_row_count integer,
@@ -50,7 +50,7 @@ CREATE TABLE public.batches (
 -- Name: batches_batch_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
-CREATE SEQUENCE public.batches_batch_id_seq
+CREATE SEQUENCE batches_batch_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -62,15 +62,15 @@ CREATE SEQUENCE public.batches_batch_id_seq
 -- Name: batches_batch_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
 --
 
-ALTER SEQUENCE public.batches_batch_id_seq OWNED BY public.batches.batch_id;
+ALTER SEQUENCE batches_batch_id_seq OWNED BY batches.batch_id;
 
 
 --
 -- Name: batches_batch_id_seq1; Type: SEQUENCE; Schema: public; Owner: -
 --
 
-ALTER TABLE public.batches ALTER COLUMN batch_id ADD GENERATED ALWAYS AS IDENTITY (
-    SEQUENCE NAME public.batches_batch_id_seq1
+ALTER TABLE batches ALTER COLUMN batch_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME batches_batch_id_seq1
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -83,7 +83,7 @@ ALTER TABLE public.batches ALTER COLUMN batch_id ADD GENERATED ALWAYS AS IDENTIT
 -- Name: clean_logs_data; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.clean_logs_data (
+CREATE TABLE clean_logs_data (
     clean_id bigint CONSTRAINT clean_data_clean_id_not_null NOT NULL,
     raw_id bigint,
     batch_id bigint CONSTRAINT clean_data_batch_id_not_null NOT NULL,
@@ -115,8 +115,8 @@ CREATE TABLE public.clean_logs_data (
 -- Name: clean_data_clean_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
-ALTER TABLE public.clean_logs_data ALTER COLUMN clean_id ADD GENERATED ALWAYS AS IDENTITY (
-    SEQUENCE NAME public.clean_data_clean_id_seq
+ALTER TABLE clean_logs_data ALTER COLUMN clean_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME clean_data_clean_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -129,7 +129,7 @@ ALTER TABLE public.clean_logs_data ALTER COLUMN clean_id ADD GENERATED ALWAYS AS
 -- Name: clean_participants_data; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.clean_participants_data (
+CREATE TABLE clean_participants_data (
     participant_id bigint NOT NULL,
     username_ref text,
     neptun_code text,
@@ -148,8 +148,8 @@ CREATE TABLE public.clean_participants_data (
 -- Name: clean_participants_data_participant_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
-ALTER TABLE public.clean_participants_data ALTER COLUMN participant_id ADD GENERATED ALWAYS AS IDENTITY (
-    SEQUENCE NAME public.clean_participants_data_participant_id_seq
+ALTER TABLE clean_participants_data ALTER COLUMN participant_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME clean_participants_data_participant_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -162,7 +162,7 @@ ALTER TABLE public.clean_participants_data ALTER COLUMN participant_id ADD GENER
 -- Name: clean_results_data; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.clean_results_data (
+CREATE TABLE clean_results_data (
     clean_result_id bigint NOT NULL,
     subject_key text,
     academic_year text,
@@ -184,8 +184,8 @@ CREATE TABLE public.clean_results_data (
 -- Name: clean_results_data_clean_result_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
-ALTER TABLE public.clean_results_data ALTER COLUMN clean_result_id ADD GENERATED ALWAYS AS IDENTITY (
-    SEQUENCE NAME public.clean_results_data_clean_result_id_seq
+ALTER TABLE clean_results_data ALTER COLUMN clean_result_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME clean_results_data_clean_result_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -198,7 +198,7 @@ ALTER TABLE public.clean_results_data ALTER COLUMN clean_result_id ADD GENERATED
 -- Name: clean_timetable_data; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.clean_timetable_data (
+CREATE TABLE clean_timetable_data (
     clean_timetable_id bigint NOT NULL,
     academic_year text,
     semester text,
@@ -236,8 +236,8 @@ CREATE TABLE public.clean_timetable_data (
 -- Name: clean_timetable_data_clean_timetable_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
-ALTER TABLE public.clean_timetable_data ALTER COLUMN clean_timetable_id ADD GENERATED ALWAYS AS IDENTITY (
-    SEQUENCE NAME public.clean_timetable_data_clean_timetable_id_seq
+ALTER TABLE clean_timetable_data ALTER COLUMN clean_timetable_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME clean_timetable_data_clean_timetable_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -250,7 +250,7 @@ ALTER TABLE public.clean_timetable_data ALTER COLUMN clean_timetable_id ADD GENE
 -- Name: course_groups; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.course_groups (
+CREATE TABLE course_groups (
     course_group_id bigint NOT NULL,
     course_id bigint NOT NULL,
     course_code text,
@@ -262,8 +262,8 @@ CREATE TABLE public.course_groups (
 -- Name: course_groups_course_group_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
-ALTER TABLE public.course_groups ALTER COLUMN course_group_id ADD GENERATED ALWAYS AS IDENTITY (
-    SEQUENCE NAME public.course_groups_course_group_id_seq
+ALTER TABLE course_groups ALTER COLUMN course_group_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME course_groups_course_group_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -276,7 +276,7 @@ ALTER TABLE public.course_groups ALTER COLUMN course_group_id ADD GENERATED ALWA
 -- Name: course_student_activity_summary; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.course_student_activity_summary (
+CREATE TABLE course_student_activity_summary (
     course_id bigint NOT NULL,
     user_id bigint NOT NULL,
     total_events integer NOT NULL,
@@ -293,7 +293,7 @@ CREATE TABLE public.course_student_activity_summary (
 -- Name: course_weekly_activity; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.course_weekly_activity (
+CREATE TABLE course_weekly_activity (
     course_id bigint NOT NULL,
     week_start timestamp with time zone NOT NULL,
     event_count integer NOT NULL,
@@ -315,7 +315,7 @@ CREATE TABLE public.course_weekly_activity (
 -- Name: courses; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.courses (
+CREATE TABLE courses (
     subject_id bigint NOT NULL,
     semester_id bigint NOT NULL,
     internal_course_id bigint,
@@ -342,8 +342,8 @@ CREATE TABLE public.courses (
 -- Name: courses_course_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
-ALTER TABLE public.courses ALTER COLUMN course_id ADD GENERATED ALWAYS AS IDENTITY (
-    SEQUENCE NAME public.courses_course_id_seq
+ALTER TABLE courses ALTER COLUMN course_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME courses_course_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -356,7 +356,7 @@ ALTER TABLE public.courses ALTER COLUMN course_id ADD GENERATED ALWAYS AS IDENTI
 -- Name: dim_component; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.dim_component (
+CREATE TABLE dim_component (
     component_id bigint NOT NULL,
     component text NOT NULL
 );
@@ -366,8 +366,8 @@ CREATE TABLE public.dim_component (
 -- Name: dim_component_component_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
-ALTER TABLE public.dim_component ALTER COLUMN component_id ADD GENERATED ALWAYS AS IDENTITY (
-    SEQUENCE NAME public.dim_component_component_id_seq
+ALTER TABLE dim_component ALTER COLUMN component_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME dim_component_component_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -380,7 +380,7 @@ ALTER TABLE public.dim_component ALTER COLUMN component_id ADD GENERATED ALWAYS 
 -- Name: dim_event_name; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.dim_event_name (
+CREATE TABLE dim_event_name (
     event_name_id bigint NOT NULL,
     event_name text NOT NULL
 );
@@ -390,8 +390,8 @@ CREATE TABLE public.dim_event_name (
 -- Name: dim_event_name_event_name_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
-ALTER TABLE public.dim_event_name ALTER COLUMN event_name_id ADD GENERATED ALWAYS AS IDENTITY (
-    SEQUENCE NAME public.dim_event_name_event_name_id_seq
+ALTER TABLE dim_event_name ALTER COLUMN event_name_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME dim_event_name_event_name_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -404,7 +404,7 @@ ALTER TABLE public.dim_event_name ALTER COLUMN event_name_id ADD GENERATED ALWAY
 -- Name: dim_ip_address; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.dim_ip_address (
+CREATE TABLE dim_ip_address (
     ip_address_id bigint NOT NULL,
     ip_address text NOT NULL,
     ip_origin text,
@@ -416,8 +416,8 @@ CREATE TABLE public.dim_ip_address (
 -- Name: dim_ip_address_ip_address_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
-ALTER TABLE public.dim_ip_address ALTER COLUMN ip_address_id ADD GENERATED ALWAYS AS IDENTITY (
-    SEQUENCE NAME public.dim_ip_address_ip_address_id_seq
+ALTER TABLE dim_ip_address ALTER COLUMN ip_address_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME dim_ip_address_ip_address_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -430,7 +430,7 @@ ALTER TABLE public.dim_ip_address ALTER COLUMN ip_address_id ADD GENERATED ALWAY
 -- Name: dim_origin; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.dim_origin (
+CREATE TABLE dim_origin (
     origin_id bigint NOT NULL,
     origin text NOT NULL
 );
@@ -440,8 +440,8 @@ CREATE TABLE public.dim_origin (
 -- Name: dim_origin_origin_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
-ALTER TABLE public.dim_origin ALTER COLUMN origin_id ADD GENERATED ALWAYS AS IDENTITY (
-    SEQUENCE NAME public.dim_origin_origin_id_seq
+ALTER TABLE dim_origin ALTER COLUMN origin_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME dim_origin_origin_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -454,7 +454,7 @@ ALTER TABLE public.dim_origin ALTER COLUMN origin_id ADD GENERATED ALWAYS AS IDE
 -- Name: dim_semester; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.dim_semester (
+CREATE TABLE dim_semester (
     semester_id bigint NOT NULL,
     source_file_id bigint NOT NULL,
     semester_code text NOT NULL,
@@ -469,8 +469,8 @@ CREATE TABLE public.dim_semester (
 -- Name: dim_semester_semester_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
-ALTER TABLE public.dim_semester ALTER COLUMN semester_id ADD GENERATED ALWAYS AS IDENTITY (
-    SEQUENCE NAME public.dim_semester_semester_id_seq
+ALTER TABLE dim_semester ALTER COLUMN semester_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME dim_semester_semester_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -483,7 +483,7 @@ ALTER TABLE public.dim_semester ALTER COLUMN semester_id ADD GENERATED ALWAYS AS
 -- Name: dim_target; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.dim_target (
+CREATE TABLE dim_target (
     target_id bigint NOT NULL,
     target_type text NOT NULL,
     target_name text,
@@ -495,8 +495,8 @@ CREATE TABLE public.dim_target (
 -- Name: dim_target_target_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
-ALTER TABLE public.dim_target ALTER COLUMN target_id ADD GENERATED ALWAYS AS IDENTITY (
-    SEQUENCE NAME public.dim_target_target_id_seq
+ALTER TABLE dim_target ALTER COLUMN target_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME dim_target_target_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -509,7 +509,7 @@ ALTER TABLE public.dim_target ALTER COLUMN target_id ADD GENERATED ALWAYS AS IDE
 -- Name: dim_user; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.dim_user (
+CREATE TABLE dim_user (
     user_id bigint NOT NULL,
     username_ref text NOT NULL,
     user_role text,
@@ -522,8 +522,8 @@ CREATE TABLE public.dim_user (
 -- Name: dim_user_user_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
-ALTER TABLE public.dim_user ALTER COLUMN user_id ADD GENERATED ALWAYS AS IDENTITY (
-    SEQUENCE NAME public.dim_user_user_id_seq
+ALTER TABLE dim_user ALTER COLUMN user_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME dim_user_user_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -536,7 +536,7 @@ ALTER TABLE public.dim_user ALTER COLUMN user_id ADD GENERATED ALWAYS AS IDENTIT
 -- Name: enrollment_groups; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.enrollment_groups (
+CREATE TABLE enrollment_groups (
     group_enrollment_id bigint NOT NULL,
     enrollment_id bigint NOT NULL,
     course_group_id bigint NOT NULL
@@ -547,8 +547,8 @@ CREATE TABLE public.enrollment_groups (
 -- Name: enrollment_groups_group_enrollment_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
-ALTER TABLE public.enrollment_groups ALTER COLUMN group_enrollment_id ADD GENERATED ALWAYS AS IDENTITY (
-    SEQUENCE NAME public.enrollment_groups_group_enrollment_id_seq
+ALTER TABLE enrollment_groups ALTER COLUMN group_enrollment_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME enrollment_groups_group_enrollment_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -561,7 +561,7 @@ ALTER TABLE public.enrollment_groups ALTER COLUMN group_enrollment_id ADD GENERA
 -- Name: enrollments; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.enrollments (
+CREATE TABLE enrollments (
     enrollment_id bigint NOT NULL,
     user_id bigint NOT NULL,
     course_id bigint NOT NULL,
@@ -578,8 +578,8 @@ CREATE TABLE public.enrollments (
 -- Name: enrollments_enrollment_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
-ALTER TABLE public.enrollments ALTER COLUMN enrollment_id ADD GENERATED ALWAYS AS IDENTITY (
-    SEQUENCE NAME public.enrollments_enrollment_id_seq
+ALTER TABLE enrollments ALTER COLUMN enrollment_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME enrollments_enrollment_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -592,7 +592,7 @@ ALTER TABLE public.enrollments ALTER COLUMN enrollment_id ADD GENERATED ALWAYS A
 -- Name: etl_rejected_rows; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.etl_rejected_rows (
+CREATE TABLE etl_rejected_rows (
     rejection_id bigint NOT NULL,
     raw_id bigint,
     source_file_id bigint,
@@ -638,8 +638,8 @@ CREATE TABLE public.etl_rejected_rows (
 -- Name: etl_rejected_rows_rejection_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
-ALTER TABLE public.etl_rejected_rows ALTER COLUMN rejection_id ADD GENERATED ALWAYS AS IDENTITY (
-    SEQUENCE NAME public.etl_rejected_rows_rejection_id_seq
+ALTER TABLE etl_rejected_rows ALTER COLUMN rejection_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME etl_rejected_rows_rejection_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -652,7 +652,7 @@ ALTER TABLE public.etl_rejected_rows ALTER COLUMN rejection_id ADD GENERATED ALW
 -- Name: event_fact; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.event_fact (
+CREATE TABLE event_fact (
     event_id bigint NOT NULL,
     clean_id bigint,
     batch_id bigint,
@@ -675,7 +675,7 @@ CREATE TABLE public.event_fact (
 -- Name: timetable; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.timetable (
+CREATE TABLE timetable (
     timetable_id bigint NOT NULL,
     clean_timetable_id bigint,
     course_id bigint,
@@ -697,8 +697,8 @@ CREATE TABLE public.timetable (
 -- Name: event_fact_event_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
-ALTER TABLE public.event_fact ALTER COLUMN event_id ADD GENERATED ALWAYS AS IDENTITY (
-    SEQUENCE NAME public.event_fact_event_id_seq
+ALTER TABLE event_fact ALTER COLUMN event_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME event_fact_event_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -711,7 +711,7 @@ ALTER TABLE public.event_fact ALTER COLUMN event_id ADD GENERATED ALWAYS AS IDEN
 -- Name: raw_logs_data; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.raw_logs_data (
+CREATE TABLE raw_logs_data (
     raw_id bigint CONSTRAINT raw_data_raw_id_not_null NOT NULL,
     source_file_id bigint CONSTRAINT raw_data_source_file_id_not_null NOT NULL,
     source_row_number bigint CONSTRAINT raw_data_source_row_number_not_null NOT NULL,
@@ -734,8 +734,8 @@ CREATE TABLE public.raw_logs_data (
 -- Name: raw_data_raw_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
-ALTER TABLE public.raw_logs_data ALTER COLUMN raw_id ADD GENERATED ALWAYS AS IDENTITY (
-    SEQUENCE NAME public.raw_data_raw_id_seq
+ALTER TABLE raw_logs_data ALTER COLUMN raw_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME raw_data_raw_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -748,7 +748,7 @@ ALTER TABLE public.raw_logs_data ALTER COLUMN raw_id ADD GENERATED ALWAYS AS IDE
 -- Name: raw_participants_data; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.raw_participants_data (
+CREATE TABLE raw_participants_data (
     supplementary_file_id bigint NOT NULL,
     source_row_number bigint NOT NULL,
     payload jsonb NOT NULL,
@@ -762,7 +762,7 @@ CREATE TABLE public.raw_participants_data (
 -- Name: raw_results_data; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.raw_results_data (
+CREATE TABLE raw_results_data (
     supplementary_file_id bigint NOT NULL,
     source_row_number bigint NOT NULL,
     payload jsonb NOT NULL,
@@ -776,7 +776,7 @@ CREATE TABLE public.raw_results_data (
 -- Name: raw_source_files; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.raw_source_files (
+CREATE TABLE raw_source_files (
     source_file_id bigint NOT NULL,
     original_filename text NOT NULL,
     archive_path text NOT NULL,
@@ -797,8 +797,8 @@ CREATE TABLE public.raw_source_files (
 -- Name: raw_source_files_source_file_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
-ALTER TABLE public.raw_source_files ALTER COLUMN source_file_id ADD GENERATED ALWAYS AS IDENTITY (
-    SEQUENCE NAME public.raw_source_files_source_file_id_seq
+ALTER TABLE raw_source_files ALTER COLUMN source_file_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME raw_source_files_source_file_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -811,7 +811,7 @@ ALTER TABLE public.raw_source_files ALTER COLUMN source_file_id ADD GENERATED AL
 -- Name: raw_timetable_data; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.raw_timetable_data (
+CREATE TABLE raw_timetable_data (
     supplementary_file_id bigint NOT NULL,
     source_row_number bigint NOT NULL,
     payload jsonb NOT NULL,
@@ -825,7 +825,7 @@ CREATE TABLE public.raw_timetable_data (
 -- Name: results; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.results (
+CREATE TABLE results (
     result_id bigint NOT NULL,
     course_id bigint NOT NULL,
     user_id bigint NOT NULL,
@@ -839,8 +839,8 @@ CREATE TABLE public.results (
 -- Name: results_result_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
-ALTER TABLE public.results ALTER COLUMN result_id ADD GENERATED ALWAYS AS IDENTITY (
-    SEQUENCE NAME public.results_result_id_seq
+ALTER TABLE results ALTER COLUMN result_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME results_result_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -853,7 +853,7 @@ ALTER TABLE public.results ALTER COLUMN result_id ADD GENERATED ALWAYS AS IDENTI
 -- Name: student_course_component_activity; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.student_course_component_activity (
+CREATE TABLE student_course_component_activity (
     course_id bigint NOT NULL,
     user_id bigint NOT NULL,
     day_start timestamp with time zone NOT NULL,
@@ -876,7 +876,7 @@ CREATE TABLE public.student_course_component_activity (
 -- Name: subjects; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.subjects (
+CREATE TABLE subjects (
     subject_id bigint NOT NULL,
     subject_name text,
     subject_key text,
@@ -894,8 +894,8 @@ CREATE TABLE public.subjects (
 -- Name: subjects_subject_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
-ALTER TABLE public.subjects ALTER COLUMN subject_id ADD GENERATED ALWAYS AS IDENTITY (
-    SEQUENCE NAME public.subjects_subject_id_seq
+ALTER TABLE subjects ALTER COLUMN subject_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME subjects_subject_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -908,7 +908,7 @@ ALTER TABLE public.subjects ALTER COLUMN subject_id ADD GENERATED ALWAYS AS IDEN
 -- Name: supplementary_source_files; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.supplementary_source_files (
+CREATE TABLE supplementary_source_files (
     supplementary_file_id bigint NOT NULL,
     source_type text NOT NULL,
     original_filename text NOT NULL,
@@ -935,8 +935,8 @@ CREATE TABLE public.supplementary_source_files (
 -- Name: supplementary_source_files_supplementary_file_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
-ALTER TABLE public.supplementary_source_files ALTER COLUMN supplementary_file_id ADD GENERATED ALWAYS AS IDENTITY (
-    SEQUENCE NAME public.supplementary_source_files_supplementary_file_id_seq
+ALTER TABLE supplementary_source_files ALTER COLUMN supplementary_file_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME supplementary_source_files_supplementary_file_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -949,7 +949,7 @@ ALTER TABLE public.supplementary_source_files ALTER COLUMN supplementary_file_id
 -- Name: target_activity_summary; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.target_activity_summary (
+CREATE TABLE target_activity_summary (
     target_id bigint NOT NULL,
     student_count integer,
     event_count bigint,
@@ -969,8 +969,8 @@ CREATE TABLE public.target_activity_summary (
 -- Name: timetable_timetable_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
-ALTER TABLE public.timetable ALTER COLUMN timetable_id ADD GENERATED ALWAYS AS IDENTITY (
-    SEQUENCE NAME public.timetable_timetable_id_seq
+ALTER TABLE timetable ALTER COLUMN timetable_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME timetable_timetable_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE

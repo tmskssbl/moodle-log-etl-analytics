@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict 1WlJYzUNIKw1xTfXg4BiWnuNDqGHhe4sGp1CeV7cYA0J6GG9UzibfdYhl9TcWeR
+\restrict oKRQB31fhAdxKNMM7H0kgu5dqHlxQg7Bae03ajBwd3Qec3ZYB0tD6Mwx4oIb7Qt
 
 -- Dumped from database version 18.3
 -- Dumped by pg_dump version 18.3
@@ -92,99 +92,6 @@ CREATE PROCEDURE public.add_to_dim_origin(IN p_batch_id bigint)
 				AND ip_address_ref IS NOT NULL 
 		ON CONFLICT DO NOTHING; 	
 	END;
-$$;
-
-
---
--- Name: add_to_dim_semester(bigint); Type: PROCEDURE; Schema: public; Owner: -
---
-
-CREATE PROCEDURE public.add_to_dim_semester(IN p_batch_id bigint)
-    LANGUAGE plpgsql
-    AS $$
-BEGIN
-    INSERT INTO public.dim_semester (
-        source_file_id,
-        semester_code,
-        academic_year,
-        semester,
-        start_date,
-        end_date
-    )
-    SELECT DISTINCT
-        cd.source_file_id,
-
-        substring(
-            rsf.original_filename
-            FROM 'logs_([0-9]{5})_'
-        ) AS semester_code,
-
-        substring(
-            substring(
-                rsf.original_filename
-                FROM 'logs_([0-9]{5})_'
-            )
-            FROM 1 FOR 2
-        )
-        || '/'
-        ||
-        substring(
-            substring(
-                rsf.original_filename
-                FROM 'logs_([0-9]{5})_'
-            )
-            FROM 3 FOR 2
-        ) AS academic_year,
-
-        CASE substring(
-            substring(
-                rsf.original_filename
-                FROM 'logs_([0-9]{5})_'
-            )
-            FROM 5 FOR 1
-        )
-            WHEN '1' THEN 'I.'
-            WHEN '2' THEN 'II.'
-        END AS semester,
-
-        CASE substring(
-            rsf.original_filename
-            FROM 'logs_([0-9]{5})_'
-        )
-            WHEN '23241' THEN '2023-09-11 00:00:00 Europe/Budapest'::timestamptz
-            WHEN '23242' THEN '2024-03-04 00:00:00 Europe/Budapest'::timestamptz
-            WHEN '24251' THEN '2024-09-09 00:00:00 Europe/Budapest'::timestamptz
-            WHEN '24252' THEN '2025-02-10 00:00:00 Europe/Budapest'::timestamptz
-            WHEN '25261' THEN '2025-09-08 00:00:00 Europe/Budapest'::timestamptz
-            WHEN '25262' THEN '2026-02-09 00:00:00 Europe/Budapest'::timestamptz
-        END AS start_date,
-
-        CASE substring(
-            rsf.original_filename
-            FROM 'logs_([0-9]{5})_'
-        )
-            WHEN '23241' THEN '2023-12-09 23:59:59 Europe/Budapest'::timestamptz
-            WHEN '23242' THEN '2024-05-25 23:59:59 Europe/Budapest'::timestamptz
-            WHEN '24251' THEN '2024-12-15 23:59:59 Europe/Budapest'::timestamptz
-            WHEN '24252' THEN '2025-05-17 23:59:59 Europe/Budapest'::timestamptz
-            WHEN '25261' THEN '2025-12-13 23:59:59 Europe/Budapest'::timestamptz
-            WHEN '25262' THEN '2026-05-16 23:59:59 Europe/Budapest'::timestamptz
-        END AS end_date
-
-    FROM public.clean_logs_data cd
-    JOIN public.raw_source_files rsf
-        ON rsf.source_file_id = cd.source_file_id
-
-    WHERE cd.batch_id = p_batch_id
-      AND substring(
-            rsf.original_filename
-            FROM 'logs_([0-9]{5})_'
-          ) IS NOT NULL
-
-    ON CONFLICT (source_file_id)
-    DO NOTHING;
-
-END;
 $$;
 
 
@@ -540,13 +447,13 @@ BEGIN
     semester_bounds AS (
         SELECT
             c.course_id,
-            date_trunc('week', (ds.start_date AT TIME ZONE 'Europe/Budapest')) AS first_week_start,
+            date_trunc('week', (ds.first_teaching_day AT TIME ZONE 'Europe/Budapest')) AS first_week_start,
 
             CEIL(
                 EXTRACT(
                     EPOCH FROM (
-                        (ds.end_date AT TIME ZONE 'Europe/Budapest')::date + interval '1 day'
-                        - date_trunc('week', (ds.start_date AT TIME ZONE 'Europe/Budapest'))::timestamp
+                        (ds.teaching_period_end AT TIME ZONE 'Europe/Budapest')::date + interval '1 day'
+                        - date_trunc('week', (ds.first_teaching_day AT TIME ZONE 'Europe/Budapest'))::timestamp
                     )
                 ) / 604800.0
             )::integer AS semester_week_count
@@ -955,6 +862,52 @@ $$;
 
 
 --
+-- Name: load_dim_semester(bigint); Type: PROCEDURE; Schema: public; Owner: -
+--
+
+CREATE PROCEDURE public.load_dim_semester(IN p_batch_id bigint)
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+	WITH distinct_semesters AS (
+		SELECT cd.academic_year, cd.semester
+		FROM public.clean_logs_data cd
+		WHERE cd.batch_id = p_batch_id
+		GROUP BY cd.academic_year, cd.semester
+		
+	)
+    INSERT INTO public.dim_semester (
+        academic_year,
+        semester,
+        teaching_period_start,
+	    teaching_period_end,
+	    first_teaching_day,
+	    exam_period_start,
+	    exam_period_end
+    )
+    SELECT
+		dsts.academic_year,
+        dsts.semester,
+		sc.teaching_period_start,
+	    sc.teaching_period_end,
+	    sc.first_teaching_day,
+	    sc.exam_period_start,
+	    sc.exam_period_end
+
+    FROM distinct_semesters dsts JOIN semester_calendar sc
+		ON dsts.academic_year = sc.academic_year
+		AND dsts.semester = sc.semester
+
+    
+
+    ON CONFLICT (academic_year, semester)
+    DO NOTHING;
+
+END;
+$$;
+
+
+--
 -- Name: load_enrollment_groups(bigint); Type: PROCEDURE; Schema: public; Owner: -
 --
 
@@ -1100,7 +1053,8 @@ BEGIN
         FROM public.clean_logs_data cd
 
         JOIN public.dim_semester dse
-            ON dse.source_file_id = cd.source_file_id
+            ON dse.academic_year = cd.academic_year
+			AND dse.semester = cd.semester
 
         -- Resolve the course.
         -- If the internal ID is missing, accept only a unique
@@ -1485,39 +1439,110 @@ $$;
 
 
 --
+-- Name: load_subject_curriculums(bigint); Type: PROCEDURE; Schema: public; Owner: -
+--
+
+CREATE PROCEDURE public.load_subject_curriculums(IN p_batch_id bigint)
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+
+	WITH ct AS (
+		SELECT DISTINCT 
+		batch_id,
+		timetable, 
+		subject_key, 
+		subject_name, 
+		academic_year, 
+		semester, 
+		nullif(btrim(ctd.intended_semester), '') AS study_semester,
+        nullif(nullif(btrim(ctd.intended_year), ''), '.') AS study_year,
+		CASE btrim(ctd.level)
+            WHEN 'A' THEN 'BSc-'
+            WHEN 'M' THEN 'MSc-'
+            ELSE 'UNKNOWN:' || coalesce(nullif(btrim(ctd.level), ''), '?') || '-'
+        END || nullif(btrim(ctd.major), '') AS programme_code
+		
+        FROM clean_timetable_data ctd
+        WHERE ctd.batch_id = p_batch_id
+	)
+    INSERT INTO curriculums (programme_code, study_semester, study_year)
+	SELECT DISTINCT 
+		programme_code,
+		study_semester,
+		study_year
+    FROM ct
+	WHERE ct.programme_code IS NOT NULL
+		AND num_nonnulls(ct.study_semester, ct.study_year) >= 1
+    ON CONFLICT (programme_code, study_semester, study_year) DO NOTHING;
+
+
+
+
+	WITH ct AS (
+		SELECT DISTINCT 
+		batch_id,
+		timetable, 
+		subject_key, 
+		subject_name, 
+		academic_year, 
+		semester, 
+		nullif(btrim(ctd.intended_semester), '') AS study_semester,
+        nullif(nullif(btrim(ctd.intended_year), ''), '.') AS study_year,
+		CASE btrim(ctd.level)
+            WHEN 'A' THEN 'BSc-'
+            WHEN 'M' THEN 'MSc-'
+            ELSE 'UNKNOWN:' || coalesce(nullif(btrim(ctd.level), ''), '?') || '-'
+        END || nullif(btrim(ctd.major), '') AS programme_code
+		
+        FROM clean_timetable_data ctd
+        WHERE ctd.batch_id = p_batch_id
+	)
+    INSERT INTO subject_curriculums (subject_id, curriculum_id, semester_id)
+    SELECT DISTINCT s.subject_id, c.curriculum_id, ds.semester_id
+    FROM ct
+	    JOIN curriculums c ON c.programme_code = ct.programme_code
+        AND c.study_semester IS NOT DISTINCT FROM ct.study_semester
+        AND c.study_year IS NOT DISTINCT FROM ct.study_year
+    JOIN subjects s ON s.subject_key = ct.subject_key AND s.subject_name = ct.subject_name
+    JOIN dim_semester ds 
+		ON ds.academic_year = ct.academic_year 
+		AND ds.semester = ct.semester
+    ORDER BY s.subject_id, c.curriculum_id, ds.semester_id
+    ON CONFLICT (subject_id, curriculum_id, semester_id) DO NOTHING;
+END;
+$$;
+
+
+--
 -- Name: load_subjects(bigint); Type: PROCEDURE; Schema: public; Owner: -
 --
 
 CREATE PROCEDURE public.load_subjects(IN p_batch_id bigint)
     LANGUAGE plpgsql
+    SET search_path TO 'pg_catalog', 'public'
     AS $$
 BEGIN
     INSERT INTO subjects (
         subject_name,
 		subject_key,
         subject_category,
-		intended_year,
-		intended_semester,
 		level,
-    	major,
     	language,
         is_relevant
     )
 	WITH unique_subjects AS (
-    	SELECT DISTINCT subject_name, subject_key
-    	FROM public.clean_logs_data
-    	WHERE batch_id = p_batch_id
+    	SELECT DISTINCT cld.subject_name, cld.subject_key
+    	FROM clean_logs_data cld
+    	WHERE cld.batch_id = p_batch_id
 	),
 	timetable AS (
     	SELECT DISTINCT
        		subject_name,
         	subject_key,
-        	intended_year,
-        	intended_semester,
         	level,
-        	major,
         	language
-    	FROM public.clean_timetable_data
+    	FROM clean_timetable_data
 	)
     SELECT DISTINCT
         cd.subject_name,
@@ -1531,10 +1556,7 @@ BEGIN
                 THEN 'special_activity'
             ELSE 'academic'
         END AS subject_category,
-		ctd.intended_year,
-		ctd.intended_semester,
 		ctd.level,
-    	ctd.major,
     	ctd.language,
         CASE
             WHEN lower(cd.subject_name) ~ '(teszt|test course|demo|sandbox|testnevelés|kamarazene|band|zene|önkéntes tevékenység|career week)'
@@ -1695,6 +1717,7 @@ $$;
 
 CREATE PROCEDURE public.load_warehouse(IN p_batch_id bigint)
     LANGUAGE plpgsql
+    SET search_path TO 'pg_catalog', 'public'
     AS $$
 DECLARE
     v_source_type text;
@@ -1707,7 +1730,7 @@ DECLARE
     v_hint text;
     v_context text;
 BEGIN
-    PERFORM 1 FROM public.batches WHERE batch_id = p_batch_id FOR UPDATE;
+    PERFORM 1 FROM batches WHERE batch_id = p_batch_id FOR UPDATE;
     IF NOT FOUND THEN
         RAISE EXCEPTION 'Unknown batch ID: %', p_batch_id;
     END IF;
@@ -1717,12 +1740,12 @@ BEGIN
         INTO v_file_count, v_source_type
         FROM (
             SELECT 'logs' AS source_type
-            FROM public.batch_source_files
-            WHERE batch_id = p_batch_id
+            FROM batch_source_files
+            WHERE bsf.batch_id = p_batch_id
             UNION ALL
             SELECT f.source_type
-            FROM public.batch_supplementary_files b
-            JOIN public.supplementary_source_files f USING (supplementary_file_id)
+            FROM batch_supplementary_files b
+            JOIN supplementary_source_files f USING (supplementary_file_id)
             WHERE b.batch_id = p_batch_id
         ) files;
 
@@ -1734,36 +1757,36 @@ BEGIN
         v_step := 'loading_warehouse_' || v_source_type;
         CASE v_source_type
             WHEN 'logs' THEN
-                CALL public.add_to_dim_semester(p_batch_id);
-                CALL public.load_subjects(p_batch_id);
-                CALL public.add_to_dim_user(p_batch_id);
-                CALL public.add_to_dim_component(p_batch_id);
-                CALL public.add_to_dim_event_name(p_batch_id);
-                CALL public.add_to_dim_origin(p_batch_id);
-                CALL public.add_to_dim_ip_address(p_batch_id);
-                CALL public.load_courses(p_batch_id);
-                CALL public.add_to_dim_target(p_batch_id);
-                CALL public.load_enrollments(p_batch_id);
-                CALL public.load_event_fact(p_batch_id);
+                CALL add_to_dim_semester(p_batch_id);
+                CALL load_subjects(p_batch_id);
+                CALL add_to_dim_user(p_batch_id);
+                CALL add_to_dim_component(p_batch_id);
+                CALL add_to_dim_event_name(p_batch_id);
+                CALL add_to_dim_origin(p_batch_id);
+                CALL add_to_dim_ip_address(p_batch_id);
+                CALL load_courses(p_batch_id);
+                CALL add_to_dim_target(p_batch_id);
+                CALL load_enrollments(p_batch_id);
+                CALL load_event_fact(p_batch_id);
 
                 SELECT COUNT(*)
                 INTO v_fact_row_count
-                FROM public.event_fact
-                WHERE batch_id = p_batch_id;
+                FROM event_fact ef
+                WHERE ef.batch_id = p_batch_id;
             WHEN 'participants' THEN
-                -- Also fills missing Neptun codes on existing Moodle users.
-                CALL public.add_to_dim_user(p_batch_id);
-                CALL public.load_course_groups(p_batch_id);
-                CALL public.load_enrollment_groups(p_batch_id);
+                CALL add_to_dim_user(p_batch_id);
+                CALL load_course_groups(p_batch_id);
+                CALL load_enrollment_groups(p_batch_id);
             WHEN 'results' THEN
-                CALL public.load_results(p_batch_id);
+                CALL load_results(p_batch_id);
             WHEN 'timetable' THEN
-                CALL public.load_timetable(p_batch_id);
+                CALL load_timetable(p_batch_id);
+                CALL load_subject_curriculums(p_batch_id);
             ELSE
                 RAISE EXCEPTION 'Unsupported warehouse source type: %', v_source_type;
         END CASE;
 
-        UPDATE public.batches
+        UPDATE batches
         SET status = 'processing',
             current_step = 'warehouse_loaded',
             fact_row_count = v_fact_row_count,
@@ -1774,7 +1797,7 @@ BEGIN
             error_hint = NULL,
             error_context = NULL,
             updated_at = clock_timestamp()
-        WHERE batch_id = p_batch_id;
+        WHERE batches.batch_id = p_batch_id;
     EXCEPTION WHEN OTHERS THEN
         GET STACKED DIAGNOSTICS
             v_message = MESSAGE_TEXT,
@@ -1783,7 +1806,7 @@ BEGIN
             v_hint = PG_EXCEPTION_HINT,
             v_context = PG_EXCEPTION_CONTEXT;
 
-        UPDATE public.batches
+        UPDATE batches
         SET status = 'failed',
             current_step = v_step,
             load_finished_at = clock_timestamp(),
@@ -1793,7 +1816,7 @@ BEGIN
             error_hint = NULLIF(v_hint, ''),
             error_context = NULLIF(v_context, ''),
             updated_at = clock_timestamp()
-        WHERE batch_id = p_batch_id;
+        WHERE batches.batch_id = p_batch_id;
 
         RAISE WARNING 'Batch % failed at %: [%] %', p_batch_id, v_step, v_sqlstate, v_message;
     END;
@@ -2302,8 +2325,8 @@ BEGIN
             ON dse.semester_id = c.semester_id
 
         WHERE s.is_relevant
-          AND ef.event_time >= dse.start_date
-          AND ef.event_time < (((dse.end_date AT TIME ZONE 'Europe/Budapest')::date + interval '1 day') AT TIME ZONE 'Europe/Budapest')
+          AND ef.event_time >= dse.teaching_period_start
+          AND ef.event_time < (((dse.teaching_period_end AT TIME ZONE 'Europe/Budapest')::date + interval '1 day') AT TIME ZONE 'Europe/Budapest')
     ),
 
     course_week_counts AS (
@@ -2441,8 +2464,8 @@ BEGIN
            AND e.role_id = 5
 
         WHERE s.is_relevant
-          AND ef.event_time >= dse.start_date
-          AND ef.event_time < (((dse.end_date AT TIME ZONE 'Europe/Budapest')::date + interval '1 day') AT TIME ZONE 'Europe/Budapest')
+          AND ef.event_time >= dse.teaching_period_start
+          AND ef.event_time < (((dse.teaching_period_end AT TIME ZONE 'Europe/Budapest')::date + interval '1 day') AT TIME ZONE 'Europe/Budapest')
 
         GROUP BY
             ef.course_id,
@@ -2583,8 +2606,8 @@ BEGIN
     WHERE s.is_relevant
       AND ef.component_id IS NOT NULL
       AND ef.target_id IS NOT NULL
-      AND ef.event_time >= dse.start_date
-      AND ef.event_time < (((dse.end_date AT TIME ZONE 'Europe/Budapest')::date + interval '1 day') AT TIME ZONE 'Europe/Budapest')
+      AND ef.event_time >= dse.teaching_period_start
+      AND ef.event_time < (((dse.teaching_period_end AT TIME ZONE 'Europe/Budapest')::date + interval '1 day') AT TIME ZONE 'Europe/Budapest')
 
     GROUP BY
         ef.course_id,
@@ -2604,7 +2627,7 @@ $$;
 
 CREATE PROCEDURE public.refresh_target_activity_summary(IN p_course_ids bigint[])
     LANGUAGE plpgsql
-    SET enable_nestloop TO 'off'
+    SET enable_nestloop TO 'false'
     AS $$
 BEGIN
     DELETE FROM public.target_activity_summary tas
@@ -2661,8 +2684,8 @@ BEGIN
         JOIN public.dim_event_name den
             ON den.event_name_id = ef.event_name_id
         WHERE s.is_relevant
-          AND ef.event_time >= ds.start_date
-          AND ef.event_time < (((ds.end_date AT TIME ZONE 'Europe/Budapest')::date + interval '1 day') AT TIME ZONE 'Europe/Budapest')
+          AND ef.event_time >= ds.teaching_period_start
+          AND ef.event_time < (((ds.teaching_period_end AT TIME ZONE 'Europe/Budapest')::date + interval '1 day') AT TIME ZONE 'Europe/Budapest')
     ),
 
     target_base AS (
@@ -3303,6 +3326,35 @@ ALTER TABLE public.courses ALTER COLUMN course_id ADD GENERATED ALWAYS AS IDENTI
 
 
 --
+-- Name: curriculums; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.curriculums (
+    curriculum_id bigint NOT NULL,
+    programme_code text NOT NULL,
+    study_semester text,
+    study_year text,
+    CONSTRAINT curriculums_check CHECK ((num_nonnulls(study_semester, study_year) >= 1)),
+    CONSTRAINT curriculums_study_semester_check CHECK ((study_semester ~ '^[1-9][0-9]*$'::text)),
+    CONSTRAINT curriculums_study_year_check CHECK ((study_year ~ '^(I|II|III|IV|V|VI|VII|VIII|IX|X)[.]$'::text))
+);
+
+
+--
+-- Name: curriculums_curriculum_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.curriculums ALTER COLUMN curriculum_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.curriculums_curriculum_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
 -- Name: dim_component; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -3406,12 +3458,13 @@ ALTER TABLE public.dim_origin ALTER COLUMN origin_id ADD GENERATED ALWAYS AS IDE
 
 CREATE TABLE public.dim_semester (
     semester_id bigint NOT NULL,
-    source_file_id bigint NOT NULL,
-    semester_code text NOT NULL,
     academic_year text,
     semester text,
-    start_date timestamp with time zone,
-    end_date timestamp with time zone
+    teaching_period_start date NOT NULL,
+    teaching_period_end date NOT NULL,
+    first_teaching_day date NOT NULL,
+    exam_period_start date NOT NULL,
+    exam_period_end date NOT NULL
 );
 
 
@@ -3936,12 +3989,13 @@ CREATE TABLE public.raw_source_files (
     archive_path text NOT NULL,
     sha256 character(64) NOT NULL,
     file_size_bytes bigint NOT NULL,
-    archived_at timestamp with time zone DEFAULT now() NOT NULL,
+    registered_at timestamp with time zone DEFAULT now() CONSTRAINT raw_source_files_archived_at_not_null NOT NULL,
     ingestion_status text DEFAULT 'registered'::text NOT NULL,
     imported_row_count bigint,
     ingestion_started_at timestamp with time zone,
     ingestion_finished_at timestamp with time zone,
     ingestion_error text,
+    archived_at timestamp with time zone,
     CONSTRAINT chk_raw_ingestion_status CHECK ((ingestion_status = ANY (ARRAY['registered'::text, 'importing'::text, 'completed'::text, 'failed'::text]))),
     CONSTRAINT chk_sha256_lowercase CHECK (((sha256)::text = lower((sha256)::text)))
 );
@@ -4004,6 +4058,23 @@ ALTER TABLE public.results ALTER COLUMN result_id ADD GENERATED ALWAYS AS IDENTI
 
 
 --
+-- Name: semester_calendar; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.semester_calendar (
+    academic_year text NOT NULL,
+    semester text NOT NULL,
+    teaching_period_start date NOT NULL,
+    teaching_period_end date NOT NULL,
+    first_teaching_day date NOT NULL,
+    exam_period_start date NOT NULL,
+    exam_period_end date NOT NULL,
+    CONSTRAINT semester_calendar_check CHECK (((first_teaching_day >= teaching_period_start) AND (first_teaching_day <= teaching_period_end))),
+    CONSTRAINT semester_calendar_check1 CHECK ((exam_period_start <= exam_period_end))
+);
+
+
+--
 -- Name: student_course_class_activity; Type: VIEW; Schema: public; Owner: -
 --
 
@@ -4054,6 +4125,17 @@ CREATE TABLE public.student_course_component_activity (
 
 
 --
+-- Name: subject_curriculums; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.subject_curriculums (
+    subject_id bigint NOT NULL,
+    curriculum_id bigint NOT NULL,
+    semester_id bigint NOT NULL
+);
+
+
+--
 -- Name: subjects; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -4062,10 +4144,7 @@ CREATE TABLE public.subjects (
     subject_name text,
     subject_key text,
     subject_category text,
-    intended_year text,
-    intended_semester text,
     level text,
-    major text,
     language text,
     is_relevant boolean
 );
@@ -4103,6 +4182,7 @@ CREATE TABLE public.supplementary_source_files (
     ingestion_started_at timestamp with time zone,
     ingestion_finished_at timestamp with time zone,
     ingestion_error text,
+    archived_at timestamp with time zone,
     CONSTRAINT supplementary_source_files_clean_output_row_count_check CHECK ((clean_output_row_count >= 0)),
     CONSTRAINT supplementary_source_files_file_size_bytes_check CHECK ((file_size_bytes >= 0)),
     CONSTRAINT supplementary_source_files_imported_row_count_check CHECK ((imported_row_count >= 0)),
@@ -4273,6 +4353,22 @@ ALTER TABLE ONLY public.courses
 
 
 --
+-- Name: curriculums curriculums_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.curriculums
+    ADD CONSTRAINT curriculums_pkey PRIMARY KEY (curriculum_id);
+
+
+--
+-- Name: curriculums curriculums_programme_code_study_semester_study_year_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.curriculums
+    ADD CONSTRAINT curriculums_programme_code_study_semester_study_year_key UNIQUE NULLS NOT DISTINCT (programme_code, study_semester, study_year);
+
+
+--
 -- Name: dim_component dim_component_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -4345,11 +4441,11 @@ ALTER TABLE ONLY public.dim_semester
 
 
 --
--- Name: dim_semester dim_semester_source_file_id_key; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: dim_semester dim_semester_unique; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.dim_semester
-    ADD CONSTRAINT dim_semester_source_file_id_key UNIQUE (source_file_id);
+    ADD CONSTRAINT dim_semester_unique UNIQUE (academic_year, semester);
 
 
 --
@@ -4497,11 +4593,27 @@ ALTER TABLE ONLY public.results
 
 
 --
+-- Name: semester_calendar semester_calendat_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.semester_calendar
+    ADD CONSTRAINT semester_calendat_pk PRIMARY KEY (academic_year, semester);
+
+
+--
 -- Name: student_course_component_activity student_course_component_activity_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.student_course_component_activity
     ADD CONSTRAINT student_course_component_activity_pkey PRIMARY KEY (course_id, user_id, day_start, component_id, target_id);
+
+
+--
+-- Name: subject_curriculums subject_curriculums_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.subject_curriculums
+    ADD CONSTRAINT subject_curriculums_pkey PRIMARY KEY (subject_id, curriculum_id, semester_id);
 
 
 --
@@ -4736,6 +4848,14 @@ ALTER TABLE ONLY public.clean_logs_data
 
 
 --
+-- Name: clean_logs_data clean_logs_data_raw_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.clean_logs_data
+    ADD CONSTRAINT clean_logs_data_raw_id_fkey FOREIGN KEY (raw_id) REFERENCES public.raw_logs_data(raw_id);
+
+
+--
 -- Name: clean_participants_data clean_participants_batch_file_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -4832,6 +4952,14 @@ ALTER TABLE ONLY public.course_student_activity_summary
 
 
 --
+-- Name: course_weekly_activity course_weekly_activity_course_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.course_weekly_activity
+    ADD CONSTRAINT course_weekly_activity_course_id_fkey FOREIGN KEY (course_id) REFERENCES public.courses(course_id);
+
+
+--
 -- Name: courses courses_semester_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -4840,11 +4968,11 @@ ALTER TABLE ONLY public.courses
 
 
 --
--- Name: dim_semester dim_semester_source_file_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: courses courses_subject_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.dim_semester
-    ADD CONSTRAINT dim_semester_source_file_id_fkey FOREIGN KEY (source_file_id) REFERENCES public.raw_source_files(source_file_id);
+ALTER TABLE ONLY public.courses
+    ADD CONSTRAINT courses_subject_id_fkey FOREIGN KEY (subject_id) REFERENCES public.subjects(subject_id);
 
 
 --
@@ -4968,6 +5096,14 @@ ALTER TABLE ONLY public.event_fact
 
 
 --
+-- Name: event_fact event_fact_subject_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.event_fact
+    ADD CONSTRAINT event_fact_subject_id_fkey FOREIGN KEY (subject_id) REFERENCES public.subjects(subject_id);
+
+
+--
 -- Name: event_fact event_fact_target_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -5072,6 +5208,30 @@ ALTER TABLE ONLY public.student_course_component_activity
 
 
 --
+-- Name: subject_curriculums subject_curriculums_curriculum_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.subject_curriculums
+    ADD CONSTRAINT subject_curriculums_curriculum_id_fkey FOREIGN KEY (curriculum_id) REFERENCES public.curriculums(curriculum_id);
+
+
+--
+-- Name: subject_curriculums subject_curriculums_semester_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.subject_curriculums
+    ADD CONSTRAINT subject_curriculums_semester_id_fkey FOREIGN KEY (semester_id) REFERENCES public.dim_semester(semester_id);
+
+
+--
+-- Name: subject_curriculums subject_curriculums_subject_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.subject_curriculums
+    ADD CONSTRAINT subject_curriculums_subject_id_fkey FOREIGN KEY (subject_id) REFERENCES public.subjects(subject_id);
+
+
+--
 -- Name: target_activity_summary target_activity_summary_target_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -5107,5 +5267,5 @@ ALTER TABLE ONLY public.timetable
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 1WlJYzUNIKw1xTfXg4BiWnuNDqGHhe4sGp1CeV7cYA0J6GG9UzibfdYhl9TcWeR
+\unrestrict oKRQB31fhAdxKNMM7H0kgu5dqHlxQg7Bae03ajBwd3Qec3ZYB0tD6Mwx4oIb7Qt
 

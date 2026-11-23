@@ -231,3 +231,16 @@ first. The splitter stops if it encounters an unsupported object type.
 queries unchanged. They refer to an older schema and are excluded from setup.
 Review and adapt individual queries before using them with the current schema.
 PowerDesigner files remain in their existing project folder.
+
+### Curriculum links
+
+Run `sql/017_add_curriculums.sql` once with ETL jobs idle. Use pgAdmin with
+Auto-commit enabled or psql with `-v ON_ERROR_STOP=1`. The migration manages its
+own transaction, backfills subject curriculum links from loaded timetable
+batches, and drops `subjects.major`. Fresh databases get the new schema from
+`setup.sql`.
+
+Run `sql/check_subject_curriculums.sql` to inspect coverage and unresolved rows.
+If a timetable batch preceded its logs, run
+`CALL public.load_subject_curriculums(batch_id);` with the actual batch ID
+after loading those logs.

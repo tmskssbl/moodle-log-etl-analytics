@@ -9,3 +9,4 @@
 /Tableau Workbooks
 /sql/migrations
 /.idea
+/Scripts/ingestion/__pycache__

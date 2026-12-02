@@ -693,10 +693,10 @@ $$;
 
 
 --
--- Name: update_batch_statistics(bigint, integer, integer, integer); Type: FUNCTION; Schema: public; Owner: -
+-- Name: update_batch_statistics(bigint, integer, integer, integer, integer); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.update_batch_statistics(p_batch_id bigint, p_raw_row_count integer, p_clean_row_count integer, p_invalid_row_count integer) RETURNS bigint
+CREATE FUNCTION public.update_batch_statistics(p_batch_id bigint, p_raw_row_count integer, p_clean_row_count integer, p_invalid_row_count integer, p_previously_loaded_row_count integer) RETURNS bigint
     LANGUAGE plpgsql
     AS $$
 DECLARE
@@ -719,6 +719,11 @@ BEGIN
 
     IF p_invalid_row_count IS NULL OR p_invalid_row_count < 0 THEN
         RAISE EXCEPTION 'invalid_row_count must be a non-negative integer'
+            USING ERRCODE = '22023';
+    END IF;
+
+    IF p_previously_loaded_row_count < 0 THEN
+        RAISE EXCEPTION 'previously_loaded_row_count must be a non-negative integer'
             USING ERRCODE = '22023';
     END IF;
 
@@ -759,6 +764,7 @@ BEGIN
     SET raw_row_count     = p_raw_row_count,
         clean_row_count   = p_clean_row_count,
         invalid_row_count = p_invalid_row_count,
+        previously_loaded_row_count = p_previously_loaded_row_count,
         status            = 'processing',
         current_step      = 'statistics_updated',
         updated_at        = now()
@@ -766,6 +772,18 @@ BEGIN
 
     RETURN p_batch_id;
 END;
+$$;
+
+
+--
+-- Name: update_batch_statistics(bigint, integer, integer, integer); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.update_batch_statistics(p_batch_id bigint, p_raw_row_count integer, p_clean_row_count integer, p_invalid_row_count integer) RETURNS bigint
+    LANGUAGE sql
+    AS $$
+    SELECT public.update_batch_statistics(p_batch_id, p_raw_row_count, p_clean_row_count,
+                                          p_invalid_row_count, NULL::integer);
 $$;
 
 

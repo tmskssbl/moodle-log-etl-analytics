@@ -234,36 +234,6 @@
           </Properties>
           <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
         </Node>
-        <Node ToolID="365">
-          <GuiSettings>
-            <Position x="619" y="141" />
-          </GuiSettings>
-          <Properties>
-            <Configuration>
-              <Value name="BatchMacroGroupBy"><![CDATA[Control=batch_id
-batch_id=batch_id
-]]></Value>
-              <Value name="ControlParams" />
-            </Configuration>
-            <Annotation DisplayMode="0">
-              <Name>clean_logs (267)</Name>
-              <AnnotationText>Cleaning raw logs data</AnnotationText>
-              <DefaultAnnotationText />
-              <Left value="False" />
-            </Annotation>
-            <MetaInfo connection="Clean rows">
-              <RecordInfo>
-                <Field name="batch_id" source="Summarize: GroupBy - batch_id" type="Int64" />
-                <Field name="clean_row_count" source="Summarize: Count - batch_id" type="Int64" />
-                <Field name="raw_row_count" source="Summarize: Count - batch_id" type="Int64" />
-                <Field name="rejected_row_count" source="Formula: IF IsNull([rejected_row_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [rejected_row_count]&#xA;ENDIF" type="Int64" />
-                <Field name="raw_item_count" source="Formula: IF IsNull([raw_row_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [raw_row_count]&#xA;ENDIF" type="Int64" />
-                <Field name="clean_item_count" source="Formula: IF IsNull([clean_row_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [clean_row_count]&#xA;ENDIF" type="Int64" />
-              </RecordInfo>
-            </MetaInfo>
-          </Properties>
-          <EngineSettings Macro="D:\itk\Szakdolgozat\alteryx project\clean_logs.yxmc" />
-        </Node>
         <Node ToolID="366">
           <GuiSettings>
             <Position x="631" y="402" />
@@ -355,9 +325,6 @@ batch_id=batch_id
               <DefaultAnnotationText />
               <Left value="False" />
             </Annotation>
-            <Dependencies>
-              <Implicit />
-            </Dependencies>
             <MetaInfo connection="Output24">
               <RecordInfo>
                 <Field name="batch_id" source="Summarize: GroupBy - batch_id" type="Int64" />
@@ -369,12 +336,41 @@ batch_id=batch_id
           </Properties>
           <EngineSettings Macro="clean_timetable.yxmc" />
         </Node>
+        <Node ToolID="422">
+          <GuiSettings>
+            <Position x="619" y="141" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <Value name="BatchMacroGroupBy"><![CDATA[Control=batch_id
+batch_id=batch_id
+]]></Value>
+              <Value name="ControlParams" />
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name>clean_logs (267)</Name>
+              <AnnotationText>Cleaning raw logs data</AnnotationText>
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+            <MetaInfo connection="Clean rows">
+              <RecordInfo>
+                <Field name="batch_id" source="PythonTool:" type="Int64" />
+                <Field name="clean_row_count" source="Formula: IF IsNull([clean_row_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [clean_row_count]&#xA;ENDIF" type="Int64" />
+                <Field name="raw_row_count" source="Formula: IF IsNull([raw_row_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [raw_row_count]&#xA;ENDIF" type="Int64" />
+                <Field name="rejected_row_count" source="Formula: IF IsNull([rejected_row_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [rejected_row_count]&#xA;ENDIF" type="Int64" />
+                <Field name="previously_loaded_row_count" source="Formula: IF IsNull([previously_loaded_row_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [previously_loaded_row_count]&#xA;ENDIF" type="Int64" />
+              </RecordInfo>
+            </MetaInfo>
+          </Properties>
+          <EngineSettings Macro="D:\itk\Szakdolgozat\alteryx project\clean_logs.yxmc" />
+        </Node>
       </ChildNodes>
       <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxCtrlContainer" />
     </Node>
     <Node ToolID="307">
       <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
-        <Position x="2044" y="73" width="2000" height="438" />
+        <Position x="2044" y="72" width="2000" height="438" />
       </GuiSettings>
       <Properties>
         <Configuration>
@@ -426,8 +422,9 @@ batch_id=batch_id
                       <File />
                       <FormatSpecificOptions UseDcm="true" RecordLimit="" Format="23">
                         <ReadCentroids>False</ReadCentroids>
-                        <Query>select * 
-from "run_schema_load"(11111) as "batch_id"</Query>
+                        <Query>SELECT public.run_schema_load(p.batch_id) AS batch_id
+FROM (VALUES (CAST(-999999999 AS bigint))) AS p(batch_id)
+WHERE p.batch_id &gt; 0;</Query>
                         <TableStyle>Quoted</TableStyle>
                         <Table />
                         <SessionReadOnly>True</SessionReadOnly>
@@ -442,9 +439,9 @@ from "run_schema_load"(11111) as "batch_id"</Query>
                   </InputConfiguration>
                   <Mode>ModifySQL</Mode>
                   <Modifications>
-                    <Modify Action="ReplaceString" Annotation="11111">
+                    <Modify Action="ReplaceString" Annotation="-999999999">
                       <Field>batch_id</Field>
-                      <ReplaceText>11111</ReplaceText>
+                      <ReplaceText>-999999999</ReplaceText>
                     </Modify>
                   </Modifications>
                   <ErrorBehaviour>Error</ErrorBehaviour>
@@ -512,8 +509,9 @@ from "run_schema_load"(11111) as "batch_id"</Query>
                       <File />
                       <FormatSpecificOptions UseDcm="true" RecordLimit="" Format="23">
                         <ReadCentroids>False</ReadCentroids>
-                        <Query>select * 
-from "run_schema_load"(11111) AS batch_id</Query>
+                        <Query>SELECT public.run_schema_load(p.batch_id) AS batch_id
+FROM (VALUES (CAST(-999999999 AS bigint))) AS p(batch_id)
+WHERE p.batch_id &gt; 0;</Query>
                         <TableStyle>Quoted</TableStyle>
                         <Table />
                         <SessionReadOnly>True</SessionReadOnly>
@@ -528,9 +526,9 @@ from "run_schema_load"(11111) AS batch_id</Query>
                   </InputConfiguration>
                   <Mode>ModifySQL</Mode>
                   <Modifications>
-                    <Modify Action="ReplaceString" Annotation="11111">
+                    <Modify Action="ReplaceString" Annotation="-999999999">
                       <Field>batch_id</Field>
-                      <ReplaceText>11111</ReplaceText>
+                      <ReplaceText>-999999999</ReplaceText>
                     </Modify>
                   </Modifications>
                   <ErrorBehaviour>Error</ErrorBehaviour>
@@ -900,9 +898,6 @@ WHERE p.batch_id &gt; 0;</Query>
                   <DefaultAnnotationText>Run python.exe</DefaultAnnotationText>
                   <Left value="False" />
                 </Annotation>
-                <Dependencies>
-                  <Implicit />
-                </Dependencies>
               </Properties>
               <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxRunCommand" />
             </Node>
@@ -911,7 +906,7 @@ WHERE p.batch_id &gt; 0;</Query>
         </Node>
         <Node ToolID="380">
           <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
-            <Position x="2321" y="122" width="505" height="252" />
+            <Position x="2321" y="121" width="505" height="253" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -932,7 +927,7 @@ WHERE p.batch_id &gt; 0;</Query>
           <ChildNodes>
             <Node ToolID="376">
               <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
-                <Position x="2358" y="244" />
+                <Position x="2346" y="243" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -975,7 +970,7 @@ WHERE p.batch_id &gt; 0;</Query>
             </Node>
             <Node ToolID="374">
               <GuiSettings Plugin="AlteryxSpatialPluginsGui.Summarize.Summarize">
-                <Position x="2742" y="173" />
+                <Position x="2742" y="172" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -999,7 +994,7 @@ WHERE p.batch_id &gt; 0;</Query>
             </Node>
             <Node ToolID="375">
               <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
-                <Position x="2646" y="173" />
+                <Position x="2646" y="172" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -1021,7 +1016,7 @@ END...</DefaultAnnotationText>
             </Node>
             <Node ToolID="377">
               <GuiSettings Plugin="AlteryxBasePluginsGui.Union.Union">
-                <Position x="2550" y="173" />
+                <Position x="2550" y="172" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -1065,7 +1060,7 @@ END...</DefaultAnnotationText>
             </Node>
             <Node ToolID="373">
               <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
-                <Position x="2346" y="171" />
+                <Position x="2346" y="170" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -1132,7 +1127,7 @@ GROUP BY p.batch_id;</Query>
             </Node>
             <Node ToolID="379">
               <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
-                <Position x="2454" y="173" />
+                <Position x="2454" y="172" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -1283,7 +1278,7 @@ WHERE p.batch_id &gt; 0;</Query>
                   <FormatSpecificOptions UseDcm="true" Format="23" RecordLimit="">
                     <ReadCentroids>False</ReadCentroids>
                     <Query>SELECT public.update_batch_statistics(
-    p.batch_id, 33333, 22222, 44444
+    p.batch_id, 33333, 22222, 44444, 55555
 ) AS batch_id
 FROM (VALUES (-999999999)) AS p(batch_id)
 WHERE p.batch_id &gt; 0;</Query>
@@ -1317,6 +1312,10 @@ WHERE p.batch_id &gt; 0;</Query>
                 <Modify Action="ReplaceString" Annotation="44444">
                   <Field>rejected_row_count</Field>
                   <ReplaceText>44444</ReplaceText>
+                </Modify>
+                <Modify Action="ReplaceString" Annotation="55555">
+                  <Field>previously_loaded_row_count</Field>
+                  <ReplaceText>55555</ReplaceText>
                 </Modify>
               </Modifications>
               <ErrorBehaviour>Error</ErrorBehaviour>
@@ -1431,7 +1430,7 @@ WHERE p.batch_id &gt; 0;</Query>
                 <FormulaField expression="IF IsNull([raw_row_count]) THEN 0 ELSE [raw_row_count] ENDIF" field="raw_row_count" size="8" type="Int64" enabled="true" />
                 <FormulaField expression="IF IsNull([clean_row_count]) THEN 0 ELSE [clean_row_count] ENDIF" field="clean_row_count" size="8" type="Int64" enabled="true" />
                 <FormulaField expression="IF IsNull([rejected_row_count]) THEN 0 ELSE [rejected_row_count] ENDIF" field="rejected_row_count" size="8" type="Int64" enabled="true" />
-                <FormulaField expression="IF [raw_row_count] ==&#xA;[clean_row_count] +  [rejected_row_count]&#xA;THEN 'OK'&#xA;ELSE 'NOK'&#xA;ENDIF" field="reconciliation" size="1073741823" type="V_WString" enabled="true" />
+                <FormulaField expression="IF [raw_row_count] =&#xA;   [clean_row_count] + [rejected_row_count] + [previously_loaded_row_count]&#xA;THEN &quot;OK&quot;&#xA;ELSE &quot;NOK&quot;&#xA;ENDIF" field="reconciliation" size="1073741823" type="V_WString" enabled="true" />
               </FormulaFields>
             </Configuration>
             <Annotation DisplayMode="0">
@@ -2158,11 +2157,11 @@ Query=select "b"."batch_id",
     </Connection>
     <Connection>
       <Origin ToolID="278" Connection="Output" />
-      <Destination ToolID="365" Connection="Control" />
+      <Destination ToolID="422" Connection="Control" />
     </Connection>
     <Connection>
       <Origin ToolID="278" Connection="Output" />
-      <Destination ToolID="365" Connection="batch_id" />
+      <Destination ToolID="422" Connection="batch_id" />
     </Connection>
     <Connection>
       <Origin ToolID="263" Connection="True" />
@@ -2216,10 +2215,6 @@ Query=select "b"."batch_id",
       <Origin ToolID="280" Connection="Output" />
       <Destination ToolID="411" Connection="batch_id" />
     </Connection>
-    <Connection>
-      <Origin ToolID="365" Connection="Clean rows" />
-      <Destination ToolID="199" Connection="Input" />
-    </Connection>
     <Connection name="#1">
       <Origin ToolID="366" Connection="Output20" />
       <Destination ToolID="359" Connection="Input" />
@@ -2235,6 +2230,10 @@ Query=select "b"."batch_id",
     <Connection>
       <Origin ToolID="359" Connection="Output" />
       <Destination ToolID="308" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="422" Connection="Clean rows" />
+      <Destination ToolID="199" Connection="Input" />
     </Connection>
     <Connection Wireless="True">
       <Origin ToolID="307" Connection="Log" />
@@ -2534,7 +2533,7 @@ Query=select "b"."batch_id",
       <PlatformWorkflowId value="" />
     </MetaInfo>
     <Events>
-      <Enabled value="False" />
+      <Enabled value="True" />
       <Event>
         <Description>After Run Without Errors: Run shutdown.exe</Description>
         <When>AfterNoError</When>

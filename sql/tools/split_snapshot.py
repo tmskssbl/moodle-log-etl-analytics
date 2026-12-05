@@ -12,7 +12,7 @@ destinations = {
     "TABLE": "tables.sql", "SEQUENCE": "tables.sql",
     "SEQUENCE OWNED BY": "tables.sql", "DEFAULT": "tables.sql",
     "FUNCTION": "functions.sql", "PROCEDURE": "procedures.sql",
-    "CONSTRAINT": "constraints.sql", "FK CONSTRAINT": "constraints.sql",
+    "CONSTRAINT": "constraints.sql", "FK CONSTRAINT": "constraints.sql", "TRIGGER": "constraints.sql",
     "VIEW": "views.sql", "MATERIALIZED VIEW": "views.sql",
     "INDEX": "indexes.sql",
 }

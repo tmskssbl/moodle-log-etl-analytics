@@ -24,6 +24,9 @@ CREATE TABLE alteryx_clean_stage (
 
 CREATE TABLE batches (
     batch_id bigint NOT NULL,
+    source_type text,
+    CONSTRAINT batches_source_type_check CHECK (source_type IN ('logs', 'participants', 'results', 'timetable')),
+    CONSTRAINT batches_source_type_required CHECK (source_type IS NOT NULL OR status IN ('created', 'failed', 'deleted')),
     source_file text NOT NULL,
     load_started_at timestamp with time zone DEFAULT now() CONSTRAINT batches_loaded_at_not_null NOT NULL,
     raw_row_count integer,
@@ -42,7 +45,7 @@ CREATE TABLE batches (
     CONSTRAINT batches_clean_row_count_check CHECK (((clean_row_count IS NULL) OR (clean_row_count >= 0))),
     CONSTRAINT batches_invalid_row_count_check CHECK ((invalid_row_count >= 0)),
     CONSTRAINT batches_raw_row_count_check CHECK (((raw_row_count IS NULL) OR (raw_row_count >= 0))),
-    CONSTRAINT batches_status_check CHECK ((status = ANY (ARRAY['created'::text, 'loading'::text, 'processing'::text, 'completed'::text, 'failed'::text, 'deleted'::text])))
+    CONSTRAINT batches_status_check CHECK ((status = ANY (ARRAY['created'::text, 'loading'::text, 'processing'::text, 'completed'::text, 'failed'::text, 'deleted'::text, 'retry'::text])))
 );
 
 CREATE TABLE clean_data (

@@ -347,6 +347,36 @@ $$;
 
 
 --
+-- Name: set_linked_batch_source_type(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.set_linked_batch_source_type() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+DECLARE
+    v_type text;
+BEGIN
+    IF TG_TABLE_NAME = 'batch_source_files' THEN
+        v_type := 'logs';
+    ELSE
+        SELECT f.source_type INTO STRICT v_type
+        FROM public.supplementary_source_files AS f
+        WHERE f.supplementary_file_id = NEW.supplementary_file_id
+        FOR SHARE;
+    END IF;
+
+    UPDATE public.batches AS b SET source_type = v_type
+    WHERE b.batch_id = NEW.batch_id
+      AND (b.source_type IS NULL OR b.source_type = v_type);
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Batch % cannot be linked to a % file', NEW.batch_id, v_type;
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+
+--
 -- Name: claim_moodle_batch(bigint); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -373,7 +403,7 @@ BEGIN
         FROM public.batch_source_files AS link
         JOIN public.batches AS b ON b.batch_id = link.batch_id
         WHERE link.source_file_id = p_source_file_id
-          AND b.status IN ('created', 'loading', 'processing', 'completed')
+          AND b.status IN ('created', 'loading', 'processing', 'completed', 'retry')
     ) THEN
         RETURN NULL;
     END IF;
@@ -415,7 +445,7 @@ BEGIN
         FROM public.batch_supplementary_files AS link
         JOIN public.batches AS b ON b.batch_id = link.batch_id
         WHERE link.supplementary_file_id = p_supplementary_file_id
-          AND b.status IN ('created', 'loading', 'processing', 'completed')
+          AND b.status IN ('created', 'loading', 'processing', 'completed', 'retry')
     ) THEN
         RETURN NULL;
     END IF;
@@ -966,7 +996,7 @@ BEGIN
             'Participants contain missing or ambiguous group matches. Check course_code and course_type.';
     END IF;
 
-    -- One enrollment per student and course.
+    -- A roster confirms membership. Use the student role only if no role is recorded.
     INSERT INTO public.enrollments (
         user_id,
         course_id,
@@ -994,7 +1024,7 @@ BEGIN
 	WHERE cp.batch_id = p_batch_id
     ON CONFLICT (user_id, course_id)
     DO UPDATE SET
-        role_id = 5,
+        role_id = COALESCE(enrollments.role_id, EXCLUDED.role_id),
         is_currently_enrolled = true,
         calculated_at = now();
 
@@ -1722,6 +1752,7 @@ CREATE PROCEDURE public.load_warehouse(IN p_batch_id bigint)
 DECLARE
     v_source_type text;
     v_file_count bigint;
+    v_matching_files bigint;
     v_fact_row_count bigint;
     v_step text := 'routing_warehouse_load';
     v_message text;
@@ -1730,34 +1761,34 @@ DECLARE
     v_hint text;
     v_context text;
 BEGIN
-    PERFORM 1 FROM batches WHERE batch_id = p_batch_id FOR UPDATE;
+    SELECT b.source_type INTO v_source_type
+    FROM public.batches AS b WHERE b.batch_id = p_batch_id FOR UPDATE;
     IF NOT FOUND THEN
         RAISE EXCEPTION 'Unknown batch ID: %', p_batch_id;
     END IF;
 
     BEGIN
-        SELECT COUNT(*), MIN(source_type)
-        INTO v_file_count, v_source_type
+        SELECT count(*), count(*) FILTER (WHERE f.source_type = v_source_type)
+        INTO v_file_count, v_matching_files
         FROM (
-            SELECT 'logs' AS source_type
-            FROM batch_source_files
-            WHERE bsf.batch_id = p_batch_id
+            SELECT 'logs'::text AS source_type
+            FROM public.batch_source_files AS l WHERE l.batch_id = p_batch_id
             UNION ALL
-            SELECT f.source_type
-            FROM batch_supplementary_files b
-            JOIN supplementary_source_files f USING (supplementary_file_id)
-            WHERE b.batch_id = p_batch_id
-        ) files;
+            SELECT sf.source_type
+            FROM public.batch_supplementary_files AS l
+            JOIN public.supplementary_source_files AS sf USING (supplementary_file_id)
+            WHERE l.batch_id = p_batch_id
+        ) AS f;
 
-        IF v_file_count <> 1 THEN
-            RAISE EXCEPTION 'Batch % must link to exactly one source file (found %).',
-                p_batch_id, v_file_count;
+        IF v_file_count <> 1 OR v_matching_files <> 1 THEN
+            RAISE EXCEPTION 'Batch % has type %, % file links, and % matching links',
+                p_batch_id, v_source_type, v_file_count, v_matching_files;
         END IF;
 
         v_step := 'loading_warehouse_' || v_source_type;
         CASE v_source_type
             WHEN 'logs' THEN
-                CALL add_to_dim_semester(p_batch_id);
+                CALL public.load_dim_semester(p_batch_id);
                 CALL load_subjects(p_batch_id);
                 CALL add_to_dim_user(p_batch_id);
                 CALL add_to_dim_component(p_batch_id);
@@ -1850,7 +1881,7 @@ BEGIN
             JOIN public.courses c ON c.course_id = e.course_id
             WHERE u.neptun_code = p.neptun_code
               AND c.internal_course_id = p.internal_course_id
-              AND e.role_id = 5
+              AND e.role_id IS NOT NULL
               AND e.is_currently_enrolled
               AND (
                   (NULLIF(BTRIM(p.course_code), '') IS NULL
@@ -2997,6 +3028,9 @@ CREATE TABLE public.batch_supplementary_files (
 
 CREATE TABLE public.batches (
     batch_id bigint NOT NULL,
+    source_type text,
+    CONSTRAINT batches_source_type_check CHECK (source_type IN ('logs', 'participants', 'results', 'timetable')),
+    CONSTRAINT batches_source_type_required CHECK (source_type IS NOT NULL OR status IN ('created', 'failed', 'deleted')),
     load_started_at timestamp with time zone DEFAULT now() CONSTRAINT batches_loaded_at_not_null NOT NULL,
     raw_row_count integer,
     clean_row_count integer,
@@ -3015,7 +3049,7 @@ CREATE TABLE public.batches (
     CONSTRAINT batches_fact_row_count_check CHECK ((fact_row_count >= 0)),
     CONSTRAINT batches_invalid_row_count_check CHECK ((invalid_row_count >= 0)),
     CONSTRAINT batches_raw_row_count_check CHECK (((raw_row_count IS NULL) OR (raw_row_count >= 0))),
-    CONSTRAINT batches_status_check CHECK ((status = ANY (ARRAY['created'::text, 'loading'::text, 'processing'::text, 'completed'::text, 'failed'::text, 'deleted'::text])))
+    CONSTRAINT batches_status_check CHECK ((status = ANY (ARRAY['created'::text, 'loading'::text, 'processing'::text, 'completed'::text, 'failed'::text, 'deleted'::text, 'retry'::text])))
 );
 
 
@@ -5261,6 +5295,22 @@ ALTER TABLE ONLY public.timetable
 
 ALTER TABLE ONLY public.timetable
     ADD CONSTRAINT timetable_course_id_fkey FOREIGN KEY (course_id) REFERENCES public.courses(course_id);
+
+
+--
+-- Name: batch_source_files set_batch_source_type; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER set_batch_source_type BEFORE INSERT OR UPDATE OF batch_id, source_file_id
+    ON public.batch_source_files FOR EACH ROW EXECUTE FUNCTION public.set_linked_batch_source_type();
+
+
+--
+-- Name: batch_supplementary_files set_batch_source_type; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER set_batch_source_type BEFORE INSERT OR UPDATE OF batch_id, supplementary_file_id
+    ON public.batch_supplementary_files FOR EACH ROW EXECUTE FUNCTION public.set_linked_batch_source_type();
 
 
 --

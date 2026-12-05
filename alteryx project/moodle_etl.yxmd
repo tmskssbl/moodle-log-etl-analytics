@@ -1,9 +1,255 @@
 <?xml version="1.0"?>
 <AlteryxDocument yxmdVer="2025.2" RunE2="T">
   <Nodes>
+    <Node ToolID="436">
+      <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
+        <Position x="53" y="317" width="443" height="300" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Caption><![CDATA[Checking for partly processed batches                           ]]></Caption>
+          <Style TextColor="#314c4a" FillColor="#ecf2f2" BorderColor="#314c4a" Transparency="25" Margin="25" />
+          <Disabled value="False" />
+          <SuppressErrorsDesignTime>Error</SuppressErrorsDesignTime>
+          <SuppressErrorsRunTime>Error</SuppressErrorsRunTime>
+          <Folded value="False" />
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <AnnotationText><![CDATA[Checking for partly processed batches                           ]]></AnnotationText>
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+      </Properties>
+      <ChildNodes>
+        <Node ToolID="430">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.DbFileInput.DbFileInput">
+            <Position x="78" y="377" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <Passwords />
+              <File />
+              <FormatSpecificOptions UseDcm="true" Format="23" RecordLimit="">
+                <ReadCentroids>False</ReadCentroids>
+                <Query>select "b"."batch_id",
+	"b"."source_type",
+	"b"."current_step"
+from "batches" "b"
+where "b"."status" = 'retry'</Query>
+                <TableStyle>Quoted</TableStyle>
+                <PostSQL />
+                <CacheData>False</CacheData>
+                <Table />
+                <SessionReadOnly>True</SessionReadOnly>
+                <ReadUncommitted>False</ReadUncommitted>
+                <Connection DcmType="ConnectionId" DcmTitle="etl_test1 — postgres" DcmSchemaId="database-odbc-dsn-postgresql">aa12eb01-3fa1-421e-af55-2aa233a65e6a</Connection>
+                <NoProgress>True</NoProgress>
+                <PreSQLOnConfig>True</PreSQLOnConfig>
+                <PreSQL />
+              </FormatSpecificOptions>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText>dcm:etl_test1 — postgres
+Query=select "b"."batch_id",
+	"b"...</DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+            <MetaInfo connection="Output">
+              <RecordInfo>
+                <Field name="batch_id" source="File: select &quot;b&quot;.&quot;batch_id&quot;,&#xA;	&quot;b&quot;.&quot;source_type&quot;,&#xA;	&quot;b&quot;.&quot;current_step&quot;&#xA;from &quot;batches&quot; &quot;b&quot;&#xA;where &quot;b&quot;.&quot;status&quot; = 'retry'" type="Int64" />
+                <Field name="source_type" size="8190" source="File: select &quot;b&quot;.&quot;batch_id&quot;,&#xA;	&quot;b&quot;.&quot;source_type&quot;,&#xA;	&quot;b&quot;.&quot;current_step&quot;&#xA;from &quot;batches&quot; &quot;b&quot;&#xA;where &quot;b&quot;.&quot;status&quot; = 'retry'" type="V_WString" />
+                <Field name="current_step" size="8190" source="File: select &quot;b&quot;.&quot;batch_id&quot;,&#xA;	&quot;b&quot;.&quot;source_type&quot;,&#xA;	&quot;b&quot;.&quot;current_step&quot;&#xA;from &quot;batches&quot; &quot;b&quot;&#xA;where &quot;b&quot;.&quot;status&quot; = 'retry'" type="V_WString" />
+              </RecordInfo>
+            </MetaInfo>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDbFileInput" />
+        </Node>
+        <Node ToolID="431">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
+            <Position x="209" y="486" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <Mode>Simple</Mode>
+              <Simple>
+                <Operator>=</Operator>
+                <Field>current_step</Field>
+                <Operands>
+                  <IgnoreTimeInDateTime>True</IgnoreTimeInDateTime>
+                  <DateType>fixed</DateType>
+                  <PeriodDate>2026-11-23 00:12:13</PeriodDate>
+                  <PeriodType>
+                  </PeriodType>
+                  <PeriodCount>0</PeriodCount>
+                  <Operand>warehouse_loaded</Operand>
+                  <StartDate>2026-11-23 00:12:13</StartDate>
+                  <EndDate>2026-11-23 00:12:13</EndDate>
+                </Operands>
+              </Simple>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText>[current_step] = "warehouse_loaded"</DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFilter" />
+        </Node>
+        <Node ToolID="432">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
+            <Position x="378" y="474" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <Mode>Simple</Mode>
+              <Simple>
+                <Operator>=</Operator>
+                <Field>source_type</Field>
+                <Operands>
+                  <IgnoreTimeInDateTime>True</IgnoreTimeInDateTime>
+                  <DateType>fixed</DateType>
+                  <PeriodDate>2026-12-03 23:31:36</PeriodDate>
+                  <PeriodType>
+                  </PeriodType>
+                  <PeriodCount>0</PeriodCount>
+                  <Operand>moodle_logs</Operand>
+                  <StartDate>2026-12-03 23:31:36</StartDate>
+                  <EndDate>2026-12-03 23:31:36</EndDate>
+                </Operands>
+              </Simple>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText>[source_type] = "moodle_logs"</DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFilter" />
+        </Node>
+        <Node ToolID="433">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
+            <Position x="210" y="378" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <Mode>Simple</Mode>
+              <Simple>
+                <Operator>=</Operator>
+                <Field>current_step</Field>
+                <Operands>
+                  <IgnoreTimeInDateTime>True</IgnoreTimeInDateTime>
+                  <DateType>fixed</DateType>
+                  <PeriodDate>2026-12-03 23:00:23</PeriodDate>
+                  <PeriodType>
+                  </PeriodType>
+                  <PeriodCount>0</PeriodCount>
+                  <Operand>cleaning</Operand>
+                  <StartDate>2026-12-03 23:00:23</StartDate>
+                  <EndDate>2026-12-03 23:00:23</EndDate>
+                </Operands>
+              </Simple>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText>[current_step] = "cleaning"</DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFilter" />
+        </Node>
+        <Node ToolID="434">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
+            <Position x="306" y="366" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <OrderChanged value="False" />
+              <CommaDecimal value="False" />
+              <SelectFields>
+                <SelectField field="batch_id" selected="True" />
+                <SelectField field="source_type" selected="True" />
+                <SelectField field="*Unknown" selected="False" />
+              </SelectFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
+        </Node>
+        <Node ToolID="435">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
+            <Position x="294" y="474" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <OrderChanged value="False" />
+              <CommaDecimal value="False" />
+              <SelectFields>
+                <SelectField field="batch_id" selected="True" />
+                <SelectField field="source_type" selected="True" />
+                <SelectField field="*Unknown" selected="False" />
+              </SelectFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
+        </Node>
+      </ChildNodes>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxCtrlContainer" />
+    </Node>
+    <Node ToolID="344">
+      <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
+        <Position x="594" y="314" width="187" height="251" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Caption>Source Registration 
+and Raw Ingestion</Caption>
+          <Style TextColor="#314c4a" FillColor="#ecf2f2" BorderColor="#314c4a" Transparency="25" Margin="60" />
+          <Disabled value="False" />
+          <SuppressErrorsDesignTime>Error</SuppressErrorsDesignTime>
+          <SuppressErrorsRunTime>Error</SuppressErrorsRunTime>
+          <Folded value="False" />
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <AnnotationText>Source Registration 
+and Raw Ingestion</AnnotationText>
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+      </Properties>
+      <ChildNodes>
+        <Node ToolID="364">
+          <GuiSettings>
+            <Position x="654" y="414" />
+          </GuiSettings>
+          <Properties>
+            <Configuration />
+            <Annotation DisplayMode="0">
+              <Name>ingest_source_files</Name>
+              <AnnotationText>Source file ingestion</AnnotationText>
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings Macro="ingest_source_files.yxmc" />
+        </Node>
+      </ChildNodes>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxCtrlContainer" />
+    </Node>
     <Node ToolID="343">
       <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
-        <Position x="330" y="54" width="648" height="851" />
+        <Position x="882" y="314" width="731" height="851" />
       </GuiSettings>
       <Properties>
         <Configuration>
@@ -24,7 +270,7 @@
       <ChildNodes>
         <Node ToolID="278">
           <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
-            <Position x="511" y="141" />
+            <Position x="1146" y="402" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -45,7 +291,7 @@
         </Node>
         <Node ToolID="263">
           <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
-            <Position x="390" y="765" />
+            <Position x="1026" y="1026" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -77,7 +323,7 @@
         </Node>
         <Node ToolID="264">
           <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
-            <Position x="391" y="569" />
+            <Position x="1026" y="834" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -109,7 +355,7 @@
         </Node>
         <Node ToolID="265">
           <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
-            <Position x="392" y="413" />
+            <Position x="1026" y="678" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -141,7 +387,7 @@
         </Node>
         <Node ToolID="260">
           <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
-            <Position x="390" y="154" />
+            <Position x="1026" y="414" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -173,7 +419,7 @@
         </Node>
         <Node ToolID="281">
           <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
-            <Position x="524" y="402" />
+            <Position x="1158" y="666" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -194,7 +440,7 @@
         </Node>
         <Node ToolID="279">
           <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
-            <Position x="534" y="558" />
+            <Position x="1170" y="822" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -215,7 +461,7 @@
         </Node>
         <Node ToolID="280">
           <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
-            <Position x="535" y="754" />
+            <Position x="1170" y="1014" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -236,7 +482,7 @@
         </Node>
         <Node ToolID="366">
           <GuiSettings>
-            <Position x="631" y="402" />
+            <Position x="1266" y="666" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -264,7 +510,7 @@ batch_id=batch_id
         </Node>
         <Node ToolID="367">
           <GuiSettings>
-            <Position x="631" y="558" />
+            <Position x="1266" y="822" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -293,7 +539,7 @@ batch_id=batch_id
         </Node>
         <Node ToolID="359">
           <GuiSettings Plugin="AlteryxBasePluginsGui.Union.Union">
-            <Position x="859" y="394" />
+            <Position x="1494" y="654" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -312,7 +558,7 @@ batch_id=batch_id
         </Node>
         <Node ToolID="411">
           <GuiSettings>
-            <Position x="631" y="754" />
+            <Position x="1266" y="1014" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -338,7 +584,7 @@ batch_id=batch_id
         </Node>
         <Node ToolID="422">
           <GuiSettings>
-            <Position x="619" y="141" />
+            <Position x="1254" y="402" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -365,12 +611,581 @@ batch_id=batch_id
           </Properties>
           <EngineSettings Macro="D:\itk\Szakdolgozat\alteryx project\clean_logs.yxmc" />
         </Node>
+        <Node ToolID="437">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Union.Union">
+            <Position x="942" y="414" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <ByName_ErrorMode>Warning</ByName_ErrorMode>
+              <ByName_OutputMode>All</ByName_OutputMode>
+              <Mode>ByName</Mode>
+              <SetOutputOrder value="False" />
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxUnion" />
+        </Node>
+      </ChildNodes>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxCtrlContainer" />
+    </Node>
+    <Node ToolID="345">
+      <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
+        <Position x="1721" y="317" width="721" height="513" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Caption>Batch Reconciliation</Caption>
+          <Style TextColor="#314c4a" FillColor="#ecf2f2" BorderColor="#314c4a" Transparency="25" Margin="25" />
+          <Disabled value="False" />
+          <SuppressErrorsDesignTime>Error</SuppressErrorsDesignTime>
+          <SuppressErrorsRunTime>Error</SuppressErrorsRunTime>
+          <Folded value="False" />
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <AnnotationText>Batch Reconciliation</AnnotationText>
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+      </Properties>
+      <ChildNodes>
+        <Node ToolID="202">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
+            <Position x="2226" y="462" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <InputConfiguration>
+                <Configuration>
+                  <Passwords />
+                  <File />
+                  <FormatSpecificOptions UseDcm="true" RecordLimit="" Format="23">
+                    <ReadCentroids>False</ReadCentroids>
+                    <Query>SELECT public.fail_batch(
+    p.batch_id, 'reconciliation', 'Failed at reconciliation'
+) AS failed_batch_id
+FROM (VALUES (CAST(-999999999 AS bigint))) AS p(batch_id)
+WHERE p.batch_id &gt; 0;</Query>
+                    <TableStyle>Quoted</TableStyle>
+                    <Table />
+                    <SessionReadOnly>True</SessionReadOnly>
+                    <ReadUncommitted>False</ReadUncommitted>
+                    <Connection DcmType="ConnectionId" DcmTitle="etl_test1 — postgres" DcmSchemaId="database-odbc-dsn-postgresql">aa12eb01-3fa1-421e-af55-2aa233a65e6a</Connection>
+                    <PostSQL />
+                    <NoProgress>True</NoProgress>
+                    <PreSQLOnConfig>True</PreSQLOnConfig>
+                    <PreSQL />
+                  </FormatSpecificOptions>
+                </Configuration>
+              </InputConfiguration>
+              <Mode>ModifySQL</Mode>
+              <Modifications>
+                <Modify Action="ReplaceString" Annotation="-999999999">
+                  <Field>batch_id</Field>
+                  <ReplaceText>-999999999</ReplaceText>
+                </Modify>
+              </Modifications>
+              <ErrorBehaviour>Error</ErrorBehaviour>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <AnnotationText>Fail Batch</AnnotationText>
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDynamicInput" />
+        </Node>
+        <Node ToolID="277">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
+            <Position x="2118" y="366" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <InputConfiguration>
+                <Configuration>
+                  <Passwords />
+                  <File />
+                  <FormatSpecificOptions UseDcm="true" Format="23" RecordLimit="">
+                    <ReadCentroids>False</ReadCentroids>
+                    <Query>SELECT public.update_batch_statistics(
+    p.batch_id, 33333, 22222, 44444, 55555
+) AS batch_id
+FROM (VALUES (-999999999)) AS p(batch_id)
+WHERE p.batch_id &gt; 0;</Query>
+                    <TableStyle>Quoted</TableStyle>
+                    <PostSQL />
+                    <CacheData>False</CacheData>
+                    <Table />
+                    <SessionReadOnly>True</SessionReadOnly>
+                    <ReadUncommitted>False</ReadUncommitted>
+                    <Connection DcmType="ConnectionId" DcmTitle="etl_test1 — postgres" DcmSchemaId="database-odbc-dsn-postgresql">aa12eb01-3fa1-421e-af55-2aa233a65e6a</Connection>
+                    <NoProgress>True</NoProgress>
+                    <PreSQLOnConfig>True</PreSQLOnConfig>
+                    <PreSQL />
+                  </FormatSpecificOptions>
+                </Configuration>
+              </InputConfiguration>
+              <Mode>ModifySQL</Mode>
+              <Modifications>
+                <Modify Action="ReplaceString" Annotation="-999999999">
+                  <Field>batch_id</Field>
+                  <ReplaceText>-999999999</ReplaceText>
+                </Modify>
+                <Modify Action="ReplaceString" Annotation="22222">
+                  <Field>clean_row_count</Field>
+                  <ReplaceText>22222</ReplaceText>
+                </Modify>
+                <Modify Action="ReplaceString" Annotation="33333">
+                  <Field>raw_row_count</Field>
+                  <ReplaceText>33333</ReplaceText>
+                </Modify>
+                <Modify Action="ReplaceString" Annotation="44444">
+                  <Field>rejected_row_count</Field>
+                  <ReplaceText>44444</ReplaceText>
+                </Modify>
+                <Modify Action="ReplaceString" Annotation="55555">
+                  <Field>previously_loaded_row_count</Field>
+                  <ReplaceText>55555</ReplaceText>
+                </Modify>
+              </Modifications>
+              <ErrorBehaviour>Error</ErrorBehaviour>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name>Update Batch statistics</Name>
+              <AnnotationText>Update Batch statistics</AnnotationText>
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDynamicInput" />
+        </Node>
+        <Node ToolID="276">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
+            <Position x="2118" y="462" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <InputConfiguration>
+                <Configuration>
+                  <Passwords />
+                  <File />
+                  <FormatSpecificOptions UseDcm="true" RecordLimit="" Format="23">
+                    <ReadCentroids>False</ReadCentroids>
+                    <Query>SELECT public.update_batch_statistics(
+    p.batch_id, 33333, 22222, 44444
+) AS batch_id
+FROM (VALUES (CAST(-999999999 AS bigint))) AS p(batch_id)
+WHERE p.batch_id &gt; 0;</Query>
+                    <TableStyle>Quoted</TableStyle>
+                    <Table />
+                    <SessionReadOnly>True</SessionReadOnly>
+                    <ReadUncommitted>False</ReadUncommitted>
+                    <Connection DcmType="ConnectionId" DcmTitle="etl_test1 — postgres" DcmSchemaId="database-odbc-dsn-postgresql">aa12eb01-3fa1-421e-af55-2aa233a65e6a</Connection>
+                    <PostSQL />
+                    <NoProgress>True</NoProgress>
+                    <PreSQLOnConfig>True</PreSQLOnConfig>
+                    <PreSQL />
+                  </FormatSpecificOptions>
+                </Configuration>
+              </InputConfiguration>
+              <Mode>ModifySQL</Mode>
+              <Modifications>
+                <Modify Action="ReplaceString" Annotation="-999999999">
+                  <Field>batch_id</Field>
+                  <ReplaceText>-999999999</ReplaceText>
+                </Modify>
+                <Modify Action="ReplaceString" Annotation="22222">
+                  <Field>clean_row_count</Field>
+                  <ReplaceText>22222</ReplaceText>
+                </Modify>
+                <Modify Action="ReplaceString" Annotation="33333">
+                  <Field>raw_row_count</Field>
+                  <ReplaceText>33333</ReplaceText>
+                </Modify>
+                <Modify Action="ReplaceString" Annotation="44444">
+                  <Field>rejected_row_count</Field>
+                  <ReplaceText>44444</ReplaceText>
+                </Modify>
+              </Modifications>
+              <ErrorBehaviour>Error</ErrorBehaviour>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <AnnotationText>Update Batch statistics</AnnotationText>
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDynamicInput" />
+        </Node>
+        <Node ToolID="200">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
+            <Position x="1866" y="378" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <Mode>Simple</Mode>
+              <Simple>
+                <Operator>=</Operator>
+                <Field>reconciliation</Field>
+                <Operands>
+                  <IgnoreTimeInDateTime>True</IgnoreTimeInDateTime>
+                  <DateType>fixed</DateType>
+                  <PeriodDate>2026-09-08 20:16:13</PeriodDate>
+                  <PeriodType>
+                  </PeriodType>
+                  <PeriodCount>0</PeriodCount>
+                  <Operand>OK</Operand>
+                  <StartDate>2026-09-08 20:16:13</StartDate>
+                  <EndDate>2026-09-08 20:16:13</EndDate>
+                </Operands>
+              </Simple>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <AnnotationText>Reconciliation is OK?</AnnotationText>
+              <DefaultAnnotationText>[reconciliation] = "OK"</DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFilter" />
+        </Node>
+        <Node ToolID="199">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+            <Position x="1746" y="378" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <FormulaFields>
+                <FormulaField expression="IF IsNull([raw_row_count]) THEN 0 ELSE [raw_row_count] ENDIF" field="raw_row_count" size="8" type="Int64" enabled="true" />
+                <FormulaField expression="IF IsNull([clean_row_count]) THEN 0 ELSE [clean_row_count] ENDIF" field="clean_row_count" size="8" type="Int64" enabled="true" />
+                <FormulaField expression="IF IsNull([rejected_row_count]) THEN 0 ELSE [rejected_row_count] ENDIF" field="rejected_row_count" size="8" type="Int64" enabled="true" />
+                <FormulaField expression="IF [raw_row_count] =&#xA;   [clean_row_count] + [rejected_row_count] + [previously_loaded_row_count]&#xA;THEN &quot;OK&quot;&#xA;ELSE &quot;NOK&quot;&#xA;ENDIF" field="reconciliation" size="1073741823" type="V_WString" enabled="true" />
+              </FormulaFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <AnnotationText>Counting Reconciliation</AnnotationText>
+              <DefaultAnnotationText>raw_row_count = IF IsNull([raw_row_count]) THEN 0 ELSE [raw_row_count] ENDIF
+cle...</DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+        </Node>
+        <Node ToolID="309">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
+            <Position x="1998" y="630" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <Expression>!IsNull([batch_id]) AND [unaccounted_item_count] = 0</Expression>
+              <Mode>Custom</Mode>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <AnnotationText>Reconciliation is OK?</AnnotationText>
+              <DefaultAnnotationText>!IsNull([batch_id]) AND [unaccounted_item_count] = 0</DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFilter" />
+        </Node>
+        <Node ToolID="308">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+            <Position x="1878" y="630" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <FormulaFields>
+                <FormulaField expression="[raw_item_count] - [clean_item_count] - [rejected_row_count]" field="unaccounted_item_count" size="8" type="Int64" enabled="true" />
+              </FormulaFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <AnnotationText>Counting Reconciliation</AnnotationText>
+              <DefaultAnnotationText>unaccounted_item_count = [raw_item_count] - [clean_item_count] - [rejected_row_c...</DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+        </Node>
+        <Node ToolID="322">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
+            <Position x="2130" y="618" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <InputConfiguration>
+                <Configuration>
+                  <Passwords />
+                  <File />
+                  <FormatSpecificOptions UseDcm="true" RecordLimit="" Format="23">
+                    <ReadCentroids>False</ReadCentroids>
+                    <Query>SELECT public.update_batch_statistics(
+    p.batch_id, 33333, 22222, 44444
+) AS batch_id
+FROM (VALUES (CAST(-999999999 AS bigint))) AS p(batch_id)
+WHERE p.batch_id &gt; 0;</Query>
+                    <TableStyle>Quoted</TableStyle>
+                    <Table />
+                    <SessionReadOnly>True</SessionReadOnly>
+                    <ReadUncommitted>False</ReadUncommitted>
+                    <Connection DcmType="ConnectionId" DcmTitle="etl_test1 — postgres" DcmSchemaId="database-odbc-dsn-postgresql">aa12eb01-3fa1-421e-af55-2aa233a65e6a</Connection>
+                    <PostSQL />
+                    <NoProgress>True</NoProgress>
+                    <PreSQLOnConfig>True</PreSQLOnConfig>
+                    <PreSQL />
+                  </FormatSpecificOptions>
+                </Configuration>
+              </InputConfiguration>
+              <Mode>ModifySQL</Mode>
+              <Modifications>
+                <Modify Action="ReplaceString" Annotation="-999999999">
+                  <Field>batch_id</Field>
+                  <ReplaceText>-999999999</ReplaceText>
+                </Modify>
+                <Modify Action="ReplaceString" Annotation="22222">
+                  <Field>clean_item_count</Field>
+                  <ReplaceText>22222</ReplaceText>
+                </Modify>
+                <Modify Action="ReplaceString" Annotation="33333">
+                  <Field>raw_item_count</Field>
+                  <ReplaceText>33333</ReplaceText>
+                </Modify>
+                <Modify Action="ReplaceString" Annotation="44444">
+                  <Field>rejected_row_count</Field>
+                  <ReplaceText>44444</ReplaceText>
+                </Modify>
+              </Modifications>
+              <ErrorBehaviour>Error</ErrorBehaviour>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <AnnotationText>Update Batch statistics</AnnotationText>
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDynamicInput" />
+        </Node>
+        <Node ToolID="326">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
+            <Position x="2130" y="714" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <InputConfiguration>
+                <Configuration>
+                  <Passwords />
+                  <File />
+                  <FormatSpecificOptions UseDcm="true" RecordLimit="" Format="23">
+                    <ReadCentroids>False</ReadCentroids>
+                    <Query>SELECT public.update_batch_statistics(
+    p.batch_id, 33333, 22222, 44444
+) AS batch_id
+FROM (VALUES (CAST(-999999999 AS bigint))) AS p(batch_id)
+WHERE p.batch_id &gt; 0;</Query>
+                    <TableStyle>Quoted</TableStyle>
+                    <Table />
+                    <SessionReadOnly>True</SessionReadOnly>
+                    <ReadUncommitted>False</ReadUncommitted>
+                    <Connection DcmType="ConnectionId" DcmTitle="etl_test1 — postgres" DcmSchemaId="database-odbc-dsn-postgresql">aa12eb01-3fa1-421e-af55-2aa233a65e6a</Connection>
+                    <PostSQL />
+                    <NoProgress>True</NoProgress>
+                    <PreSQLOnConfig>True</PreSQLOnConfig>
+                    <PreSQL />
+                  </FormatSpecificOptions>
+                </Configuration>
+              </InputConfiguration>
+              <Mode>ModifySQL</Mode>
+              <Modifications>
+                <Modify Action="ReplaceString" Annotation="-999999999">
+                  <Field>batch_id</Field>
+                  <ReplaceText>-999999999</ReplaceText>
+                </Modify>
+                <Modify Action="ReplaceString" Annotation="22222">
+                  <Field>clean_item_count</Field>
+                  <ReplaceText>22222</ReplaceText>
+                </Modify>
+                <Modify Action="ReplaceString" Annotation="33333">
+                  <Field>raw_item_count</Field>
+                  <ReplaceText>33333</ReplaceText>
+                </Modify>
+                <Modify Action="ReplaceString" Annotation="44444">
+                  <Field>rejected_row_count</Field>
+                  <ReplaceText>44444</ReplaceText>
+                </Modify>
+              </Modifications>
+              <ErrorBehaviour>Error</ErrorBehaviour>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <AnnotationText>Update Batch statistics</AnnotationText>
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDynamicInput" />
+        </Node>
+        <Node ToolID="325">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
+            <Position x="2226" y="714" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <InputConfiguration>
+                <Configuration>
+                  <Passwords />
+                  <File />
+                  <FormatSpecificOptions UseDcm="true" RecordLimit="" Format="23">
+                    <ReadCentroids>False</ReadCentroids>
+                    <Query>SELECT public.fail_batch(
+    p.batch_id, 'reconciliation', 'Failed at reconciliation'
+) AS failed_batch_id
+FROM (VALUES (CAST(-999999999 AS bigint))) AS p(batch_id)
+WHERE p.batch_id &gt; 0;</Query>
+                    <TableStyle>Quoted</TableStyle>
+                    <Table />
+                    <SessionReadOnly>True</SessionReadOnly>
+                    <ReadUncommitted>False</ReadUncommitted>
+                    <Connection DcmType="ConnectionId" DcmTitle="etl_test1 — postgres" DcmSchemaId="database-odbc-dsn-postgresql">aa12eb01-3fa1-421e-af55-2aa233a65e6a</Connection>
+                    <PostSQL />
+                    <NoProgress>True</NoProgress>
+                    <PreSQLOnConfig>True</PreSQLOnConfig>
+                    <PreSQL />
+                  </FormatSpecificOptions>
+                </Configuration>
+              </InputConfiguration>
+              <Mode>ModifySQL</Mode>
+              <Modifications>
+                <Modify Action="ReplaceString" Annotation="-999999999">
+                  <Field>batch_id</Field>
+                  <ReplaceText>-999999999</ReplaceText>
+                </Modify>
+              </Modifications>
+              <ErrorBehaviour>Error</ErrorBehaviour>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <AnnotationText>Fail Batch</AnnotationText>
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDynamicInput" />
+        </Node>
+        <Node ToolID="347">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+            <Position x="2226" y="366" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <FormulaFields>
+                <FormulaField expression="&quot;Moodle logs&quot;" field="source_type" size="1073741823" type="V_WString" enabled="true" />
+              </FormulaFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText><![CDATA[source_type = "Moodle logs"
+]]></DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+        </Node>
+        <Node ToolID="348">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+            <Position x="2226" y="618" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <FormulaFields>
+                <FormulaField expression="&quot;Supplementary&quot;" field="source_type" size="1073741823" type="V_WString" enabled="true" />
+              </FormulaFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText><![CDATA[source_type = "Supplementary"
+]]></DefaultAnnotationText>
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+        </Node>
+        <Node ToolID="336">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Union.Union">
+            <Position x="2346" y="714" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <ByName_ErrorMode>Warning</ByName_ErrorMode>
+              <ByName_OutputMode>All</ByName_OutputMode>
+              <Mode>ByName</Mode>
+              <SetOutputOrder value="False" />
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxUnion" />
+        </Node>
+        <Node ToolID="354">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
+            <Position x="2346" y="366" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <OrderChanged value="False" />
+              <CommaDecimal value="False" />
+              <SelectFields>
+                <SelectField field="batch_id" selected="True" />
+                <SelectField field="*Unknown" selected="False" />
+              </SelectFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
+        </Node>
+        <Node ToolID="355">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
+            <Position x="2358" y="618" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <OrderChanged value="False" />
+              <CommaDecimal value="False" />
+              <SelectFields>
+                <SelectField field="batch_id" selected="True" />
+                <SelectField field="*Unknown" selected="False" />
+              </SelectFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
+        </Node>
       </ChildNodes>
       <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxCtrlContainer" />
     </Node>
     <Node ToolID="307">
       <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
-        <Position x="2044" y="72" width="2000" height="438" />
+        <Position x="2536" y="316" width="2000" height="435" />
       </GuiSettings>
       <Properties>
         <Configuration>
@@ -391,7 +1206,7 @@ batch_id=batch_id
       <ChildNodes>
         <Node ToolID="350">
           <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
-            <Position x="2069" y="124" width="193" height="133" />
+            <Position x="2561" y="365" width="193" height="133" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -412,7 +1227,7 @@ batch_id=batch_id
           <ChildNodes>
             <Node ToolID="291">
               <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
-                <Position x="2178" y="173" />
+                <Position x="2670" y="414" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -456,7 +1271,7 @@ WHERE p.batch_id &gt; 0;</Query>
             </Node>
             <Node ToolID="407">
               <GuiSettings Plugin="AlteryxBasePluginsGui.Union.Union">
-                <Position x="2094" y="173" />
+                <Position x="2586" y="414" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -478,7 +1293,7 @@ WHERE p.batch_id &gt; 0;</Query>
         </Node>
         <Node ToolID="351">
           <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
-            <Position x="2069" y="353" width="193" height="133" />
+            <Position x="2561" y="593" width="193" height="133" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -499,7 +1314,7 @@ WHERE p.batch_id &gt; 0;</Query>
           <ChildNodes>
             <Node ToolID="353">
               <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
-                <Position x="2178" y="402" />
+                <Position x="2670" y="642" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -543,7 +1358,7 @@ WHERE p.batch_id &gt; 0;</Query>
             </Node>
             <Node ToolID="406">
               <GuiSettings Plugin="AlteryxBasePluginsGui.Union.Union">
-                <Position x="2094" y="402" />
+                <Position x="2586" y="642" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -565,7 +1380,7 @@ WHERE p.batch_id &gt; 0;</Query>
         </Node>
         <Node ToolID="372">
           <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
-            <Position x="2993" y="122" width="1026" height="225" />
+            <Position x="3485" y="365" width="1026" height="222" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -586,7 +1401,7 @@ WHERE p.batch_id &gt; 0;</Query>
           <ChildNodes>
             <Node ToolID="370">
               <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
-                <Position x="3186" y="183" />
+                <Position x="3678" y="425" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -628,7 +1443,7 @@ WHERE p.batch_id &gt; 0;</Query>
             </Node>
             <Node ToolID="371">
               <GuiSettings Plugin="AlteryxBasePluginsGui.AppendFields.AppendFields">
-                <Position x="3294" y="171" />
+                <Position x="3786" y="414" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -655,7 +1470,7 @@ WHERE p.batch_id &gt; 0;</Query>
             </Node>
             <Node ToolID="358">
               <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
-                <Position x="3378" y="173" />
+                <Position x="3870" y="414" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -702,7 +1517,7 @@ WHERE p.batch_id &gt; 0;</Query>
             </Node>
             <Node ToolID="381">
               <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
-                <Position x="3018" y="197" />
+                <Position x="3510" y="437" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -719,7 +1534,7 @@ WHERE p.batch_id &gt; 0;</Query>
             </Node>
             <Node ToolID="389">
               <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
-                <Position x="3798" y="174" />
+                <Position x="4290" y="414" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -762,7 +1577,7 @@ WHERE p.batch_id &gt; 0;</Query>
             </Node>
             <Node ToolID="390">
               <GuiSettings Plugin="AlteryxSpatialPluginsGui.Summarize.Summarize">
-                <Position x="3522" y="174" />
+                <Position x="4014" y="414" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -781,7 +1596,7 @@ WHERE p.batch_id &gt; 0;</Query>
             </Node>
             <Node ToolID="391">
               <GuiSettings Plugin="AlteryxBasePluginsGui.AppendFields.AppendFields">
-                <Position x="3618" y="186" />
+                <Position x="4110" y="426" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -806,7 +1621,7 @@ WHERE p.batch_id &gt; 0;</Query>
             </Node>
             <Node ToolID="393">
               <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
-                <Position x="3546" y="246" />
+                <Position x="4038" y="486" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -827,7 +1642,7 @@ WHERE p.batch_id &gt; 0;</Query>
             </Node>
             <Node ToolID="394">
               <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
-                <Position x="3714" y="186" />
+                <Position x="4206" y="426" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -844,7 +1659,7 @@ WHERE p.batch_id &gt; 0;</Query>
             </Node>
             <Node ToolID="398">
               <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
-                <Position x="3102" y="185" />
+                <Position x="3594" y="426" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -865,7 +1680,7 @@ WHERE p.batch_id &gt; 0;</Query>
             </Node>
             <Node ToolID="402">
               <GuiSettings Plugin="AlteryxBasePluginsGui.RunCommand.RunCommand">
-                <Position x="3906" y="174" />
+                <Position x="4398" y="414" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -906,7 +1721,7 @@ WHERE p.batch_id &gt; 0;</Query>
         </Node>
         <Node ToolID="380">
           <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
-            <Position x="2321" y="121" width="505" height="253" />
+            <Position x="2813" y="365" width="505" height="251" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -927,7 +1742,7 @@ WHERE p.batch_id &gt; 0;</Query>
           <ChildNodes>
             <Node ToolID="376">
               <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
-                <Position x="2346" y="243" />
+                <Position x="2898" y="486" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -968,9 +1783,28 @@ WHERE p.batch_id &gt; 0;</Query>
               </Properties>
               <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDynamicInput" />
             </Node>
+            <Node ToolID="427">
+              <GuiSettings Plugin="AlteryxBasePluginsGui.Union.Union">
+                <Position x="2838" y="486" />
+              </GuiSettings>
+              <Properties>
+                <Configuration>
+                  <ByName_ErrorMode>Warning</ByName_ErrorMode>
+                  <ByName_OutputMode>All</ByName_OutputMode>
+                  <Mode>ByName</Mode>
+                  <SetOutputOrder value="False" />
+                </Configuration>
+                <Annotation DisplayMode="0">
+                  <Name />
+                  <DefaultAnnotationText />
+                  <Left value="False" />
+                </Annotation>
+              </Properties>
+              <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxUnion" />
+            </Node>
             <Node ToolID="374">
               <GuiSettings Plugin="AlteryxSpatialPluginsGui.Summarize.Summarize">
-                <Position x="2742" y="172" />
+                <Position x="3234" y="414" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -994,7 +1828,7 @@ WHERE p.batch_id &gt; 0;</Query>
             </Node>
             <Node ToolID="375">
               <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
-                <Position x="2646" y="172" />
+                <Position x="3138" y="414" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -1016,7 +1850,7 @@ END...</DefaultAnnotationText>
             </Node>
             <Node ToolID="377">
               <GuiSettings Plugin="AlteryxBasePluginsGui.Union.Union">
-                <Position x="2550" y="172" />
+                <Position x="3042" y="414" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -1035,7 +1869,7 @@ END...</DefaultAnnotationText>
             </Node>
             <Node ToolID="378">
               <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
-                <Position x="2454" y="245" />
+                <Position x="2946" y="486" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -1060,7 +1894,7 @@ END...</DefaultAnnotationText>
             </Node>
             <Node ToolID="373">
               <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
-                <Position x="2346" y="170" />
+                <Position x="2898" y="414" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -1125,9 +1959,28 @@ GROUP BY p.batch_id;</Query>
               </Properties>
               <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDynamicInput" />
             </Node>
+            <Node ToolID="426">
+              <GuiSettings Plugin="AlteryxBasePluginsGui.Union.Union">
+                <Position x="2838" y="414" />
+              </GuiSettings>
+              <Properties>
+                <Configuration>
+                  <ByName_ErrorMode>Warning</ByName_ErrorMode>
+                  <ByName_OutputMode>All</ByName_OutputMode>
+                  <Mode>ByName</Mode>
+                  <SetOutputOrder value="False" />
+                </Configuration>
+                <Annotation DisplayMode="0">
+                  <Name />
+                  <DefaultAnnotationText />
+                  <Left value="False" />
+                </Annotation>
+              </Properties>
+              <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxUnion" />
+            </Node>
             <Node ToolID="379">
               <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
-                <Position x="2454" y="172" />
+                <Position x="2946" y="414" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -1156,600 +2009,9 @@ GROUP BY p.batch_id;</Query>
       </ChildNodes>
       <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxCtrlContainer" />
     </Node>
-    <Node ToolID="344">
-      <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
-        <Position x="54" y="54" width="187" height="251" />
-      </GuiSettings>
-      <Properties>
-        <Configuration>
-          <Caption>Source Registration 
-and Raw Ingestion</Caption>
-          <Style TextColor="#314c4a" FillColor="#ecf2f2" BorderColor="#314c4a" Transparency="25" Margin="60" />
-          <Disabled value="False" />
-          <SuppressErrorsDesignTime>Error</SuppressErrorsDesignTime>
-          <SuppressErrorsRunTime>Error</SuppressErrorsRunTime>
-          <Folded value="False" />
-        </Configuration>
-        <Annotation DisplayMode="0">
-          <Name />
-          <AnnotationText>Source Registration 
-and Raw Ingestion</AnnotationText>
-          <DefaultAnnotationText />
-          <Left value="False" />
-        </Annotation>
-      </Properties>
-      <ChildNodes>
-        <Node ToolID="364">
-          <GuiSettings>
-            <Position x="114" y="154" />
-          </GuiSettings>
-          <Properties>
-            <Configuration />
-            <Annotation DisplayMode="0">
-              <Name>ingest_source_files</Name>
-              <AnnotationText>Source file ingestion</AnnotationText>
-              <DefaultAnnotationText />
-              <Left value="False" />
-            </Annotation>
-          </Properties>
-          <EngineSettings Macro="ingest_source_files.yxmc" />
-        </Node>
-      </ChildNodes>
-      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxCtrlContainer" />
-    </Node>
-    <Node ToolID="345">
-      <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
-        <Position x="1122" y="77" width="720" height="517" />
-      </GuiSettings>
-      <Properties>
-        <Configuration>
-          <Caption>Batch Reconciliation</Caption>
-          <Style TextColor="#314c4a" FillColor="#ecf2f2" BorderColor="#314c4a" Transparency="25" Margin="25" />
-          <Disabled value="False" />
-          <SuppressErrorsDesignTime>Error</SuppressErrorsDesignTime>
-          <SuppressErrorsRunTime>Error</SuppressErrorsRunTime>
-          <Folded value="False" />
-        </Configuration>
-        <Annotation DisplayMode="0">
-          <Name />
-          <AnnotationText>Batch Reconciliation</AnnotationText>
-          <DefaultAnnotationText />
-          <Left value="False" />
-        </Annotation>
-      </Properties>
-      <ChildNodes>
-        <Node ToolID="202">
-          <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
-            <Position x="1627" y="226" />
-          </GuiSettings>
-          <Properties>
-            <Configuration>
-              <InputConfiguration>
-                <Configuration>
-                  <Passwords />
-                  <File />
-                  <FormatSpecificOptions UseDcm="true" RecordLimit="" Format="23">
-                    <ReadCentroids>False</ReadCentroids>
-                    <Query>SELECT public.fail_batch(
-    p.batch_id, 'reconciliation', 'Failed at reconciliation'
-) AS failed_batch_id
-FROM (VALUES (CAST(-999999999 AS bigint))) AS p(batch_id)
-WHERE p.batch_id &gt; 0;</Query>
-                    <TableStyle>Quoted</TableStyle>
-                    <Table />
-                    <SessionReadOnly>True</SessionReadOnly>
-                    <ReadUncommitted>False</ReadUncommitted>
-                    <Connection DcmType="ConnectionId" DcmTitle="etl_test1 — postgres" DcmSchemaId="database-odbc-dsn-postgresql">aa12eb01-3fa1-421e-af55-2aa233a65e6a</Connection>
-                    <PostSQL />
-                    <NoProgress>True</NoProgress>
-                    <PreSQLOnConfig>True</PreSQLOnConfig>
-                    <PreSQL />
-                  </FormatSpecificOptions>
-                </Configuration>
-              </InputConfiguration>
-              <Mode>ModifySQL</Mode>
-              <Modifications>
-                <Modify Action="ReplaceString" Annotation="-999999999">
-                  <Field>batch_id</Field>
-                  <ReplaceText>-999999999</ReplaceText>
-                </Modify>
-              </Modifications>
-              <ErrorBehaviour>Error</ErrorBehaviour>
-            </Configuration>
-            <Annotation DisplayMode="0">
-              <Name />
-              <AnnotationText>Fail Batch</AnnotationText>
-              <DefaultAnnotationText />
-              <Left value="False" />
-            </Annotation>
-          </Properties>
-          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDynamicInput" />
-        </Node>
-        <Node ToolID="277">
-          <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
-            <Position x="1519" y="128" />
-          </GuiSettings>
-          <Properties>
-            <Configuration>
-              <InputConfiguration>
-                <Configuration>
-                  <Passwords />
-                  <File />
-                  <FormatSpecificOptions UseDcm="true" Format="23" RecordLimit="">
-                    <ReadCentroids>False</ReadCentroids>
-                    <Query>SELECT public.update_batch_statistics(
-    p.batch_id, 33333, 22222, 44444, 55555
-) AS batch_id
-FROM (VALUES (-999999999)) AS p(batch_id)
-WHERE p.batch_id &gt; 0;</Query>
-                    <TableStyle>Quoted</TableStyle>
-                    <PostSQL />
-                    <CacheData>False</CacheData>
-                    <Table />
-                    <SessionReadOnly>True</SessionReadOnly>
-                    <ReadUncommitted>False</ReadUncommitted>
-                    <Connection DcmType="ConnectionId" DcmTitle="etl_test1 — postgres" DcmSchemaId="database-odbc-dsn-postgresql">aa12eb01-3fa1-421e-af55-2aa233a65e6a</Connection>
-                    <NoProgress>True</NoProgress>
-                    <PreSQLOnConfig>True</PreSQLOnConfig>
-                    <PreSQL />
-                  </FormatSpecificOptions>
-                </Configuration>
-              </InputConfiguration>
-              <Mode>ModifySQL</Mode>
-              <Modifications>
-                <Modify Action="ReplaceString" Annotation="-999999999">
-                  <Field>batch_id</Field>
-                  <ReplaceText>-999999999</ReplaceText>
-                </Modify>
-                <Modify Action="ReplaceString" Annotation="22222">
-                  <Field>clean_row_count</Field>
-                  <ReplaceText>22222</ReplaceText>
-                </Modify>
-                <Modify Action="ReplaceString" Annotation="33333">
-                  <Field>raw_row_count</Field>
-                  <ReplaceText>33333</ReplaceText>
-                </Modify>
-                <Modify Action="ReplaceString" Annotation="44444">
-                  <Field>rejected_row_count</Field>
-                  <ReplaceText>44444</ReplaceText>
-                </Modify>
-                <Modify Action="ReplaceString" Annotation="55555">
-                  <Field>previously_loaded_row_count</Field>
-                  <ReplaceText>55555</ReplaceText>
-                </Modify>
-              </Modifications>
-              <ErrorBehaviour>Error</ErrorBehaviour>
-            </Configuration>
-            <Annotation DisplayMode="0">
-              <Name>Update Batch statistics</Name>
-              <AnnotationText>Update Batch statistics</AnnotationText>
-              <DefaultAnnotationText />
-              <Left value="False" />
-            </Annotation>
-          </Properties>
-          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDynamicInput" />
-        </Node>
-        <Node ToolID="276">
-          <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
-            <Position x="1519" y="226" />
-          </GuiSettings>
-          <Properties>
-            <Configuration>
-              <InputConfiguration>
-                <Configuration>
-                  <Passwords />
-                  <File />
-                  <FormatSpecificOptions UseDcm="true" RecordLimit="" Format="23">
-                    <ReadCentroids>False</ReadCentroids>
-                    <Query>SELECT public.update_batch_statistics(
-    p.batch_id, 33333, 22222, 44444
-) AS batch_id
-FROM (VALUES (CAST(-999999999 AS bigint))) AS p(batch_id)
-WHERE p.batch_id &gt; 0;</Query>
-                    <TableStyle>Quoted</TableStyle>
-                    <Table />
-                    <SessionReadOnly>True</SessionReadOnly>
-                    <ReadUncommitted>False</ReadUncommitted>
-                    <Connection DcmType="ConnectionId" DcmTitle="etl_test1 — postgres" DcmSchemaId="database-odbc-dsn-postgresql">aa12eb01-3fa1-421e-af55-2aa233a65e6a</Connection>
-                    <PostSQL />
-                    <NoProgress>True</NoProgress>
-                    <PreSQLOnConfig>True</PreSQLOnConfig>
-                    <PreSQL />
-                  </FormatSpecificOptions>
-                </Configuration>
-              </InputConfiguration>
-              <Mode>ModifySQL</Mode>
-              <Modifications>
-                <Modify Action="ReplaceString" Annotation="-999999999">
-                  <Field>batch_id</Field>
-                  <ReplaceText>-999999999</ReplaceText>
-                </Modify>
-                <Modify Action="ReplaceString" Annotation="22222">
-                  <Field>clean_row_count</Field>
-                  <ReplaceText>22222</ReplaceText>
-                </Modify>
-                <Modify Action="ReplaceString" Annotation="33333">
-                  <Field>raw_row_count</Field>
-                  <ReplaceText>33333</ReplaceText>
-                </Modify>
-                <Modify Action="ReplaceString" Annotation="44444">
-                  <Field>rejected_row_count</Field>
-                  <ReplaceText>44444</ReplaceText>
-                </Modify>
-              </Modifications>
-              <ErrorBehaviour>Error</ErrorBehaviour>
-            </Configuration>
-            <Annotation DisplayMode="0">
-              <Name />
-              <AnnotationText>Update Batch statistics</AnnotationText>
-              <DefaultAnnotationText />
-              <Left value="False" />
-            </Annotation>
-          </Properties>
-          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDynamicInput" />
-        </Node>
-        <Node ToolID="200">
-          <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
-            <Position x="1267" y="140" />
-          </GuiSettings>
-          <Properties>
-            <Configuration>
-              <Mode>Simple</Mode>
-              <Simple>
-                <Operator>=</Operator>
-                <Field>reconciliation</Field>
-                <Operands>
-                  <IgnoreTimeInDateTime>True</IgnoreTimeInDateTime>
-                  <DateType>fixed</DateType>
-                  <PeriodDate>2026-09-08 20:16:13</PeriodDate>
-                  <PeriodType>
-                  </PeriodType>
-                  <PeriodCount>0</PeriodCount>
-                  <Operand>OK</Operand>
-                  <StartDate>2026-09-08 20:16:13</StartDate>
-                  <EndDate>2026-09-08 20:16:13</EndDate>
-                </Operands>
-              </Simple>
-            </Configuration>
-            <Annotation DisplayMode="0">
-              <Name />
-              <AnnotationText>Reconciliation is OK?</AnnotationText>
-              <DefaultAnnotationText>[reconciliation] = "OK"</DefaultAnnotationText>
-              <Left value="False" />
-            </Annotation>
-          </Properties>
-          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFilter" />
-        </Node>
-        <Node ToolID="199">
-          <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
-            <Position x="1147" y="141" />
-          </GuiSettings>
-          <Properties>
-            <Configuration>
-              <FormulaFields>
-                <FormulaField expression="IF IsNull([raw_row_count]) THEN 0 ELSE [raw_row_count] ENDIF" field="raw_row_count" size="8" type="Int64" enabled="true" />
-                <FormulaField expression="IF IsNull([clean_row_count]) THEN 0 ELSE [clean_row_count] ENDIF" field="clean_row_count" size="8" type="Int64" enabled="true" />
-                <FormulaField expression="IF IsNull([rejected_row_count]) THEN 0 ELSE [rejected_row_count] ENDIF" field="rejected_row_count" size="8" type="Int64" enabled="true" />
-                <FormulaField expression="IF [raw_row_count] =&#xA;   [clean_row_count] + [rejected_row_count] + [previously_loaded_row_count]&#xA;THEN &quot;OK&quot;&#xA;ELSE &quot;NOK&quot;&#xA;ENDIF" field="reconciliation" size="1073741823" type="V_WString" enabled="true" />
-              </FormulaFields>
-            </Configuration>
-            <Annotation DisplayMode="0">
-              <Name />
-              <AnnotationText>Counting Reconciliation</AnnotationText>
-              <DefaultAnnotationText>raw_row_count = IF IsNull([raw_row_count]) THEN 0 ELSE [raw_row_count] ENDIF
-cle...</DefaultAnnotationText>
-              <Left value="False" />
-            </Annotation>
-          </Properties>
-          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
-        </Node>
-        <Node ToolID="309">
-          <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
-            <Position x="1399" y="394" />
-          </GuiSettings>
-          <Properties>
-            <Configuration>
-              <Expression>!IsNull([batch_id]) AND [unaccounted_item_count] = 0</Expression>
-              <Mode>Custom</Mode>
-            </Configuration>
-            <Annotation DisplayMode="0">
-              <Name />
-              <AnnotationText>Reconciliation is OK?</AnnotationText>
-              <DefaultAnnotationText>!IsNull([batch_id]) AND [unaccounted_item_count] = 0</DefaultAnnotationText>
-              <Left value="False" />
-            </Annotation>
-          </Properties>
-          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFilter" />
-        </Node>
-        <Node ToolID="308">
-          <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
-            <Position x="1279" y="394" />
-          </GuiSettings>
-          <Properties>
-            <Configuration>
-              <FormulaFields>
-                <FormulaField expression="[raw_item_count] - [clean_item_count] - [rejected_row_count]" field="unaccounted_item_count" size="8" type="Int64" enabled="true" />
-              </FormulaFields>
-            </Configuration>
-            <Annotation DisplayMode="0">
-              <Name />
-              <AnnotationText>Counting Reconciliation</AnnotationText>
-              <DefaultAnnotationText>unaccounted_item_count = [raw_item_count] - [clean_item_count] - [rejected_row_c...</DefaultAnnotationText>
-              <Left value="False" />
-            </Annotation>
-          </Properties>
-          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
-        </Node>
-        <Node ToolID="322">
-          <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
-            <Position x="1531" y="382" />
-          </GuiSettings>
-          <Properties>
-            <Configuration>
-              <InputConfiguration>
-                <Configuration>
-                  <Passwords />
-                  <File />
-                  <FormatSpecificOptions UseDcm="true" RecordLimit="" Format="23">
-                    <ReadCentroids>False</ReadCentroids>
-                    <Query>SELECT public.update_batch_statistics(
-    p.batch_id, 33333, 22222, 44444
-) AS batch_id
-FROM (VALUES (CAST(-999999999 AS bigint))) AS p(batch_id)
-WHERE p.batch_id &gt; 0;</Query>
-                    <TableStyle>Quoted</TableStyle>
-                    <Table />
-                    <SessionReadOnly>True</SessionReadOnly>
-                    <ReadUncommitted>False</ReadUncommitted>
-                    <Connection DcmType="ConnectionId" DcmTitle="etl_test1 — postgres" DcmSchemaId="database-odbc-dsn-postgresql">aa12eb01-3fa1-421e-af55-2aa233a65e6a</Connection>
-                    <PostSQL />
-                    <NoProgress>True</NoProgress>
-                    <PreSQLOnConfig>True</PreSQLOnConfig>
-                    <PreSQL />
-                  </FormatSpecificOptions>
-                </Configuration>
-              </InputConfiguration>
-              <Mode>ModifySQL</Mode>
-              <Modifications>
-                <Modify Action="ReplaceString" Annotation="-999999999">
-                  <Field>batch_id</Field>
-                  <ReplaceText>-999999999</ReplaceText>
-                </Modify>
-                <Modify Action="ReplaceString" Annotation="22222">
-                  <Field>clean_item_count</Field>
-                  <ReplaceText>22222</ReplaceText>
-                </Modify>
-                <Modify Action="ReplaceString" Annotation="33333">
-                  <Field>raw_item_count</Field>
-                  <ReplaceText>33333</ReplaceText>
-                </Modify>
-                <Modify Action="ReplaceString" Annotation="44444">
-                  <Field>rejected_row_count</Field>
-                  <ReplaceText>44444</ReplaceText>
-                </Modify>
-              </Modifications>
-              <ErrorBehaviour>Error</ErrorBehaviour>
-            </Configuration>
-            <Annotation DisplayMode="0">
-              <Name />
-              <AnnotationText>Update Batch statistics</AnnotationText>
-              <DefaultAnnotationText />
-              <Left value="False" />
-            </Annotation>
-          </Properties>
-          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDynamicInput" />
-        </Node>
-        <Node ToolID="326">
-          <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
-            <Position x="1531" y="478" />
-          </GuiSettings>
-          <Properties>
-            <Configuration>
-              <InputConfiguration>
-                <Configuration>
-                  <Passwords />
-                  <File />
-                  <FormatSpecificOptions UseDcm="true" RecordLimit="" Format="23">
-                    <ReadCentroids>False</ReadCentroids>
-                    <Query>SELECT public.update_batch_statistics(
-    p.batch_id, 33333, 22222, 44444
-) AS batch_id
-FROM (VALUES (CAST(-999999999 AS bigint))) AS p(batch_id)
-WHERE p.batch_id &gt; 0;</Query>
-                    <TableStyle>Quoted</TableStyle>
-                    <Table />
-                    <SessionReadOnly>True</SessionReadOnly>
-                    <ReadUncommitted>False</ReadUncommitted>
-                    <Connection DcmType="ConnectionId" DcmTitle="etl_test1 — postgres" DcmSchemaId="database-odbc-dsn-postgresql">aa12eb01-3fa1-421e-af55-2aa233a65e6a</Connection>
-                    <PostSQL />
-                    <NoProgress>True</NoProgress>
-                    <PreSQLOnConfig>True</PreSQLOnConfig>
-                    <PreSQL />
-                  </FormatSpecificOptions>
-                </Configuration>
-              </InputConfiguration>
-              <Mode>ModifySQL</Mode>
-              <Modifications>
-                <Modify Action="ReplaceString" Annotation="-999999999">
-                  <Field>batch_id</Field>
-                  <ReplaceText>-999999999</ReplaceText>
-                </Modify>
-                <Modify Action="ReplaceString" Annotation="22222">
-                  <Field>clean_item_count</Field>
-                  <ReplaceText>22222</ReplaceText>
-                </Modify>
-                <Modify Action="ReplaceString" Annotation="33333">
-                  <Field>raw_item_count</Field>
-                  <ReplaceText>33333</ReplaceText>
-                </Modify>
-                <Modify Action="ReplaceString" Annotation="44444">
-                  <Field>rejected_row_count</Field>
-                  <ReplaceText>44444</ReplaceText>
-                </Modify>
-              </Modifications>
-              <ErrorBehaviour>Error</ErrorBehaviour>
-            </Configuration>
-            <Annotation DisplayMode="0">
-              <Name />
-              <AnnotationText>Update Batch statistics</AnnotationText>
-              <DefaultAnnotationText />
-              <Left value="False" />
-            </Annotation>
-          </Properties>
-          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDynamicInput" />
-        </Node>
-        <Node ToolID="325">
-          <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
-            <Position x="1627" y="478" />
-          </GuiSettings>
-          <Properties>
-            <Configuration>
-              <InputConfiguration>
-                <Configuration>
-                  <Passwords />
-                  <File />
-                  <FormatSpecificOptions UseDcm="true" RecordLimit="" Format="23">
-                    <ReadCentroids>False</ReadCentroids>
-                    <Query>SELECT public.fail_batch(
-    p.batch_id, 'reconciliation', 'Failed at reconciliation'
-) AS failed_batch_id
-FROM (VALUES (CAST(-999999999 AS bigint))) AS p(batch_id)
-WHERE p.batch_id &gt; 0;</Query>
-                    <TableStyle>Quoted</TableStyle>
-                    <Table />
-                    <SessionReadOnly>True</SessionReadOnly>
-                    <ReadUncommitted>False</ReadUncommitted>
-                    <Connection DcmType="ConnectionId" DcmTitle="etl_test1 — postgres" DcmSchemaId="database-odbc-dsn-postgresql">aa12eb01-3fa1-421e-af55-2aa233a65e6a</Connection>
-                    <PostSQL />
-                    <NoProgress>True</NoProgress>
-                    <PreSQLOnConfig>True</PreSQLOnConfig>
-                    <PreSQL />
-                  </FormatSpecificOptions>
-                </Configuration>
-              </InputConfiguration>
-              <Mode>ModifySQL</Mode>
-              <Modifications>
-                <Modify Action="ReplaceString" Annotation="-999999999">
-                  <Field>batch_id</Field>
-                  <ReplaceText>-999999999</ReplaceText>
-                </Modify>
-              </Modifications>
-              <ErrorBehaviour>Error</ErrorBehaviour>
-            </Configuration>
-            <Annotation DisplayMode="0">
-              <Name />
-              <AnnotationText>Fail Batch</AnnotationText>
-              <DefaultAnnotationText />
-              <Left value="False" />
-            </Annotation>
-          </Properties>
-          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDynamicInput" />
-        </Node>
-        <Node ToolID="347">
-          <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
-            <Position x="1627" y="130" />
-          </GuiSettings>
-          <Properties>
-            <Configuration>
-              <FormulaFields>
-                <FormulaField expression="&quot;Moodle logs&quot;" field="source_type" size="1073741823" type="V_WString" enabled="true" />
-              </FormulaFields>
-            </Configuration>
-            <Annotation DisplayMode="0">
-              <Name />
-              <DefaultAnnotationText><![CDATA[source_type = "Moodle logs"
-]]></DefaultAnnotationText>
-              <Left value="False" />
-            </Annotation>
-          </Properties>
-          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
-        </Node>
-        <Node ToolID="348">
-          <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
-            <Position x="1627" y="382" />
-          </GuiSettings>
-          <Properties>
-            <Configuration>
-              <FormulaFields>
-                <FormulaField expression="&quot;Supplementary&quot;" field="source_type" size="1073741823" type="V_WString" enabled="true" />
-              </FormulaFields>
-            </Configuration>
-            <Annotation DisplayMode="0">
-              <Name />
-              <DefaultAnnotationText><![CDATA[source_type = "Supplementary"
-]]></DefaultAnnotationText>
-              <Left value="False" />
-            </Annotation>
-          </Properties>
-          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
-        </Node>
-        <Node ToolID="336">
-          <GuiSettings Plugin="AlteryxBasePluginsGui.Union.Union">
-            <Position x="1747" y="478" />
-          </GuiSettings>
-          <Properties>
-            <Configuration>
-              <ByName_ErrorMode>Warning</ByName_ErrorMode>
-              <ByName_OutputMode>All</ByName_OutputMode>
-              <Mode>ByName</Mode>
-              <SetOutputOrder value="False" />
-            </Configuration>
-            <Annotation DisplayMode="0">
-              <Name />
-              <DefaultAnnotationText />
-              <Left value="False" />
-            </Annotation>
-          </Properties>
-          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxUnion" />
-        </Node>
-        <Node ToolID="354">
-          <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
-            <Position x="1746" y="126" />
-          </GuiSettings>
-          <Properties>
-            <Configuration>
-              <OrderChanged value="False" />
-              <CommaDecimal value="False" />
-              <SelectFields>
-                <SelectField field="batch_id" selected="True" />
-                <SelectField field="*Unknown" selected="False" />
-              </SelectFields>
-            </Configuration>
-            <Annotation DisplayMode="0">
-              <Name />
-              <DefaultAnnotationText />
-              <Left value="False" />
-            </Annotation>
-          </Properties>
-          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
-        </Node>
-        <Node ToolID="355">
-          <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
-            <Position x="1758" y="378" />
-          </GuiSettings>
-          <Properties>
-            <Configuration>
-              <OrderChanged value="False" />
-              <CommaDecimal value="False" />
-              <SelectFields>
-                <SelectField field="batch_id" selected="True" />
-                <SelectField field="*Unknown" selected="False" />
-              </SelectFields>
-            </Configuration>
-            <Annotation DisplayMode="0">
-              <Name />
-              <DefaultAnnotationText />
-              <Left value="False" />
-            </Annotation>
-          </Properties>
-          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
-        </Node>
-      </ChildNodes>
-      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxCtrlContainer" />
-    </Node>
     <Node ToolID="346">
       <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
-        <Position x="2441" y="593" width="709" height="285" />
+        <Position x="3833" y="857" width="709" height="285" />
       </GuiSettings>
       <Properties>
         <Configuration>
@@ -1770,7 +2032,7 @@ WHERE p.batch_id &gt; 0;</Query>
       <ChildNodes>
         <Node ToolID="232">
           <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
-            <Position x="2466" y="761" />
+            <Position x="3858" y="1026" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -1790,7 +2052,7 @@ WHERE p.batch_id &gt; 0;</Query>
         </Node>
         <Node ToolID="228">
           <GuiSettings Plugin="PortfolioPluginsGui.Email.Email">
-            <Position x="3066" y="702" />
+            <Position x="4458" y="966" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -1823,7 +2085,7 @@ WHERE p.batch_id &gt; 0;</Query>
         </Node>
         <Node ToolID="229">
           <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
-            <Position x="2466" y="642" />
+            <Position x="3858" y="906" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -1843,7 +2105,7 @@ WHERE p.batch_id &gt; 0;</Query>
         </Node>
         <Node ToolID="338">
           <GuiSettings Plugin="AlteryxBasePluginsGui.Union.Union">
-            <Position x="2682" y="702" />
+            <Position x="4074" y="966" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -1862,7 +2124,7 @@ WHERE p.batch_id &gt; 0;</Query>
         </Node>
         <Node ToolID="337">
           <GuiSettings Plugin="AlteryxSpatialPluginsGui.Summarize.Summarize">
-            <Position x="2874" y="702" />
+            <Position x="4266" y="966" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -1884,7 +2146,7 @@ WHERE p.batch_id &gt; 0;</Query>
         </Node>
         <Node ToolID="360">
           <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
-            <Position x="2550" y="762" />
+            <Position x="3942" y="1026" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -1907,7 +2169,7 @@ WHERE p.batch_id &gt; 0;</Query>
         </Node>
         <Node ToolID="361">
           <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
-            <Position x="2550" y="642" />
+            <Position x="3942" y="906" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -1930,7 +2192,7 @@ WHERE p.batch_id &gt; 0;</Query>
         </Node>
         <Node ToolID="386">
           <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
-            <Position x="2970" y="702" />
+            <Position x="4362" y="966" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -1953,7 +2215,7 @@ run_started_at = DateTimeStart()...</DefaultAnnotationText>
         </Node>
         <Node ToolID="388">
           <GuiSettings Plugin="AlteryxBasePluginsGui.Sort.Sort">
-            <Position x="2778" y="702" />
+            <Position x="4170" y="966" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -1972,185 +2234,60 @@ run_started_at = DateTimeStart()...</DefaultAnnotationText>
       </ChildNodes>
       <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxCtrlContainer" />
     </Node>
-    <Node ToolID="403">
-      <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
-        <Position x="389" y="1013" width="517" height="258" />
-      </GuiSettings>
-      <Properties>
-        <Configuration>
-          <Caption>Checking for partly processed batches</Caption>
-          <Style TextColor="#314c4a" FillColor="#ecf2f2" BorderColor="#314c4a" Transparency="25" Margin="25" />
-          <Disabled value="False" />
-          <SuppressErrorsDesignTime>Error</SuppressErrorsDesignTime>
-          <SuppressErrorsRunTime>Error</SuppressErrorsRunTime>
-          <Folded value="False" />
-        </Configuration>
-        <Annotation DisplayMode="0">
-          <Name />
-          <AnnotationText>Checking for partly processed batches</AnnotationText>
-          <DefaultAnnotationText />
-          <Left value="False" />
-        </Annotation>
-      </Properties>
-      <ChildNodes>
-        <Node ToolID="404">
-          <GuiSettings Plugin="AlteryxBasePluginsGui.DbFileInput.DbFileInput">
-            <Position x="414" y="1110" />
-          </GuiSettings>
-          <Properties>
-            <Configuration>
-              <Passwords />
-              <File />
-              <FormatSpecificOptions UseDcm="true" Format="23" RecordLimit="">
-                <ReadCentroids>False</ReadCentroids>
-                <Query>select "b"."batch_id",
-	"b"."current_step",
-	"bsrc"."batch_id" as "log_bid",
-	"bspp"."batch_id" as "supp_bid" 
-from "batches" "b" 
-	left join "batch_source_files" "bsrc" on "bsrc"."batch_id" = "b"."batch_id" 
-	left join "batch_supplementary_files" "bspp" on "bspp"."batch_id" = "b"."batch_id" 
-where "b"."status" = 'processing'</Query>
-                <TableStyle>Quoted</TableStyle>
-                <PostSQL />
-                <CacheData>False</CacheData>
-                <Table />
-                <SessionReadOnly>True</SessionReadOnly>
-                <ReadUncommitted>False</ReadUncommitted>
-                <Connection DcmType="ConnectionId" DcmTitle="etl_test1 — postgres" DcmSchemaId="database-odbc-dsn-postgresql">aa12eb01-3fa1-421e-af55-2aa233a65e6a</Connection>
-                <NoProgress>True</NoProgress>
-                <PreSQLOnConfig>True</PreSQLOnConfig>
-                <PreSQL />
-              </FormatSpecificOptions>
-            </Configuration>
-            <Annotation DisplayMode="0">
-              <Name />
-              <DefaultAnnotationText>dcm:etl_test1 — postgres
-Query=select "b"."batch_id",
-	"b"...</DefaultAnnotationText>
-              <Left value="False" />
-            </Annotation>
-            <MetaInfo connection="Output">
-              <RecordInfo>
-                <Field name="batch_id" source="File: select &quot;b&quot;.&quot;batch_id&quot;,&#xA;	&quot;b&quot;.&quot;current_step&quot;,&#xA;	&quot;bsrc&quot;.&quot;batch_id&quot; as &quot;log_bid&quot;,&#xA;	&quot;bspp&quot;.&quot;batch_id&quot; as &quot;supp_bid&quot; &#xA;from &quot;batches&quot; &quot;b&quot; &#xA;	left join &quot;batch_source_files&quot; &quot;bsrc&quot; on &quot;bsrc&quot;.&quot;batch_id&quot; = &quot;b&quot;.&quot;batch_id&quot; &#xA;	left join &quot;batch_supplementary_files&quot; &quot;b..." type="Int64" />
-                <Field name="current_step" size="8190" source="File: select &quot;b&quot;.&quot;batch_id&quot;,&#xA;	&quot;b&quot;.&quot;current_step&quot;,&#xA;	&quot;bsrc&quot;.&quot;batch_id&quot; as &quot;log_bid&quot;,&#xA;	&quot;bspp&quot;.&quot;batch_id&quot; as &quot;supp_bid&quot; &#xA;from &quot;batches&quot; &quot;b&quot; &#xA;	left join &quot;batch_source_files&quot; &quot;bsrc&quot; on &quot;bsrc&quot;.&quot;batch_id&quot; = &quot;b&quot;.&quot;batch_id&quot; &#xA;	left join &quot;batch_supplementary_files&quot; &quot;b..." type="V_WString" />
-                <Field name="log_bid" source="File: select &quot;b&quot;.&quot;batch_id&quot;,&#xA;	&quot;b&quot;.&quot;current_step&quot;,&#xA;	&quot;bsrc&quot;.&quot;batch_id&quot; as &quot;log_bid&quot;,&#xA;	&quot;bspp&quot;.&quot;batch_id&quot; as &quot;supp_bid&quot; &#xA;from &quot;batches&quot; &quot;b&quot; &#xA;	left join &quot;batch_source_files&quot; &quot;bsrc&quot; on &quot;bsrc&quot;.&quot;batch_id&quot; = &quot;b&quot;.&quot;batch_id&quot; &#xA;	left join &quot;batch_supplementary_files&quot; &quot;b..." type="Int64" />
-                <Field name="supp_bid" source="File: select &quot;b&quot;.&quot;batch_id&quot;,&#xA;	&quot;b&quot;.&quot;current_step&quot;,&#xA;	&quot;bsrc&quot;.&quot;batch_id&quot; as &quot;log_bid&quot;,&#xA;	&quot;bspp&quot;.&quot;batch_id&quot; as &quot;supp_bid&quot; &#xA;from &quot;batches&quot; &quot;b&quot; &#xA;	left join &quot;batch_source_files&quot; &quot;bsrc&quot; on &quot;bsrc&quot;.&quot;batch_id&quot; = &quot;b&quot;.&quot;batch_id&quot; &#xA;	left join &quot;batch_supplementary_files&quot; &quot;b..." type="Int64" />
-              </RecordInfo>
-            </MetaInfo>
-          </Properties>
-          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDbFileInput" />
-        </Node>
-        <Node ToolID="405">
-          <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
-            <Position x="618" y="1110" />
-          </GuiSettings>
-          <Properties>
-            <Configuration>
-              <Mode>Simple</Mode>
-              <Simple>
-                <Operator>=</Operator>
-                <Field>current_step</Field>
-                <Operands>
-                  <IgnoreTimeInDateTime>True</IgnoreTimeInDateTime>
-                  <DateType>fixed</DateType>
-                  <PeriodDate>2026-11-23 00:12:13</PeriodDate>
-                  <PeriodType>
-                  </PeriodType>
-                  <PeriodCount>0</PeriodCount>
-                  <Operand>warehouse_loaded</Operand>
-                  <StartDate>2026-11-23 00:12:13</StartDate>
-                  <EndDate>2026-11-23 00:12:13</EndDate>
-                </Operands>
-              </Simple>
-            </Configuration>
-            <Annotation DisplayMode="0">
-              <Name />
-              <DefaultAnnotationText>[current_step] = "warehouse_loaded"</DefaultAnnotationText>
-              <Left value="False" />
-            </Annotation>
-          </Properties>
-          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFilter" />
-        </Node>
-        <Node ToolID="408">
-          <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
-            <Position x="726" y="1098" />
-          </GuiSettings>
-          <Properties>
-            <Configuration>
-              <Mode>Simple</Mode>
-              <Simple>
-                <Operator>IsNotNull</Operator>
-                <Field>log_bid</Field>
-                <Operands>
-                  <IgnoreTimeInDateTime>True</IgnoreTimeInDateTime>
-                  <DateType>fixed</DateType>
-                  <PeriodDate>2026-11-23 00:22:08</PeriodDate>
-                  <PeriodType>
-                  </PeriodType>
-                  <PeriodCount>0</PeriodCount>
-                  <Operand>
-                  </Operand>
-                  <StartDate>2026-11-23 00:22:08</StartDate>
-                  <EndDate>2026-11-23 00:22:08</EndDate>
-                </Operands>
-              </Simple>
-            </Configuration>
-            <Annotation DisplayMode="0">
-              <Name />
-              <DefaultAnnotationText>!IsNull([log_bid])</DefaultAnnotationText>
-              <Left value="False" />
-            </Annotation>
-          </Properties>
-          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFilter" />
-        </Node>
-        <Node ToolID="409">
-          <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
-            <Position x="822" y="1110" />
-          </GuiSettings>
-          <Properties>
-            <Configuration>
-              <OrderChanged value="False" />
-              <CommaDecimal value="False" />
-              <SelectFields>
-                <SelectField field="batch_id" selected="True" />
-                <SelectField field="*Unknown" selected="False" />
-              </SelectFields>
-            </Configuration>
-            <Annotation DisplayMode="0">
-              <Name />
-              <DefaultAnnotationText />
-              <Left value="False" />
-            </Annotation>
-          </Properties>
-          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
-        </Node>
-        <Node ToolID="410">
-          <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
-            <Position x="822" y="1062" />
-          </GuiSettings>
-          <Properties>
-            <Configuration>
-              <OrderChanged value="False" />
-              <CommaDecimal value="False" />
-              <SelectFields>
-                <SelectField field="batch_id" selected="True" />
-                <SelectField field="*Unknown" selected="False" />
-              </SelectFields>
-            </Configuration>
-            <Annotation DisplayMode="0">
-              <Name />
-              <DefaultAnnotationText />
-              <Left value="False" />
-            </Annotation>
-          </Properties>
-          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
-        </Node>
-      </ChildNodes>
-      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxCtrlContainer" />
-    </Node>
   </Nodes>
   <Connections>
+    <Connection>
+      <Origin ToolID="436" Connection="Log" />
+      <Destination ToolID="344" Connection="Control" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="430" Connection="Output" />
+      <Destination ToolID="433" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="431" Connection="True" />
+      <Destination ToolID="435" Connection="Input" />
+    </Connection>
+    <Connection name="#2" Wireless="True">
+      <Origin ToolID="432" Connection="True" />
+      <Destination ToolID="407" Connection="Input" />
+    </Connection>
+    <Connection name="#1">
+      <Origin ToolID="354" Connection="Output" />
+      <Destination ToolID="407" Connection="Input" />
+    </Connection>
+    <Connection name="#2" Wireless="True">
+      <Origin ToolID="432" Connection="False" />
+      <Destination ToolID="406" Connection="Input" />
+    </Connection>
+    <Connection name="#1">
+      <Origin ToolID="355" Connection="Output" />
+      <Destination ToolID="406" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="433" Connection="False" />
+      <Destination ToolID="431" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="433" Connection="True" />
+      <Destination ToolID="434" Connection="Input" />
+    </Connection>
+    <Connection name="#2" Wireless="True">
+      <Origin ToolID="434" Connection="Output" />
+      <Destination ToolID="437" Connection="Input" />
+    </Connection>
+    <Connection name="#1">
+      <Origin ToolID="364" Connection="loaded raw batches" />
+      <Destination ToolID="437" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="435" Connection="Output" />
+      <Destination ToolID="432" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="344" Connection="Log" />
+      <Destination ToolID="343" Connection="Control" />
+    </Connection>
     <Connection>
       <Origin ToolID="343" Connection="Log" />
       <Destination ToolID="345" Connection="Control" />
@@ -2235,124 +2372,8 @@ Query=select "b"."batch_id",
       <Origin ToolID="422" Connection="Clean rows" />
       <Destination ToolID="199" Connection="Input" />
     </Connection>
-    <Connection Wireless="True">
-      <Origin ToolID="307" Connection="Log" />
-      <Destination ToolID="346" Connection="Control" />
-    </Connection>
-    <Connection Wireless="True">
-      <Origin ToolID="350" Connection="Log" />
-      <Destination ToolID="351" Connection="Control" />
-    </Connection>
     <Connection>
-      <Origin ToolID="291" Connection="Output" />
-      <Destination ToolID="373" Connection="Input" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="407" Connection="Output" />
-      <Destination ToolID="291" Connection="Input" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="351" Connection="Log" />
-      <Destination ToolID="380" Connection="Control" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="353" Connection="Output" />
-      <Destination ToolID="376" Connection="Input" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="406" Connection="Output" />
-      <Destination ToolID="353" Connection="Input" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="370" Connection="Output" />
-      <Destination ToolID="371" Connection="Source" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="375" Connection="Output" />
-      <Destination ToolID="371" Connection="Targets" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="371" Connection="Output" />
-      <Destination ToolID="358" Connection="Input" />
-    </Connection>
-    <Connection Wireless="True">
-      <Origin ToolID="358" Connection="Output" />
-      <Destination ToolID="229" Connection="Input" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="358" Connection="Output" />
-      <Destination ToolID="390" Connection="Input" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="381" Connection="True" />
-      <Destination ToolID="398" Connection="Input" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="389" Connection="Output" />
-      <Destination ToolID="402" Connection="Input" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="390" Connection="Output" />
-      <Destination ToolID="391" Connection="Targets" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="393" Connection="Output" />
-      <Destination ToolID="391" Connection="Source" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="391" Connection="Output" />
-      <Destination ToolID="394" Connection="Input" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="394" Connection="True" />
-      <Destination ToolID="389" Connection="Input" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="398" Connection="Output" />
-      <Destination ToolID="370" Connection="Input" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="380" Connection="Log" />
-      <Destination ToolID="372" Connection="Control" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="376" Connection="Output" />
-      <Destination ToolID="378" Connection="Input" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="374" Connection="Output" />
-      <Destination ToolID="381" Connection="Input" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="374" Connection="Output" />
-      <Destination ToolID="393" Connection="Input" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="375" Connection="Output" />
-      <Destination ToolID="374" Connection="Input" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="377" Connection="Output" />
-      <Destination ToolID="375" Connection="Input" />
-    </Connection>
-    <Connection name="#2">
-      <Origin ToolID="378" Connection="Output" />
-      <Destination ToolID="377" Connection="Input" />
-    </Connection>
-    <Connection name="#1">
-      <Origin ToolID="379" Connection="Output" />
-      <Destination ToolID="377" Connection="Input" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="373" Connection="Output" />
-      <Destination ToolID="379" Connection="Input" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="344" Connection="Log" />
-      <Destination ToolID="343" Connection="Control" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="364" Connection="loaded raw batches" />
+      <Origin ToolID="437" Connection="Output" />
       <Destination ToolID="260" Connection="Input" />
     </Connection>
     <Connection>
@@ -2419,21 +2440,125 @@ Query=select "b"."batch_id",
       <Origin ToolID="336" Connection="Output" />
       <Destination ToolID="232" Connection="Input" />
     </Connection>
+    <Connection Wireless="True">
+      <Origin ToolID="307" Connection="Log" />
+      <Destination ToolID="346" Connection="Control" />
+    </Connection>
+    <Connection Wireless="True">
+      <Origin ToolID="350" Connection="Log" />
+      <Destination ToolID="351" Connection="Control" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="291" Connection="Output" />
+      <Destination ToolID="426" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="407" Connection="Output" />
+      <Destination ToolID="291" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="351" Connection="Log" />
+      <Destination ToolID="380" Connection="Control" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="353" Connection="Output" />
+      <Destination ToolID="427" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="406" Connection="Output" />
+      <Destination ToolID="353" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="370" Connection="Output" />
+      <Destination ToolID="371" Connection="Source" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="375" Connection="Output" />
+      <Destination ToolID="371" Connection="Targets" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="371" Connection="Output" />
+      <Destination ToolID="358" Connection="Input" />
+    </Connection>
+    <Connection Wireless="True">
+      <Origin ToolID="358" Connection="Output" />
+      <Destination ToolID="229" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="358" Connection="Output" />
+      <Destination ToolID="390" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="381" Connection="True" />
+      <Destination ToolID="398" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="389" Connection="Output" />
+      <Destination ToolID="402" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="390" Connection="Output" />
+      <Destination ToolID="391" Connection="Targets" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="393" Connection="Output" />
+      <Destination ToolID="391" Connection="Source" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="391" Connection="Output" />
+      <Destination ToolID="394" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="394" Connection="True" />
+      <Destination ToolID="389" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="398" Connection="Output" />
+      <Destination ToolID="370" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="380" Connection="Log" />
+      <Destination ToolID="372" Connection="Control" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="376" Connection="Output" />
+      <Destination ToolID="378" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="427" Connection="Output" />
+      <Destination ToolID="376" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="374" Connection="Output" />
+      <Destination ToolID="381" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="374" Connection="Output" />
+      <Destination ToolID="393" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="375" Connection="Output" />
+      <Destination ToolID="374" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="377" Connection="Output" />
+      <Destination ToolID="375" Connection="Input" />
+    </Connection>
+    <Connection name="#2">
+      <Origin ToolID="378" Connection="Output" />
+      <Destination ToolID="377" Connection="Input" />
+    </Connection>
     <Connection name="#1">
-      <Origin ToolID="354" Connection="Output" />
-      <Destination ToolID="407" Connection="Input" />
+      <Origin ToolID="379" Connection="Output" />
+      <Destination ToolID="377" Connection="Input" />
     </Connection>
-    <Connection name="#2" Wireless="True">
-      <Origin ToolID="410" Connection="Output" />
-      <Destination ToolID="407" Connection="Input" />
+    <Connection>
+      <Origin ToolID="373" Connection="Output" />
+      <Destination ToolID="379" Connection="Input" />
     </Connection>
-    <Connection name="#1">
-      <Origin ToolID="355" Connection="Output" />
-      <Destination ToolID="406" Connection="Input" />
-    </Connection>
-    <Connection name="#2" Wireless="True">
-      <Origin ToolID="409" Connection="Output" />
-      <Destination ToolID="406" Connection="Input" />
+    <Connection>
+      <Origin ToolID="426" Connection="Output" />
+      <Destination ToolID="373" Connection="Input" />
     </Connection>
     <Connection>
       <Origin ToolID="232" Connection="Output" />
@@ -2466,26 +2591,6 @@ Query=select "b"."batch_id",
     <Connection>
       <Origin ToolID="388" Connection="Output" />
       <Destination ToolID="337" Connection="Input" />
-    </Connection>
-    <Connection Wireless="True">
-      <Origin ToolID="403" Connection="Log" />
-      <Destination ToolID="344" Connection="Control" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="404" Connection="Output" />
-      <Destination ToolID="405" Connection="Input" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="405" Connection="True" />
-      <Destination ToolID="408" Connection="Input" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="408" Connection="False" />
-      <Destination ToolID="409" Connection="Input" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="408" Connection="True" />
-      <Destination ToolID="410" Connection="Input" />
     </Connection>
   </Connections>
   <Properties>
@@ -2533,7 +2638,7 @@ Query=select "b"."batch_id",
       <PlatformWorkflowId value="" />
     </MetaInfo>
     <Events>
-      <Enabled value="True" />
+      <Enabled value="False" />
       <Event>
         <Description>After Run Without Errors: Run shutdown.exe</Description>
         <When>AfterNoError</When>

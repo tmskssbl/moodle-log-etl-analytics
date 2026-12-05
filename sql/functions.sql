@@ -1,4 +1,34 @@
 --
+-- Name: set_linked_batch_source_type(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.set_linked_batch_source_type() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+DECLARE
+    v_type text;
+BEGIN
+    IF TG_TABLE_NAME = 'batch_source_files' THEN
+        v_type := 'logs';
+    ELSE
+        SELECT f.source_type INTO STRICT v_type
+        FROM public.supplementary_source_files AS f
+        WHERE f.supplementary_file_id = NEW.supplementary_file_id
+        FOR SHARE;
+    END IF;
+
+    UPDATE public.batches AS b SET source_type = v_type
+    WHERE b.batch_id = NEW.batch_id
+      AND (b.source_type IS NULL OR b.source_type = v_type);
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Batch % cannot be linked to a % file', NEW.batch_id, v_type;
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+
+--
 -- Name: claim_moodle_batch(bigint); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -25,7 +55,7 @@ BEGIN
         FROM public.batch_source_files AS link
         JOIN public.batches AS b ON b.batch_id = link.batch_id
         WHERE link.source_file_id = p_source_file_id
-          AND b.status IN ('created', 'loading', 'processing', 'completed')
+          AND b.status IN ('created', 'loading', 'processing', 'completed', 'retry')
     ) THEN
         RETURN NULL;
     END IF;
@@ -67,7 +97,7 @@ BEGIN
         FROM public.batch_supplementary_files AS link
         JOIN public.batches AS b ON b.batch_id = link.batch_id
         WHERE link.supplementary_file_id = p_supplementary_file_id
-          AND b.status IN ('created', 'loading', 'processing', 'completed')
+          AND b.status IN ('created', 'loading', 'processing', 'completed', 'retry')
     ) THEN
         RETURN NULL;
     END IF;
@@ -252,7 +282,7 @@ BEGIN
             JOIN public.courses c ON c.course_id = e.course_id
             WHERE u.neptun_code = p.neptun_code
               AND c.internal_course_id = p.internal_course_id
-              AND e.role_id = 5
+              AND e.role_id IS NOT NULL
               AND e.is_currently_enrolled
               AND (
                   (NULLIF(BTRIM(p.course_code), '') IS NULL

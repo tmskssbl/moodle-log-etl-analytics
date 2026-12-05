@@ -902,3 +902,19 @@ ALTER TABLE ONLY public.timetable
     ADD CONSTRAINT timetable_course_id_fkey FOREIGN KEY (course_id) REFERENCES public.courses(course_id);
 
 
+--
+-- Name: batch_source_files set_batch_source_type; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER set_batch_source_type BEFORE INSERT OR UPDATE OF batch_id, source_file_id
+    ON public.batch_source_files FOR EACH ROW EXECUTE FUNCTION public.set_linked_batch_source_type();
+
+
+--
+-- Name: batch_supplementary_files set_batch_source_type; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER set_batch_source_type BEFORE INSERT OR UPDATE OF batch_id, supplementary_file_id
+    ON public.batch_supplementary_files FOR EACH ROW EXECUTE FUNCTION public.set_linked_batch_source_type();
+
+

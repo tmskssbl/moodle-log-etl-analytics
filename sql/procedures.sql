@@ -717,7 +717,7 @@ BEGIN
             'Participants contain missing or ambiguous group matches. Check course_code and course_type.';
     END IF;
 
-    -- One enrollment per student and course.
+    -- A roster confirms membership. Use the student role only if no role is recorded.
     INSERT INTO public.enrollments (
         user_id,
         course_id,
@@ -745,7 +745,7 @@ BEGIN
 	WHERE cp.batch_id = p_batch_id
     ON CONFLICT (user_id, course_id)
     DO UPDATE SET
-        role_id = 5,
+        role_id = COALESCE(enrollments.role_id, EXCLUDED.role_id),
         is_currently_enrolled = true,
         calculated_at = now();
 
@@ -1473,6 +1473,7 @@ CREATE PROCEDURE public.load_warehouse(IN p_batch_id bigint)
 DECLARE
     v_source_type text;
     v_file_count bigint;
+    v_matching_files bigint;
     v_fact_row_count bigint;
     v_step text := 'routing_warehouse_load';
     v_message text;
@@ -1481,34 +1482,34 @@ DECLARE
     v_hint text;
     v_context text;
 BEGIN
-    PERFORM 1 FROM batches WHERE batch_id = p_batch_id FOR UPDATE;
+    SELECT b.source_type INTO v_source_type
+    FROM public.batches AS b WHERE b.batch_id = p_batch_id FOR UPDATE;
     IF NOT FOUND THEN
         RAISE EXCEPTION 'Unknown batch ID: %', p_batch_id;
     END IF;
 
     BEGIN
-        SELECT COUNT(*), MIN(source_type)
-        INTO v_file_count, v_source_type
+        SELECT count(*), count(*) FILTER (WHERE f.source_type = v_source_type)
+        INTO v_file_count, v_matching_files
         FROM (
-            SELECT 'logs' AS source_type
-            FROM batch_source_files
-            WHERE bsf.batch_id = p_batch_id
+            SELECT 'logs'::text AS source_type
+            FROM public.batch_source_files AS l WHERE l.batch_id = p_batch_id
             UNION ALL
-            SELECT f.source_type
-            FROM batch_supplementary_files b
-            JOIN supplementary_source_files f USING (supplementary_file_id)
-            WHERE b.batch_id = p_batch_id
-        ) files;
+            SELECT sf.source_type
+            FROM public.batch_supplementary_files AS l
+            JOIN public.supplementary_source_files AS sf USING (supplementary_file_id)
+            WHERE l.batch_id = p_batch_id
+        ) AS f;
 
-        IF v_file_count <> 1 THEN
-            RAISE EXCEPTION 'Batch % must link to exactly one source file (found %).',
-                p_batch_id, v_file_count;
+        IF v_file_count <> 1 OR v_matching_files <> 1 THEN
+            RAISE EXCEPTION 'Batch % has type %, % file links, and % matching links',
+                p_batch_id, v_source_type, v_file_count, v_matching_files;
         END IF;
 
         v_step := 'loading_warehouse_' || v_source_type;
         CASE v_source_type
             WHEN 'logs' THEN
-                CALL add_to_dim_semester(p_batch_id);
+                CALL public.load_dim_semester(p_batch_id);
                 CALL load_subjects(p_batch_id);
                 CALL add_to_dim_user(p_batch_id);
                 CALL add_to_dim_component(p_batch_id);

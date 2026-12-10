@@ -8,6 +8,8 @@ import sys
 import psycopg
 from psycopg import sql
 
+from batches import claim_batch
+
 
 COLUMNS = [
     "course_name",
@@ -223,9 +225,7 @@ def claim_batches(conn, files):
     # file ID order avoids deadlocks between overlapping sets of files.
     with conn.transaction():
         for file_id, path in sorted(files.items()):
-            batch_id = conn.execute(
-                "SELECT public.claim_moodle_batch(%s::bigint)", (file_id,),
-            ).fetchone()[0]
+            batch_id = claim_batch(conn, file_id, "moodle_logs")
             if batch_id is None:
                 print(f"  File {file_id}: processing already complete or in progress.",
                       file=sys.stderr, flush=True)

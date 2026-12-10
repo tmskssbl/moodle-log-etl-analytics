@@ -1,0 +1,350 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Page-1" id="hPTcWVU7Bgkn58POgj2N">
+    <mxGraphModel dx="2049" dy="1139" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-83" edge="1" parent="1" source="w4TH-f2BsDw7PFHWORDu-16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;dashed=1;dashPattern=8 8;sourcePerimeterSpacing=-6;fixedPointSpacing=1;strokeColor=#FF6666;" target="w4TH-f2BsDw7PFHWORDu-49">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-82" edge="1" parent="1" source="w4TH-f2BsDw7PFHWORDu-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;dashed=1;dashPattern=8 8;endArrow=none;endFill=0;strokeColor=#FF6666;jumpSize=6;targetPerimeterSpacing=0;fixedPointSpacing=1;sourcePerimeterSpacing=1;" target="w4TH-f2BsDw7PFHWORDu-49">
+          <mxGeometry relative="1" x="0.0041" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-110" edge="1" parent="1" source="w4TH-f2BsDw7PFHWORDu-9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="w4TH-f2BsDw7PFHWORDu-108">
+          <mxGeometry relative="1" x="0.3624" as="geometry">
+            <Array as="points">
+              <mxPoint x="280" y="404" />
+              <mxPoint x="280" y="573" />
+            </Array>
+            <mxPoint x="320" y="610" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-120" connectable="0" parent="w4TH-f2BsDw7PFHWORDu-110" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="Igen" vertex="1">
+          <mxGeometry relative="1" x="-0.838" as="geometry">
+            <mxPoint x="-11" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-116" edge="1" parent="1" source="w4TH-f2BsDw7PFHWORDu-9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="w4TH-f2BsDw7PFHWORDu-24">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="510" y="460" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-121" connectable="0" parent="w4TH-f2BsDw7PFHWORDu-116" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="Nem" vertex="1">
+          <mxGeometry relative="1" x="0.0857" as="geometry">
+            <mxPoint y="-6" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-9" parent="1" style="rhombus;whiteSpace=wrap;html=1;shapeInside=1;" value="Megtörtént már a fájl betöltése?" vertex="1">
+          <mxGeometry height="80" width="177.42" x="331.29" y="364" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-10" connectable="0" parent="1" style="group" value="" vertex="1">
+          <mxGeometry height="30" width="170" x="335" y="310" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-5" parent="w4TH-f2BsDw7PFHWORDu-10" style="rounded=1;whiteSpace=wrap;html=1;container=0;fillColor=#bac8d3;strokeColor=#23445d;" value="" vertex="1">
+          <mxGeometry height="30" width="170" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-8" parent="w4TH-f2BsDw7PFHWORDu-10" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;container=0;" value="Forrásfájl észlelése" vertex="1">
+          <mxGeometry height="30" width="162.91666666666666" x="3.5416666666666714" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-11" connectable="0" parent="1" style="group" value="" vertex="1">
+          <mxGeometry height="30" width="170" x="335" y="685" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-12" parent="w4TH-f2BsDw7PFHWORDu-11" style="rounded=1;whiteSpace=wrap;html=1;container=0;fillColor=#D8DFFF;strokeColor=#0000CC;" value="" vertex="1">
+          <mxGeometry height="30" width="170" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-13" parent="w4TH-f2BsDw7PFHWORDu-11" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;container=0;fontColor=light-dark(#0000CC,#7D7D7D);" value="Tisztítás" vertex="1">
+          <mxGeometry height="10.21" width="162.91230769230768" x="3.543846153846161" y="3.8900000000000006" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-106" parent="w4TH-f2BsDw7PFHWORDu-11" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=8;fontColor=light-dark(#0000CC,#7D7D7D);container=0;" value="processing" vertex="1">
+          <mxGeometry height="1.12" width="84.45076923076923" x="42.77461538461539" y="23" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-14" connectable="0" parent="1" style="group" value="" vertex="1">
+          <mxGeometry height="30" width="170" x="335" y="910" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-15" parent="w4TH-f2BsDw7PFHWORDu-14" style="rounded=1;whiteSpace=wrap;html=1;container=0;fillColor=#D8DFFF;strokeColor=light-dark(#0000CC,#7D7D7D);" value="" vertex="1">
+          <mxGeometry height="30" width="170" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-16" parent="w4TH-f2BsDw7PFHWORDu-14" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;container=0;fontColor=light-dark(#0000CC,#7D7D7D);" value="Adattárházi betöltés egyeztetése" vertex="1">
+          <mxGeometry height="30" width="162.91666666666666" x="3.5416666666666714" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-22" connectable="0" parent="1" style="group" value="" vertex="1">
+          <mxGeometry height="47" width="170" x="335" y="470" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-23" parent="w4TH-f2BsDw7PFHWORDu-22" style="rounded=1;whiteSpace=wrap;html=1;container=0;fillColor=#bac8d3;strokeColor=#23445d;" value="" vertex="1">
+          <mxGeometry height="30" width="170" y="9" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-24" parent="w4TH-f2BsDw7PFHWORDu-22" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;container=0;" value="Nyersadat-betöltés" vertex="1">
+          <mxGeometry height="30" width="162.91666666666666" x="3.5416666666666714" y="9" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-25" connectable="0" parent="w4TH-f2BsDw7PFHWORDu-22" style="group;whiteSpace=wrap;html=1;fontColor=#F7F7F7;" value="" vertex="1">
+          <mxGeometry height="16" width="162.91230769230768" x="3.543846153846161" y="16" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-26" parent="w4TH-f2BsDw7PFHWORDu-25" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=8;fontColor=light-dark(#00994D,#7D7D7D);container=0;" value="&lt;div&gt;&lt;br&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="10.212765957446809" width="155.82916387959864" x="3.5415719063545055" y="5.787234042553191" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-27" connectable="0" parent="1" style="group" value="" vertex="1">
+          <mxGeometry height="30" width="170" x="335" y="955" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-28" parent="w4TH-f2BsDw7PFHWORDu-27" style="rounded=1;whiteSpace=wrap;html=1;container=0;fillColor=#D8DFFF;strokeColor=light-dark(#0000CC,#7D7D7D);" value="" vertex="1">
+          <mxGeometry height="30" width="170" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-29" parent="w4TH-f2BsDw7PFHWORDu-27" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;container=0;fontColor=light-dark(#0000CC,#7D7D7D);" value="Érintett aggregátumok frissítése" vertex="1">
+          <mxGeometry height="30" width="162.91666666666666" x="3.5416666666666714" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-73" edge="1" parent="1" source="w4TH-f2BsDw7PFHWORDu-8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="w4TH-f2BsDw7PFHWORDu-9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-80" edge="1" parent="1" source="w4TH-f2BsDw7PFHWORDu-49" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;startArrow=none;startFill=0;endArrow=none;endFill=0;dashed=1;dashPattern=8 8;sourcePerimeterSpacing=8;fixedPointSpacing=1;jumpSize=6;jumpStyle=gap;strokeColor=#FF6666;targetPerimeterSpacing=0;exitX=0.5;exitY=0;exitDx=0;exitDy=0;" target="w4TH-f2BsDw7PFHWORDu-131">
+          <mxGeometry relative="1" x="-0.0014" as="geometry">
+            <mxPoint x="610" y="888" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-89" edge="1" parent="1" source="w4TH-f2BsDw7PFHWORDu-97" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;strokeColor=#CC6600;dashed=1;dashPattern=8 8;" target="w4TH-f2BsDw7PFHWORDu-92">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="337.1600000000001" y="241.9999999999999" as="sourcePoint" />
+            <mxPoint x="255.00000000000023" y="479" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-91" connectable="0" parent="1" style="group" value="" vertex="1">
+          <mxGeometry height="30" width="170" x="21" y="310" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-92" parent="w4TH-f2BsDw7PFHWORDu-91" style="rounded=1;whiteSpace=wrap;html=1;container=0;fillColor=#FFD89E;strokeColor=#CC6600;" value="" vertex="1">
+          <mxGeometry height="30" width="170" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-93" parent="w4TH-f2BsDw7PFHWORDu-91" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;container=0;fontColor=#CC6600;" value="Újrapróbálás" vertex="1">
+          <mxGeometry height="7" width="162.91230769230768" x="3.543846153846154" y="11.5" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-94" edge="1" parent="1" source="w4TH-f2BsDw7PFHWORDu-92" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;dashed=1;dashPattern=8 8;strokeColor=#CC6600;" target="w4TH-f2BsDw7PFHWORDu-12">
+          <mxGeometry relative="1" x="0.0051" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-126" connectable="0" parent="w4TH-f2BsDw7PFHWORDu-94" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=fontFamily,fontSize,fontStyle,textOpacity,labelBorderColor,labelBorderWidth,labelBackgroundColor,defaultLabelBackgroundColor,labelPadding;defaultLabelBackgroundColor=page;labelPadding=0 4;fontColor=#CC6600;" value="current_step = cleaning" vertex="1">
+          <mxGeometry relative="1" x="0.7594" as="geometry">
+            <mxPoint x="-66" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-95" edge="1" parent="1" source="w4TH-f2BsDw7PFHWORDu-92" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;dashed=1;dashPattern=8 8;strokeColor=#CC6600;" target="w4TH-f2BsDw7PFHWORDu-1">
+          <mxGeometry relative="1" x="0.0133" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-127" connectable="0" parent="w4TH-f2BsDw7PFHWORDu-95" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=fontFamily,fontSize,fontStyle,textOpacity,labelBorderColor,labelBorderWidth,labelBackgroundColor,defaultLabelBackgroundColor,labelPadding;defaultLabelBackgroundColor=page;labelPadding=0 4;fontColor=#CC6600;" value="current_step = warehouse_loading" vertex="1">
+          <mxGeometry relative="1" x="0.7641" as="geometry">
+            <mxPoint x="-37" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-96" connectable="0" parent="1" style="group" value="" vertex="1">
+          <mxGeometry height="30" width="170" x="335" y="256" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-97" parent="w4TH-f2BsDw7PFHWORDu-96" style="rounded=1;whiteSpace=wrap;html=1;container=0;fillColor=#bac8d3;strokeColor=#23445d;" value="" vertex="1">
+          <mxGeometry height="30" width="170" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-98" parent="w4TH-f2BsDw7PFHWORDu-96" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;container=0;" value="Újrapróbálásra jogosult kötegek lekérdezése" vertex="1">
+          <mxGeometry height="30" width="162.91666666666666" x="3.5416666666666714" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-99" edge="1" parent="1" source="w4TH-f2BsDw7PFHWORDu-98" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="w4TH-f2BsDw7PFHWORDu-8">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="425.8699999999999" y="201.9999999999999" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-109" edge="1" parent="1" source="w4TH-f2BsDw7PFHWORDu-108" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="w4TH-f2BsDw7PFHWORDu-20">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-122" connectable="0" parent="w4TH-f2BsDw7PFHWORDu-109" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="Nem" vertex="1">
+          <mxGeometry relative="1" x="-0.1559" y="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-115" edge="1" parent="1" source="w4TH-f2BsDw7PFHWORDu-108" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="w4TH-f2BsDw7PFHWORDu-31">
+          <mxGeometry relative="1" x="-0.05" as="geometry">
+            <mxPoint x="440" y="580" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-124" connectable="0" parent="w4TH-f2BsDw7PFHWORDu-115" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="Igen" vertex="1">
+          <mxGeometry relative="1" x="-0.3804" y="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-108" parent="1" style="rhombus;whiteSpace=wrap;html=1;shapeInside=1;" value="Létrehozható új köteg?" vertex="1">
+          <mxGeometry height="80" width="177.42" x="331.29" y="533" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-133" edge="1" parent="1" source="w4TH-f2BsDw7PFHWORDu-132" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="w4TH-f2BsDw7PFHWORDu-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-136" edge="1" parent="1" source="w4TH-f2BsDw7PFHWORDu-31" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="w4TH-f2BsDw7PFHWORDu-12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-138" connectable="0" parent="1" style="group" value="" vertex="1">
+          <mxGeometry height="72" width="600" x="120" y="1119.5" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-102" edge="1" parent="w4TH-f2BsDw7PFHWORDu-138" style="endArrow=none;dashed=1;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;dashPattern=8 8;strokeColor=#999999;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint as="sourcePoint" />
+            <mxPoint x="600" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-103" connectable="0" parent="w4TH-f2BsDw7PFHWORDu-138" style="group;" value="" vertex="1">
+          <mxGeometry height="30" width="366.52" x="123.48000000000002" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-64" connectable="0" parent="w4TH-f2BsDw7PFHWORDu-103" style="group" value="" vertex="1">
+          <mxGeometry height="30" width="170" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-65" parent="w4TH-f2BsDw7PFHWORDu-64" style="rounded=1;whiteSpace=wrap;html=1;container=0;fillColor=#CCCCCC;strokeColor=#666666;" value="" vertex="1">
+          <mxGeometry height="30" width="170" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-66" parent="w4TH-f2BsDw7PFHWORDu-64" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;container=0;fontColor=#666666;" value="Fájlok archiválása" vertex="1">
+          <mxGeometry height="7" width="162.91230769230768" x="3.5438461538461534" y="11.5" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-67" connectable="0" parent="w4TH-f2BsDw7PFHWORDu-103" style="group" value="" vertex="1">
+          <mxGeometry height="30" width="170" x="202.21793103448275" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-68" parent="w4TH-f2BsDw7PFHWORDu-67" style="rounded=1;whiteSpace=wrap;html=1;container=0;fillColor=#CCCCCC;strokeColor=#666666;fontColor=#999999;" value="" vertex="1">
+          <mxGeometry height="30" width="170" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-69" parent="w4TH-f2BsDw7PFHWORDu-67" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;container=0;fontColor=#666666;" value="Futásösszesítő és e-mail értesítés" vertex="1">
+          <mxGeometry height="7" width="143.84615384615384" x="13.076923076923077" y="11.5" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-104" parent="w4TH-f2BsDw7PFHWORDu-138" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;labelBorderColor=none;fontColor=#666666;" value="Futtásszintű műveletek" vertex="1">
+          <mxGeometry height="30" width="150" x="231.74" y="8" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-139" edge="1" parent="1" source="w4TH-f2BsDw7PFHWORDu-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="w4TH-f2BsDw7PFHWORDu-16">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-145" edge="1" parent="1" source="w4TH-f2BsDw7PFHWORDu-29" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="w4TH-f2BsDw7PFHWORDu-36">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-146" edge="1" parent="1" source="w4TH-f2BsDw7PFHWORDu-16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="w4TH-f2BsDw7PFHWORDu-29">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-152" connectable="0" parent="1" style="group" value="" vertex="1">
+          <mxGeometry height="30" width="170" x="335" y="730" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-153" parent="w4TH-f2BsDw7PFHWORDu-152" style="rounded=1;whiteSpace=wrap;html=1;container=0;fillColor=#D8DFFF;strokeColor=light-dark(#0000CC,#7D7D7D);fontColor=light-dark(#0000CC,#7D7D7D);" value="" vertex="1">
+          <mxGeometry height="30" width="170" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-154" parent="w4TH-f2BsDw7PFHWORDu-152" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;container=0;fontColor=light-dark(#0000CC,#7D7D7D);" value="Validáció" vertex="1">
+          <mxGeometry height="10.21" width="162.91230769230768" x="3.543846153846161" y="9.89" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-156" edge="1" parent="1" source="w4TH-f2BsDw7PFHWORDu-12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="w4TH-f2BsDw7PFHWORDu-153">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-161" connectable="0" parent="1" style="group" value="" vertex="1">
+          <mxGeometry height="30" width="170" x="335" y="775" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-162" parent="w4TH-f2BsDw7PFHWORDu-161" style="rounded=1;whiteSpace=wrap;html=1;container=0;fillColor=#D8DFFF;strokeColor=light-dark(#0000CC,#7D7D7D);fontColor=light-dark(#0000CC,#7D7D7D);" value="" vertex="1">
+          <mxGeometry height="30" width="170" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-163" parent="w4TH-f2BsDw7PFHWORDu-161" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;container=0;fontColor=light-dark(#0000CC,#7D7D7D);" value="Korábban betöltött események azonosítása" vertex="1">
+          <mxGeometry height="10.21" width="162.91230769230768" x="3.543846153846161" y="9.89" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-164" edge="1" parent="1" source="w4TH-f2BsDw7PFHWORDu-153" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="w4TH-f2BsDw7PFHWORDu-162">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-165" edge="1" parent="1" source="w4TH-f2BsDw7PFHWORDu-162" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="w4TH-f2BsDw7PFHWORDu-132">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-167" connectable="0" parent="1" style="group" value="" vertex="1">
+          <mxGeometry height="587" width="170" x="570" y="498" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-19" connectable="0" parent="w4TH-f2BsDw7PFHWORDu-167" style="group" value="" vertex="1">
+          <mxGeometry height="30" width="170" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-20" parent="w4TH-f2BsDw7PFHWORDu-19" style="rounded=1;whiteSpace=wrap;html=1;container=0;fillColor=#bac8d3;strokeColor=#23445d;" value="" vertex="1">
+          <mxGeometry height="30" width="170" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-21" parent="w4TH-f2BsDw7PFHWORDu-19" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;container=0;" value="Kihagyás" vertex="1">
+          <mxGeometry height="30" width="162.91666666666666" x="3.5416666666667163" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-61" connectable="0" parent="w4TH-f2BsDw7PFHWORDu-167" style="group" value="" vertex="1">
+          <mxGeometry height="30" width="170" y="577.5" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-62" parent="w4TH-f2BsDw7PFHWORDu-61" style="rounded=1;whiteSpace=wrap;html=1;container=0;fillColor=#FFD89E;strokeColor=#CC6600;" value="" vertex="1">
+          <mxGeometry height="30" width="170" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-63" parent="w4TH-f2BsDw7PFHWORDu-61" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;container=0;fontColor=#CC6600;" value="Újrapróbálásra jelölés" vertex="1">
+          <mxGeometry height="7" width="162.91230769230768" x="3.543846153846154" y="5.5" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-105" parent="w4TH-f2BsDw7PFHWORDu-61" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=8;fontColor=light-dark(#CC6600,#7D7D7D);container=0;" value="retry" vertex="1">
+          <mxGeometry height="1.1170212765957446" width="155.8335227373296" x="7.087597489066218" y="22.99744680851063" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-79" connectable="0" parent="w4TH-f2BsDw7PFHWORDu-167" style="group" value="" vertex="1">
+          <mxGeometry height="30" width="170" y="502" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-49" parent="w4TH-f2BsDw7PFHWORDu-79" style="rounded=1;whiteSpace=wrap;html=1;container=0;fillColor=#f8cecc;strokeColor=#b85450;" value="" vertex="1">
+          <mxGeometry height="30" width="170" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-50" parent="w4TH-f2BsDw7PFHWORDu-79" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;container=0;fontColor=#FF0000;" value="Sikertelen feldolgozás" vertex="1">
+          <mxGeometry height="16" width="162.91230769230768" x="3.5438461538462014" y="1" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-51" connectable="0" parent="w4TH-f2BsDw7PFHWORDu-79" style="group;whiteSpace=wrap;html=1;fontColor=#F7F7F7;" value="" vertex="1">
+          <mxGeometry height="7" width="162.91230769230768" x="3.5438461538462014" y="19.5" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-52" parent="w4TH-f2BsDw7PFHWORDu-51" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=8;fontColor=light-dark(#FF0000,#7D7D7D);container=0;" value="failed" vertex="1">
+          <mxGeometry height="1.1170212765957446" width="155.83352273732956" x="3.5437513352199637" y="4.207446808510638" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-149" edge="1" parent="w4TH-f2BsDw7PFHWORDu-167" source="w4TH-f2BsDw7PFHWORDu-49" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;strokeColor=#CC6600;dashed=1;dashPattern=8 8;" target="w4TH-f2BsDw7PFHWORDu-62">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-150" connectable="0" parent="w4TH-f2BsDw7PFHWORDu-149" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=fontFamily,fontSize,fontStyle,textOpacity,labelBorderColor,labelBorderWidth,labelBackgroundColor,defaultLabelBackgroundColor,labelPadding;defaultLabelBackgroundColor=page;labelPadding=0 4;fontColor=#CC6600;" value="Manuális felülvizsgálat" vertex="1">
+          <mxGeometry relative="1" x="-0.3333" y="1" as="geometry">
+            <mxPoint x="-1" y="6" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-169" edge="1" parent="1" source="w4TH-f2BsDw7PFHWORDu-24" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="w4TH-f2BsDw7PFHWORDu-108">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-172" connectable="0" parent="1" style="group" value="" vertex="1">
+          <mxGeometry height="30" width="170" x="335" y="640" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-173" connectable="0" parent="w4TH-f2BsDw7PFHWORDu-172" style="group" value="" vertex="1">
+          <mxGeometry height="30" width="170" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-31" parent="w4TH-f2BsDw7PFHWORDu-173" style="rounded=1;whiteSpace=wrap;html=1;container=0;fillColor=#bac8d3;strokeColor=#23445d;" value="" vertex="1">
+          <mxGeometry height="30" width="170" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-32" parent="w4TH-f2BsDw7PFHWORDu-173" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;container=0;" value="Köteg létrehozása" vertex="1">
+          <mxGeometry height="1.12" width="143.84615384615384" x="13.07692307692308" y="8.440000000000001" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-33" connectable="0" parent="w4TH-f2BsDw7PFHWORDu-173" style="group;whiteSpace=wrap;html=1;fontColor=#F7F7F7;" value="" vertex="1">
+          <mxGeometry height="10.21" width="162.91" x="3.54" y="19.79" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-34" parent="w4TH-f2BsDw7PFHWORDu-33" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=8;fontColor=light-dark(#00994D,#7D7D7D);container=0;" value="created" vertex="1">
+          <mxGeometry height="0.2433021276595745" width="84.44957296516293" x="39.23021351741852" y="4.223029787234043" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-174" connectable="0" parent="1" style="group" value="" vertex="1">
+          <mxGeometry height="30" width="170" x="335" y="820" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-131" parent="w4TH-f2BsDw7PFHWORDu-174" style="rounded=1;whiteSpace=wrap;html=1;container=0;fillColor=#D8DFFF;strokeColor=light-dark(#0000CC,#7D7D7D);" value="" vertex="1">
+          <mxGeometry height="30" width="170" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-132" parent="w4TH-f2BsDw7PFHWORDu-174" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;container=0;fontColor=light-dark(#0000CC,#7D7D7D);" value="Beolvasott sorok számának egyeztetése" vertex="1">
+          <mxGeometry height="30" width="162.91666666666666" x="3.5416666666666856" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-175" connectable="0" parent="1" style="group" value="" vertex="1">
+          <mxGeometry height="30.5" width="170" x="335" y="865" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-1" parent="w4TH-f2BsDw7PFHWORDu-175" style="rounded=1;whiteSpace=wrap;html=1;container=0;fillColor=#D8DFFF;strokeColor=light-dark(#0000CC,#7D7D7D);" value="" vertex="1">
+          <mxGeometry height="30" width="170" y="0.5" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-4" parent="w4TH-f2BsDw7PFHWORDu-175" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;container=0;fontColor=light-dark(#0000CC,#7D7D7D);" value="Adattárházi betöltés" vertex="1">
+          <mxGeometry height="30" width="162.91666666666666" x="3.5416666666666856" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-176" connectable="0" parent="1" style="group" value="" vertex="1">
+          <mxGeometry height="30" width="170" x="335" y="1000" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-36" parent="w4TH-f2BsDw7PFHWORDu-176" style="rounded=1;whiteSpace=wrap;html=1;container=0;fillColor=#d5e8d4;strokeColor=#82b366;" value="" vertex="1">
+          <mxGeometry height="30" width="170" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-37" parent="w4TH-f2BsDw7PFHWORDu-176" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;container=0;fontColor=light-dark(#00994D,#7D7D7D);" value="Köteg lezárása" vertex="1">
+          <mxGeometry height="6.52" width="162.91230769230768" x="3.543846153846175" y="5.740000000000009" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-38" connectable="0" parent="w4TH-f2BsDw7PFHWORDu-176" style="group;whiteSpace=wrap;html=1;fontColor=#F7F7F7;" value="" vertex="1">
+          <mxGeometry height="10.21" width="162.91230769230768" x="3.543846153846175" y="15.899999999999977" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-39" parent="w4TH-f2BsDw7PFHWORDu-38" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=8;fontColor=light-dark(#00994D,#7D7D7D);container=0;" value="completed" vertex="1">
+          <mxGeometry height="6.517021276595745" width="155.82916387959864" x="3.5415719063545055" y="3.6929787234042557" as="geometry" />
+        </mxCell>
+        <mxCell id="w4TH-f2BsDw7PFHWORDu-177" edge="1" parent="1" source="w4TH-f2BsDw7PFHWORDu-28" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;dashed=1;dashPattern=8 8;strokeColor=#666666;" target="w4TH-f2BsDw7PFHWORDu-68">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

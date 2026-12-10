@@ -12,6 +12,8 @@ import psycopg
 from psycopg import sql
 from psycopg.types.json import Jsonb
 
+from batches import claim_batch
+
 
 LANDING_ROOT = Path(__file__).resolve().parents[2] / "other sources" / "Landing"
 
@@ -121,9 +123,7 @@ def stage_files(conn, paths, source_type, read_rows, claim_batches=False):
             item = {"FullPath": str(path), "FileName": path.name,
                     "supplementary_file_id": file_id}
             if claim_batches:
-                batch_id = conn.execute(
-                    "SELECT public.claim_supplementary_batch(%s::bigint)", (file_id,),
-                ).fetchone()[0]
+                batch_id = claim_batch(conn, file_id, source_type)
                 if batch_id is None:
                     continue
                 item["batch_id"] = batch_id

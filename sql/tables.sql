@@ -24,9 +24,6 @@ CREATE TABLE public.batch_supplementary_files (
 
 CREATE TABLE public.batches (
     batch_id bigint NOT NULL,
-    source_type text,
-    CONSTRAINT batches_source_type_check CHECK (source_type IN ('logs', 'participants', 'results', 'timetable')),
-    CONSTRAINT batches_source_type_required CHECK (source_type IS NOT NULL OR status IN ('created', 'failed', 'deleted')),
     load_started_at timestamp with time zone DEFAULT now() CONSTRAINT batches_loaded_at_not_null NOT NULL,
     raw_row_count integer,
     clean_row_count integer,
@@ -42,12 +39,14 @@ CREATE TABLE public.batches (
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
     fact_row_count bigint,
     previously_loaded_row_count integer,
-    CONSTRAINT batches_previously_loaded_row_count_check CHECK (previously_loaded_row_count >= 0),
+    source_type text,
     CONSTRAINT batches_clean_row_count_check CHECK (((clean_row_count IS NULL) OR (clean_row_count >= 0))),
     CONSTRAINT batches_fact_row_count_check CHECK ((fact_row_count >= 0)),
     CONSTRAINT batches_invalid_row_count_check CHECK ((invalid_row_count >= 0)),
+    CONSTRAINT batches_previously_loaded_row_count_check CHECK ((previously_loaded_row_count >= 0)),
     CONSTRAINT batches_raw_row_count_check CHECK (((raw_row_count IS NULL) OR (raw_row_count >= 0))),
-    CONSTRAINT batches_status_check CHECK ((status = ANY (ARRAY['created'::text, 'loading'::text, 'processing'::text, 'completed'::text, 'failed'::text, 'deleted'::text, 'retry'::text])))
+    CONSTRAINT batches_status_check CHECK ((status = ANY (ARRAY['created'::text, 'loading'::text, 'processing'::text, 'completed'::text, 'failed'::text, 'deleted'::text, 'retry'::text]))),
+    CONSTRAINT batches_type_check CHECK ((source_type = ANY (ARRAY['moodle_logs'::text, 'participants'::text, 'results'::text, 'timetable'::text])))
 );
 
 
@@ -1041,3 +1040,47 @@ ALTER TABLE public.timetable ALTER COLUMN timetable_id ADD GENERATED ALWAYS AS I
 );
 
 
+--
+-- Name: user_role_codes; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.user_role_codes (
+    role_id integer NOT NULL,
+    role_name text NOT NULL,
+    role_name_hu text NOT NULL
+);
+
+
+
+CREATE TABLE public.etl_rejected_participants (
+    rejection_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    batch_id bigint NOT NULL,
+    supplementary_file_id bigint NOT NULL,
+    source_row_number bigint NOT NULL,
+    source_item_number integer CHECK (source_item_number > 0),
+    rejection_reason text NOT NULL CHECK (rejection_reason ~ '[^[:space:]]'),
+    rejected_at timestamp with time zone NOT NULL DEFAULT now(),
+    UNIQUE NULLS NOT DISTINCT (batch_id, supplementary_file_id, source_row_number, source_item_number)
+);
+
+CREATE TABLE public.etl_rejected_results (
+    rejection_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    batch_id bigint NOT NULL,
+    supplementary_file_id bigint NOT NULL,
+    source_row_number bigint NOT NULL,
+    source_item_number integer CHECK (source_item_number > 0),
+    rejection_reason text NOT NULL CHECK (rejection_reason ~ '[^[:space:]]'),
+    rejected_at timestamp with time zone NOT NULL DEFAULT now(),
+    UNIQUE NULLS NOT DISTINCT (batch_id, supplementary_file_id, source_row_number, source_item_number)
+);
+
+CREATE TABLE public.etl_rejected_timetable (
+    rejection_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    batch_id bigint NOT NULL,
+    supplementary_file_id bigint NOT NULL,
+    source_row_number bigint NOT NULL,
+    source_item_number integer CHECK (source_item_number > 0),
+    rejection_reason text NOT NULL CHECK (rejection_reason ~ '[^[:space:]]'),
+    rejected_at timestamp with time zone NOT NULL DEFAULT now(),
+    UNIQUE NULLS NOT DISTINCT (batch_id, supplementary_file_id, source_row_number, source_item_number)
+);

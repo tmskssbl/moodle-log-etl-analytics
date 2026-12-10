@@ -1,34 +1,4 @@
 --
--- Name: set_linked_batch_source_type(); Type: FUNCTION; Schema: public; Owner: -
---
-
-CREATE FUNCTION public.set_linked_batch_source_type() RETURNS trigger
-    LANGUAGE plpgsql
-    AS $$
-DECLARE
-    v_type text;
-BEGIN
-    IF TG_TABLE_NAME = 'batch_source_files' THEN
-        v_type := 'logs';
-    ELSE
-        SELECT f.source_type INTO STRICT v_type
-        FROM public.supplementary_source_files AS f
-        WHERE f.supplementary_file_id = NEW.supplementary_file_id
-        FOR SHARE;
-    END IF;
-
-    UPDATE public.batches AS b SET source_type = v_type
-    WHERE b.batch_id = NEW.batch_id
-      AND (b.source_type IS NULL OR b.source_type = v_type);
-    IF NOT FOUND THEN
-        RAISE EXCEPTION 'Batch % cannot be linked to a % file', NEW.batch_id, v_type;
-    END IF;
-    RETURN NEW;
-END;
-$$;
-
-
---
 -- Name: claim_moodle_batch(bigint); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -55,7 +25,7 @@ BEGIN
         FROM public.batch_source_files AS link
         JOIN public.batches AS b ON b.batch_id = link.batch_id
         WHERE link.source_file_id = p_source_file_id
-          AND b.status IN ('created', 'loading', 'processing', 'completed', 'retry')
+          AND b.status IN ('created', 'loading', 'processing', 'completed')
     ) THEN
         RETURN NULL;
     END IF;
@@ -97,7 +67,7 @@ BEGIN
         FROM public.batch_supplementary_files AS link
         JOIN public.batches AS b ON b.batch_id = link.batch_id
         WHERE link.supplementary_file_id = p_supplementary_file_id
-          AND b.status IN ('created', 'loading', 'processing', 'completed', 'retry')
+          AND b.status IN ('created', 'loading', 'processing', 'completed')
     ) THEN
         RETURN NULL;
     END IF;
@@ -723,6 +693,18 @@ $$;
 
 
 --
+-- Name: update_batch_statistics(bigint, integer, integer, integer); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.update_batch_statistics(p_batch_id bigint, p_raw_row_count integer, p_clean_row_count integer, p_invalid_row_count integer) RETURNS bigint
+    LANGUAGE sql
+    AS $$
+    SELECT public.update_batch_statistics(p_batch_id, p_raw_row_count, p_clean_row_count,
+                                          p_invalid_row_count, NULL::integer);
+$$;
+
+
+--
 -- Name: update_batch_statistics(bigint, integer, integer, integer, integer); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -802,18 +784,6 @@ BEGIN
 
     RETURN p_batch_id;
 END;
-$$;
-
-
---
--- Name: update_batch_statistics(bigint, integer, integer, integer); Type: FUNCTION; Schema: public; Owner: -
---
-
-CREATE FUNCTION public.update_batch_statistics(p_batch_id bigint, p_raw_row_count integer, p_clean_row_count integer, p_invalid_row_count integer) RETURNS bigint
-    LANGUAGE sql
-    AS $$
-    SELECT public.update_batch_statistics(p_batch_id, p_raw_row_count, p_clean_row_count,
-                                          p_invalid_row_count, NULL::integer);
 $$;
 
 

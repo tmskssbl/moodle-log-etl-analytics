@@ -82,7 +82,6 @@ CREATE PROCEDURE public.add_to_dim_target(IN p_batch_id bigint)
     LANGUAGE plpgsql
     AS $$
 BEGIN
-    RAISE NOTICE 'filling target dimension';
 
     INSERT INTO public.dim_target (
         target_type,
@@ -118,7 +117,6 @@ BEGIN
     )
     DO NOTHING;
 
-    RAISE NOTICE 'filling target dimension ended';
 END;
 $$;
 
@@ -384,6 +382,8 @@ BEGIN
         FROM public.course_weekly_activity cwa
         JOIN semester_bounds sb
             ON sb.course_id = cwa.course_id
+        -- Pattern thresholds use the historical average over weeks with activity.
+        WHERE cwa.event_count > 0
     ),
 
     stats AS (
@@ -717,7 +717,7 @@ BEGIN
             'Participants contain missing or ambiguous group matches. Check course_code and course_type.';
     END IF;
 
-    -- A roster confirms membership. Use the student role only if no role is recorded.
+    -- One enrollment per student and course.
     INSERT INTO public.enrollments (
         user_id,
         course_id,
@@ -745,7 +745,6 @@ BEGIN
 	WHERE cp.batch_id = p_batch_id
     ON CONFLICT (user_id, course_id)
     DO UPDATE SET
-        role_id = COALESCE(enrollments.role_id, EXCLUDED.role_id),
         is_currently_enrolled = true,
         calculated_at = now();
 
@@ -1162,29 +1161,9 @@ BEGIN
             ON s.subject_id = co.subject_id
         WHERE s.subject_key = crd.subject_key
           AND co.semester_id = dse.semester_id
-          AND (
-              -- Accept a single subject–semester course.
-              (
-                  SELECT COUNT(*)
-                  FROM public.courses candidate
-                  JOIN public.subjects candidate_subject
-                      ON candidate_subject.subject_id =
-                         candidate.subject_id
-                  WHERE candidate_subject.subject_key = crd.subject_key
-                    AND candidate.semester_id = dse.semester_id
-              ) = 1
-
-              -- Otherwise narrow candidates by student enrollment.
-              OR EXISTS (
-                  SELECT 1
-                  FROM public.enrollments en
-                  WHERE en.course_id = co.course_id
-                    AND en.user_id = du.user_id
-              )
-          )
         HAVING COUNT(*) = 1
     ) resolved_course ON true
-	WHERE crd.batch_id = p_batch_id;
+    WHERE crd.batch_id = p_batch_id;
 END;
 $$;
 
@@ -1287,37 +1266,41 @@ BEGIN
     	FROM clean_logs_data cld
     	WHERE cld.batch_id = p_batch_id
 	),
-	timetable AS (
+	timetables AS (
     	SELECT DISTINCT
-       		subject_name,
-        	subject_key,
-        	level,
-        	language
-    	FROM clean_timetable_data
+       		ctd.subject_name,
+        	ctd.subject_key,
+        	CASE btrim(ctd.level)
+	            WHEN 'A' THEN 'BSc'
+	            WHEN 'M' THEN 'MSc'
+            ELSE 'UNKNOWN CODE: ' || coalesce(nullif(btrim(ctd.level), ''), '?')
+        END AS level,
+		language
+    	FROM clean_timetable_data ctd
 	)
     SELECT DISTINCT
-        cd.subject_name,
-		cd.subject_key,
+        us.subject_name,
+		us.subject_key,
         CASE
-            WHEN lower(cd.subject_name) ~ '(teszt|test course|demo|sandbox)'
+            WHEN lower(us.subject_name) ~ '(teszt|test course|demo|sandbox)'
                 THEN 'test_demo'
-            WHEN lower(cd.subject_name) ~ '(testnevelés|kamarazene|band|zene|önkéntes tevékenység|career week)'
+            WHEN lower(us.subject_name) ~ '(testnevelés|kamarazene|band|zene|önkéntes tevékenység|career week)'
                 THEN 'non_academic'
-            WHEN lower(cd.subject_name) ~ '(szakmai gyakorlat|internship|thesis work|szakdolgozat|önálló laboratórium|tutored research)'
+            WHEN lower(us.subject_name) ~ '(szakmai gyakorlat|internship|thesis work|szakdolgozat|önálló laboratórium|tutored research)'
                 THEN 'special_activity'
             ELSE 'academic'
         END AS subject_category,
-		ctd.level,
-    	ctd.language,
+		tt.level,
+    	tt.language,
         CASE
-            WHEN lower(cd.subject_name) ~ '(teszt|test course|demo|sandbox|testnevelés|kamarazene|band|zene|önkéntes tevékenység|career week)'
+            WHEN lower(us.subject_name) ~ '(teszt|test course|demo|sandbox|testnevelés|kamarazene|band|zene|önkéntes tevékenység|career week)'
                 THEN FALSE
             ELSE TRUE
         END AS is_relevant
-    FROM unique_subjects AS cd
-	LEFT JOIN timetable AS ctd
-	  ON ctd.subject_key = cd.subject_key
-	 AND ctd.subject_name = cd.subject_name
+    FROM unique_subjects AS us
+	LEFT JOIN timetables AS tt
+	  ON us.subject_key = tt.subject_key
+	 AND us.subject_name = tt.subject_name
     ON CONFLICT (subject_name, subject_key) DO NOTHING;
 END;
 $$;
@@ -1410,28 +1393,12 @@ BEGIN
         ON s.subject_key = ctd.subject_key
        AND s.subject_name = ctd.subject_name
 
-    -- Accept the only course, or narrow candidates by group data.
+    -- Accept only a unique course for the subject and semester.
     JOIN LATERAL (
         SELECT MIN(co.course_id) AS course_id
         FROM public.courses co
         WHERE co.subject_id = s.subject_id
           AND co.semester_id = dse.semester_id
-          AND (
-              (
-                  SELECT COUNT(*)
-                  FROM public.courses candidate
-                  WHERE candidate.subject_id = s.subject_id
-                    AND candidate.semester_id = dse.semester_id
-              ) = 1
-
-              OR EXISTS (
-                  SELECT 1
-                  FROM public.course_groups cg
-                  WHERE cg.course_id = co.course_id
-                    AND cg.course_code = ctd.course_code
-                    AND cg.course_type = ctd.course_type
-              )
-          )
         HAVING COUNT(*) = 1
     ) resolved_course ON true
 
@@ -1473,7 +1440,6 @@ CREATE PROCEDURE public.load_warehouse(IN p_batch_id bigint)
 DECLARE
     v_source_type text;
     v_file_count bigint;
-    v_matching_files bigint;
     v_fact_row_count bigint;
     v_step text := 'routing_warehouse_load';
     v_message text;
@@ -1482,34 +1448,34 @@ DECLARE
     v_hint text;
     v_context text;
 BEGIN
-    SELECT b.source_type INTO v_source_type
-    FROM public.batches AS b WHERE b.batch_id = p_batch_id FOR UPDATE;
+    PERFORM 1 FROM batches WHERE batch_id = p_batch_id FOR UPDATE;
     IF NOT FOUND THEN
         RAISE EXCEPTION 'Unknown batch ID: %', p_batch_id;
     END IF;
 
     BEGIN
-        SELECT count(*), count(*) FILTER (WHERE f.source_type = v_source_type)
-        INTO v_file_count, v_matching_files
+        SELECT COUNT(*), MIN(source_type)
+        INTO v_file_count, v_source_type
         FROM (
-            SELECT 'logs'::text AS source_type
-            FROM public.batch_source_files AS l WHERE l.batch_id = p_batch_id
+            SELECT 'logs' AS source_type
+            FROM batch_source_files bsf
+            WHERE bsf.batch_id = p_batch_id
             UNION ALL
-            SELECT sf.source_type
-            FROM public.batch_supplementary_files AS l
-            JOIN public.supplementary_source_files AS sf USING (supplementary_file_id)
-            WHERE l.batch_id = p_batch_id
-        ) AS f;
+            SELECT f.source_type
+            FROM batch_supplementary_files b
+            JOIN supplementary_source_files f USING (supplementary_file_id)
+            WHERE b.batch_id = p_batch_id
+        ) files;
 
-        IF v_file_count <> 1 OR v_matching_files <> 1 THEN
-            RAISE EXCEPTION 'Batch % has type %, % file links, and % matching links',
-                p_batch_id, v_source_type, v_file_count, v_matching_files;
+        IF v_file_count <> 1 THEN
+            RAISE EXCEPTION 'Batch % must link to exactly one source file (found %).',
+                p_batch_id, v_file_count;
         END IF;
 
         v_step := 'loading_warehouse_' || v_source_type;
         CASE v_source_type
             WHEN 'logs' THEN
-                CALL public.load_dim_semester(p_batch_id);
+                CALL load_dim_semester(p_batch_id);
                 CALL load_subjects(p_batch_id);
                 CALL add_to_dim_user(p_batch_id);
                 CALL add_to_dim_component(p_batch_id);
@@ -1631,8 +1597,8 @@ BEGIN
             ON dse.semester_id = c.semester_id
 
         WHERE s.is_relevant
-          AND ef.event_time >= dse.teaching_period_start
-          AND ef.event_time < (((dse.teaching_period_end AT TIME ZONE 'Europe/Budapest')::date + interval '1 day') AT TIME ZONE 'Europe/Budapest')
+          AND ef.event_time >= (dse.first_teaching_day::timestamp AT TIME ZONE 'Europe/Budapest')
+          AND ef.event_time < ((dse.teaching_period_end + 1)::timestamp AT TIME ZONE 'Europe/Budapest')
     ),
 
     course_week_counts AS (
@@ -1696,7 +1662,12 @@ CREATE PROCEDURE public.refresh_course_weekly_activity(IN p_course_ids bigint[])
     LANGUAGE plpgsql
     AS $$
 BEGIN
-    -- Rebuild the selected courses from all qualifying events.
+    -- Serialize overlapping refreshes before replacing their course-week rows.
+    PERFORM c.course_id
+    FROM public.courses c
+    WHERE c.course_id = ANY (p_course_ids)
+    ORDER BY c.course_id
+    FOR NO KEY UPDATE;
     DELETE FROM public.course_weekly_activity cwa
     WHERE course_id = ANY (p_course_ids);
 
@@ -1717,9 +1688,12 @@ BEGIN
         calculated_at
     )
     WITH affected_courses AS (
-        SELECT c.course_id
+        SELECT c.course_id, ds.first_teaching_day, ds.teaching_period_end
         FROM public.courses c
+        JOIN public.subjects s ON s.subject_id = c.subject_id
+        JOIN public.dim_semester ds ON ds.semester_id = c.semester_id
         WHERE c.course_id = ANY (p_course_ids)
+          AND s.is_relevant
     ),
 
     enrollment_counts AS (
@@ -1755,27 +1729,30 @@ BEGIN
         JOIN affected_courses ac
             ON ac.course_id = ef.course_id
 
-        JOIN public.courses c
-            ON c.course_id = ef.course_id
-
-        JOIN public.subjects s
-            ON s.subject_id = c.subject_id
-
-        JOIN public.dim_semester dse
-            ON dse.semester_id = c.semester_id
-
         JOIN public.enrollments e
             ON e.course_id = ef.course_id
            AND e.user_id = ef.user_id
            AND e.role_id = 5
 
-        WHERE s.is_relevant
-          AND ef.event_time >= dse.teaching_period_start
-          AND ef.event_time < (((dse.teaching_period_end AT TIME ZONE 'Europe/Budapest')::date + interval '1 day') AT TIME ZONE 'Europe/Budapest')
+        WHERE ef.event_time >= (ac.first_teaching_day::timestamp AT TIME ZONE 'Europe/Budapest')
+          AND ef.event_time < ((ac.teaching_period_end + 1)::timestamp AT TIME ZONE 'Europe/Budapest')
 
         GROUP BY
             ef.course_id,
             date_trunc('week', ef.event_time, 'Europe/Budapest')
+    ),
+
+    -- Generate local Monday midnights so weeks remain aligned across DST.
+    reporting_weeks AS (
+        SELECT
+            ac.course_id,
+            weeks.monday AT TIME ZONE 'Europe/Budapest' AS week_start
+        FROM affected_courses ac
+        CROSS JOIN LATERAL generate_series(
+            date_trunc('week', ac.first_teaching_day::timestamp),
+            ac.teaching_period_end::timestamp,
+            interval '1 week'
+        ) AS weeks(monday)
     ),
 
     course_totals AS (
@@ -1789,61 +1766,26 @@ BEGIN
     )
 
     SELECT
-        w.course_id,
-        w.week_start,
-        w.event_count,
-        ec.currently_enrolled_students,
-        ec.ever_enrolled_students,
-        w.active_students_week,
-        ct.total_course_events,
-
-        ROUND(
-            w.event_count::numeric
-            / NULLIF(ct.total_course_events, 0),
-            6
-        ) AS norm_by_course_total,
-
-        ROUND(
-            w.event_count::numeric
-            / NULLIF(w.active_students_week, 0),
-            6
-        ) AS events_per_active_student,
-
-        ROUND(
-            w.active_students_week::numeric
-            / NULLIF(ct.peak_active_students, 0),
-            6
-        ) AS active_student_share_of_peak,
-
-        ROUND(
-            w.event_count::numeric
-            / NULLIF(ct.avg_weekly_events, 0),
-            6
-        ) AS event_count_vs_avg_week_proxy,
-
-        ROUND(
-            w.current_roster_events::numeric
-            / NULLIF(ec.currently_enrolled_students, 0),
-            6
-        ) AS events_per_currently_enrolled_student,
-
-        ROUND(
-            w.active_current_students::numeric
-            / NULLIF(ec.currently_enrolled_students, 0),
-            6
-        ) AS active_share_of_currently_enrolled,
-
+        rw.course_id,
+        rw.week_start,
+        COALESCE(w.event_count, 0),
+        COALESCE(ec.currently_enrolled_students, 0),
+        COALESCE(ec.ever_enrolled_students, 0),
+        COALESCE(w.active_students_week, 0),
+        COALESCE(ct.total_course_events, 0),
+        ROUND(COALESCE(w.event_count, 0)::numeric / NULLIF(ct.total_course_events, 0), 6),
+        ROUND(w.event_count::numeric / NULLIF(w.active_students_week, 0), 6),
+        ROUND(COALESCE(w.active_students_week, 0)::numeric / NULLIF(ct.peak_active_students, 0), 6),
+        ROUND(COALESCE(w.event_count, 0)::numeric / NULLIF(ct.avg_weekly_events, 0), 6),
+        ROUND(COALESCE(w.current_roster_events, 0)::numeric / NULLIF(ec.currently_enrolled_students, 0), 6),
+        ROUND(COALESCE(w.active_current_students, 0)::numeric / NULLIF(ec.currently_enrolled_students, 0), 6),
         now()
+    FROM reporting_weeks rw
+    LEFT JOIN weekly w USING (course_id, week_start)
+    LEFT JOIN course_totals ct ON ct.course_id = rw.course_id
+    LEFT JOIN enrollment_counts ec ON ec.course_id = rw.course_id;
 
-    FROM weekly w
-    JOIN course_totals ct
-        ON ct.course_id = w.course_id
-    JOIN enrollment_counts ec
-        ON ec.course_id = w.course_id;
-
-	
-	ANALYZE public.course_weekly_activity;
-	
+    ANALYZE public.course_weekly_activity;
 END;
 $$;
 
@@ -1912,8 +1854,8 @@ BEGIN
     WHERE s.is_relevant
       AND ef.component_id IS NOT NULL
       AND ef.target_id IS NOT NULL
-      AND ef.event_time >= dse.teaching_period_start
-      AND ef.event_time < (((dse.teaching_period_end AT TIME ZONE 'Europe/Budapest')::date + interval '1 day') AT TIME ZONE 'Europe/Budapest')
+      AND ef.event_time >= (dse.first_teaching_day::timestamp AT TIME ZONE 'Europe/Budapest')
+      AND ef.event_time < ((dse.teaching_period_end + 1)::timestamp AT TIME ZONE 'Europe/Budapest')
 
     GROUP BY
         ef.course_id,
@@ -1990,8 +1932,8 @@ BEGIN
         JOIN public.dim_event_name den
             ON den.event_name_id = ef.event_name_id
         WHERE s.is_relevant
-          AND ef.event_time >= ds.teaching_period_start
-          AND ef.event_time < (((ds.teaching_period_end AT TIME ZONE 'Europe/Budapest')::date + interval '1 day') AT TIME ZONE 'Europe/Budapest')
+          AND ef.event_time >= (ds.first_teaching_day::timestamp AT TIME ZONE 'Europe/Budapest')
+          AND ef.event_time < ((ds.teaching_period_end + 1)::timestamp AT TIME ZONE 'Europe/Budapest')
     ),
 
     target_base AS (

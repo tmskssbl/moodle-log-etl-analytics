@@ -447,6 +447,30 @@ ALTER TABLE ONLY public.raw_logs_data
 
 
 --
+-- Name: user_role_codes user_role_codes_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.user_role_codes
+    ADD CONSTRAINT user_role_codes_pkey PRIMARY KEY (role_id);
+
+
+--
+-- Name: user_role_codes user_role_codes_role_name_hu_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.user_role_codes
+    ADD CONSTRAINT user_role_codes_role_name_hu_key UNIQUE (role_name_hu);
+
+
+--
+-- Name: user_role_codes user_role_codes_role_name_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.user_role_codes
+    ADD CONSTRAINT user_role_codes_role_name_key UNIQUE (role_name);
+
+
+--
 -- Name: batch_source_files batch_source_files_batch_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -759,6 +783,14 @@ ALTER TABLE ONLY public.event_fact
 
 
 --
+-- Name: enrollments fk_enrollments_user_role; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.enrollments
+    ADD CONSTRAINT fk_enrollments_user_role FOREIGN KEY (role_id) REFERENCES public.user_role_codes(role_id);
+
+
+--
 -- Name: etl_rejected_rows fk_etl_rejected_rows_batch; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -902,19 +934,27 @@ ALTER TABLE ONLY public.timetable
     ADD CONSTRAINT timetable_course_id_fkey FOREIGN KEY (course_id) REFERENCES public.courses(course_id);
 
 
---
--- Name: batch_source_files set_batch_source_type; Type: TRIGGER; Schema: public; Owner: -
---
 
-CREATE TRIGGER set_batch_source_type BEFORE INSERT OR UPDATE OF batch_id, source_file_id
-    ON public.batch_source_files FOR EACH ROW EXECUTE FUNCTION public.set_linked_batch_source_type();
+ALTER TABLE public.etl_rejected_participants
+    ADD CONSTRAINT etl_rejected_participants_batch_file_fkey
+        FOREIGN KEY (batch_id, supplementary_file_id)
+        REFERENCES public.batch_supplementary_files (batch_id, supplementary_file_id),
+    ADD CONSTRAINT etl_rejected_participants_raw_fkey
+        FOREIGN KEY (supplementary_file_id, source_row_number)
+        REFERENCES public.raw_participants_data (supplementary_file_id, source_row_number);
 
+ALTER TABLE public.etl_rejected_results
+    ADD CONSTRAINT etl_rejected_results_batch_file_fkey
+        FOREIGN KEY (batch_id, supplementary_file_id)
+        REFERENCES public.batch_supplementary_files (batch_id, supplementary_file_id),
+    ADD CONSTRAINT etl_rejected_results_raw_fkey
+        FOREIGN KEY (supplementary_file_id, source_row_number)
+        REFERENCES public.raw_results_data (supplementary_file_id, source_row_number);
 
---
--- Name: batch_supplementary_files set_batch_source_type; Type: TRIGGER; Schema: public; Owner: -
---
-
-CREATE TRIGGER set_batch_source_type BEFORE INSERT OR UPDATE OF batch_id, supplementary_file_id
-    ON public.batch_supplementary_files FOR EACH ROW EXECUTE FUNCTION public.set_linked_batch_source_type();
-
-
+ALTER TABLE public.etl_rejected_timetable
+    ADD CONSTRAINT etl_rejected_timetable_batch_file_fkey
+        FOREIGN KEY (batch_id, supplementary_file_id)
+        REFERENCES public.batch_supplementary_files (batch_id, supplementary_file_id),
+    ADD CONSTRAINT etl_rejected_timetable_raw_fkey
+        FOREIGN KEY (supplementary_file_id, source_row_number)
+        REFERENCES public.raw_timetable_data (supplementary_file_id, source_row_number);

@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict QUQaMCeoRkt9R9OUGPcQyTLvps0ohViwQIomKGoygYRpFlpfKH5ALSO2ax0xjvk
+\restrict dKgXQfrVw5hSwInVteCkvjw26N6uRWery1RhuA4p90hOToKtXOcR405f7rqh4qQ
 
 -- Dumped from database version 18.3
 -- Dumped by pg_dump version 18.3
@@ -1753,6 +1753,12 @@ BEGIN
                 RAISE EXCEPTION 'Unsupported warehouse source type: %', v_source_type;
         END CASE;
 
+		IF v_source_type IN ('participants', 'results', 'timetable') THEN
+		    SELECT r.matched_rows
+		    INTO v_fact_row_count
+		    FROM public.reconcile_supplementary_batch(p_batch_id) AS r;
+		END IF;
+
         UPDATE batches
         SET status = 'processing',
             current_step = 'warehouse_loaded',
@@ -2974,9 +2980,16 @@ CREATE TABLE public.batches (
     fact_row_count bigint,
     previously_loaded_row_count integer,
     source_type text,
+    cleaning_duration_ms bigint,
+    missing_row_count bigint,
+    duplicate_row_count bigint,
+    reconciliation_passed boolean,
     CONSTRAINT batches_clean_row_count_check CHECK (((clean_row_count IS NULL) OR (clean_row_count >= 0))),
+    CONSTRAINT batches_cleaning_duration_ms_check CHECK ((cleaning_duration_ms >= 0)),
+    CONSTRAINT batches_duplicate_row_count_check CHECK ((duplicate_row_count >= 0)),
     CONSTRAINT batches_fact_row_count_check CHECK ((fact_row_count >= 0)),
     CONSTRAINT batches_invalid_row_count_check CHECK ((invalid_row_count >= 0)),
+    CONSTRAINT batches_missing_row_count_check CHECK ((missing_row_count >= 0)),
     CONSTRAINT batches_previously_loaded_row_count_check CHECK ((previously_loaded_row_count >= 0)),
     CONSTRAINT batches_raw_row_count_check CHECK (((raw_row_count IS NULL) OR (raw_row_count >= 0))),
     CONSTRAINT batches_status_check CHECK ((status = ANY (ARRAY['created'::text, 'loading'::text, 'processing'::text, 'completed'::text, 'failed'::text, 'deleted'::text, 'retry'::text]))),
@@ -3245,7 +3258,9 @@ CREATE TABLE public.course_weekly_activity (
     event_count_vs_avg_week_proxy numeric(12,6),
     events_per_currently_enrolled_student numeric(12,6),
     active_share_of_currently_enrolled numeric(12,6),
-    calculated_at timestamp with time zone DEFAULT now() NOT NULL
+    calculated_at timestamp with time zone DEFAULT now() NOT NULL,
+    iso_week integer GENERATED ALWAYS AS ((EXTRACT(week FROM (week_start AT TIME ZONE 'Europe/Budapest'::text)))::integer) STORED NOT NULL,
+    iso_year integer GENERATED ALWAYS AS ((EXTRACT(isoyear FROM (week_start AT TIME ZONE 'Europe/Budapest'::text)))::integer) STORED NOT NULL
 );
 
 
@@ -3557,6 +3572,68 @@ ALTER TABLE public.enrollments ALTER COLUMN enrollment_id ADD GENERATED ALWAYS A
 
 
 --
+-- Name: etl_rejected_participants; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.etl_rejected_participants (
+    rejection_id bigint NOT NULL,
+    batch_id bigint NOT NULL,
+    supplementary_file_id bigint NOT NULL,
+    source_row_number bigint NOT NULL,
+    source_item_number integer,
+    rejection_reason text NOT NULL,
+    rejected_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT etl_rejected_participants_rejection_reason_check CHECK ((rejection_reason ~ '[^[:space:]]'::text)),
+    CONSTRAINT etl_rejected_participants_source_item_number_check CHECK ((source_item_number > 0))
+);
+
+
+--
+-- Name: etl_rejected_participants_rejection_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.etl_rejected_participants ALTER COLUMN rejection_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.etl_rejected_participants_rejection_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: etl_rejected_results; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.etl_rejected_results (
+    rejection_id bigint NOT NULL,
+    batch_id bigint NOT NULL,
+    supplementary_file_id bigint NOT NULL,
+    source_row_number bigint NOT NULL,
+    source_item_number integer,
+    rejection_reason text NOT NULL,
+    rejected_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT etl_rejected_results_rejection_reason_check CHECK ((rejection_reason ~ '[^[:space:]]'::text)),
+    CONSTRAINT etl_rejected_results_source_item_number_check CHECK ((source_item_number > 0))
+);
+
+
+--
+-- Name: etl_rejected_results_rejection_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.etl_rejected_results ALTER COLUMN rejection_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.etl_rejected_results_rejection_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
 -- Name: etl_rejected_rows; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -3596,7 +3673,7 @@ CREATE TABLE public.etl_rejected_rows (
     invalid_origin boolean DEFAULT false NOT NULL,
     invalid_component boolean DEFAULT false NOT NULL,
     invalid_event_name_mapping boolean DEFAULT false NOT NULL,
-    invalid_event_type_mapping boolean DEFAULT false NOT NULL,
+    invalid_target_type_mapping boolean DEFAULT false CONSTRAINT etl_rejected_rows_invalid_event_type_mapping_not_null NOT NULL,
     invalid_duplicate boolean DEFAULT false NOT NULL,
     rejected_at timestamp with time zone DEFAULT now() NOT NULL
 );
@@ -3608,6 +3685,94 @@ CREATE TABLE public.etl_rejected_rows (
 
 ALTER TABLE public.etl_rejected_rows ALTER COLUMN rejection_id ADD GENERATED ALWAYS AS IDENTITY (
     SEQUENCE NAME public.etl_rejected_rows_rejection_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: etl_rejected_timetable; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.etl_rejected_timetable (
+    rejection_id bigint NOT NULL,
+    batch_id bigint NOT NULL,
+    supplementary_file_id bigint NOT NULL,
+    source_row_number bigint NOT NULL,
+    source_item_number integer,
+    rejection_reason text NOT NULL,
+    rejected_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT etl_rejected_timetable_rejection_reason_check CHECK ((rejection_reason ~ '[^[:space:]]'::text)),
+    CONSTRAINT etl_rejected_timetable_source_item_number_check CHECK ((source_item_number > 0))
+);
+
+
+--
+-- Name: etl_rejected_timetable_rejection_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.etl_rejected_timetable ALTER COLUMN rejection_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.etl_rejected_timetable_rejection_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: etl_run_batches; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.etl_run_batches (
+    run_id bigint NOT NULL,
+    batch_id bigint NOT NULL,
+    status text DEFAULT 'pending'::text NOT NULL,
+    CONSTRAINT etl_run_batches_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'processing'::text, 'completed'::text, 'failed'::text])))
+);
+
+
+--
+-- Name: etl_runs; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.etl_runs (
+    run_id bigint NOT NULL,
+    started_at timestamp with time zone DEFAULT clock_timestamp() NOT NULL,
+    finished_at timestamp with time zone,
+    status text DEFAULT 'running'::text NOT NULL,
+    ingestion_duration_ms bigint,
+    cleaning_duration_ms bigint,
+    warehouse_duration_ms bigint,
+    reconciliation_duration_ms bigint,
+    aggregate_refresh_duration_ms bigint,
+    mv_refresh_duration_ms bigint,
+    refreshed_course_count bigint,
+    error_message text,
+    empty_run boolean DEFAULT false NOT NULL,
+    memory_limit_mb integer,
+    CONSTRAINT etl_runs_aggregate_refresh_duration_ms_check CHECK ((aggregate_refresh_duration_ms >= 0)),
+    CONSTRAINT etl_runs_cleaning_duration_ms_check CHECK ((cleaning_duration_ms >= 0)),
+    CONSTRAINT etl_runs_ingestion_duration_ms_check CHECK ((ingestion_duration_ms >= 0)),
+    CONSTRAINT etl_runs_mv_refresh_duration_ms_check CHECK ((mv_refresh_duration_ms >= 0)),
+    CONSTRAINT etl_runs_reconciliation_duration_ms_check CHECK ((reconciliation_duration_ms >= 0)),
+    CONSTRAINT etl_runs_refreshed_course_count_check CHECK ((refreshed_course_count >= 0)),
+    CONSTRAINT etl_runs_status_check CHECK ((status = ANY (ARRAY['running'::text, 'completed'::text, 'partially_completed'::text, 'failed'::text]))),
+    CONSTRAINT etl_runs_time_check CHECK ((finished_at >= started_at)),
+    CONSTRAINT etl_runs_warehouse_duration_ms_check CHECK ((warehouse_duration_ms >= 0))
+);
+
+
+--
+-- Name: etl_runs_run_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.etl_runs ALTER COLUMN run_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.etl_runs_run_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -3760,6 +3925,39 @@ ALTER TABLE public.event_fact ALTER COLUMN event_id ADD GENERATED ALWAYS AS IDEN
     NO MAXVALUE
     CACHE 1
 );
+
+
+--
+-- Name: mv_batch_affected_courses; Type: MATERIALIZED VIEW; Schema: public; Owner: -
+--
+
+CREATE MATERIALIZED VIEW public.mv_batch_affected_courses AS
+ WITH affected_courses AS (
+         SELECT DISTINCT ef.batch_id,
+            ef.course_id,
+            'logs'::text AS source_type
+           FROM public.event_fact ef
+          WHERE (ef.course_id IS NOT NULL)
+        UNION ALL
+         SELECT DISTINCT cp.batch_id,
+            c_1.course_id,
+            'participants'::text AS source_type
+           FROM (public.clean_participants_data cp
+             LEFT JOIN public.courses c_1 ON ((c_1.internal_course_id = cp.internal_course_id)))
+        )
+ SELECT ac.batch_id,
+    ac.course_id,
+    c.internal_course_id,
+    c.subject_id,
+    c.semester_id,
+    bool_or((ac.source_type = 'logs'::text)) AS affected_by_logs,
+    bool_or((ac.source_type = 'participants'::text)) AS affected_by_participants
+   FROM ((affected_courses ac
+     JOIN public.batches b ON ((b.batch_id = ac.batch_id)))
+     JOIN public.courses c ON ((c.course_id = ac.course_id)))
+  WHERE (((b.status = 'processing'::text) AND (b.current_step = 'warehouse_loaded'::text)) OR ((b.status = 'completed'::text) AND (b.current_step = 'completed'::text)))
+  GROUP BY ac.batch_id, ac.course_id, c.internal_course_id, c.subject_id, c.semester_id
+  WITH NO DATA;
 
 
 --
@@ -4082,6 +4280,9 @@ CREATE TABLE public.student_course_component_activity (
     first_event_time timestamp with time zone,
     last_event_time timestamp with time zone,
     calculated_at timestamp with time zone DEFAULT now() NOT NULL,
+    week_start timestamp with time zone GENERATED ALWAYS AS ((date_trunc('week'::text, (day_start AT TIME ZONE 'Europe/Budapest'::text)) AT TIME ZONE 'Europe/Budapest'::text)) STORED NOT NULL,
+    iso_week integer GENERATED ALWAYS AS ((EXTRACT(week FROM (day_start AT TIME ZONE 'Europe/Budapest'::text)))::integer) STORED NOT NULL,
+    iso_year integer GENERATED ALWAYS AS ((EXTRACT(isoyear FROM (day_start AT TIME ZONE 'Europe/Budapest'::text)))::integer) STORED NOT NULL,
     CONSTRAINT scca_active_days_check CHECK (((active_days >= 0) AND (active_days <= 1))),
     CONSTRAINT scca_distinct_event_names_check CHECK (((distinct_event_names >= 0) AND (distinct_event_names <= event_count))),
     CONSTRAINT scca_event_count_check CHECK ((event_count >= 0)),
@@ -4214,6 +4415,86 @@ CREATE TABLE public.user_role_codes (
     role_name text NOT NULL,
     role_name_hu text NOT NULL
 );
+
+
+--
+-- Name: v_course_ids; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v_course_ids (
+    "array" bigint[]
+);
+
+
+--
+-- Name: vw_batch_semester; Type: VIEW; Schema: public; Owner: -
+--
+
+CREATE VIEW public.vw_batch_semester AS
+ WITH semester_candidates AS (
+         SELECT DISTINCT l.batch_id,
+            ds.semester_id
+           FROM (public.clean_logs_data l
+             LEFT JOIN public.dim_semester ds ON (((ds.academic_year = l.academic_year) AND (ds.semester = l.semester))))
+        UNION
+         SELECT DISTINCT p.batch_id,
+            c.semester_id
+           FROM (public.clean_participants_data p
+             LEFT JOIN public.courses c ON ((c.internal_course_id = p.internal_course_id)))
+        UNION
+         SELECT DISTINCT r.batch_id,
+            ds.semester_id
+           FROM (public.clean_results_data r
+             LEFT JOIN public.dim_semester ds ON (((ds.academic_year = r.academic_year) AND (ds.semester = r.semester))))
+        UNION
+         SELECT DISTINCT t.batch_id,
+            ds.semester_id
+           FROM (public.clean_timetable_data t
+             LEFT JOIN public.dim_semester ds ON (((ds.academic_year = t.academic_year) AND (ds.semester = t.semester))))
+        )
+ SELECT b.batch_id,
+        CASE
+            WHEN ((count(sc.semester_id) = 1) AND (count(*) = 1)) THEN min(sc.semester_id)
+            ELSE NULL::bigint
+        END AS semester_id,
+    count(DISTINCT sc.semester_id) AS semester_count
+   FROM (public.batches b
+     LEFT JOIN semester_candidates sc ON ((sc.batch_id = b.batch_id)))
+  GROUP BY b.batch_id;
+
+
+--
+-- Name: vw_data_quality_coverage; Type: VIEW; Schema: public; Owner: -
+--
+
+CREATE VIEW public.vw_data_quality_coverage AS
+ SELECT ds.semester_id,
+    ds.academic_year,
+    ds.semester,
+    st.source_type,
+    count(b.batch_id) AS batch_count,
+    sum(b.raw_row_count) AS raw_row_count,
+    sum(b.invalid_row_count) AS invalid_row_count,
+    ((sum(b.invalid_row_count))::numeric / (NULLIF(sum(b.raw_row_count), 0))::numeric) AS rejection_rate
+   FROM (((public.dim_semester ds
+     CROSS JOIN ( VALUES ('moodle_logs'::text), ('participants'::text), ('results'::text), ('timetable'::text)) st(source_type))
+     LEFT JOIN public.vw_batch_semester bs ON ((bs.semester_id = ds.semester_id)))
+     LEFT JOIN public.batches b ON (((b.batch_id = bs.batch_id) AND (b.source_type = st.source_type) AND (b.status = 'completed'::text))))
+  GROUP BY ds.semester_id, ds.academic_year, ds.semester, st.source_type;
+
+
+--
+-- Name: vw_rejection_summary; Type: VIEW; Schema: public; Owner: -
+--
+
+CREATE VIEW public.vw_rejection_summary AS
+ SELECT r.batch_id,
+    v.rejection_reason,
+    count(*) AS rejected_row_count
+   FROM (public.etl_rejected_rows r
+     CROSS JOIN LATERAL ( VALUES ('invalid_event_time'::text,r.invalid_event_time), ('invalid_subject_name'::text,r.invalid_subject_name), ('invalid_subject_key'::text,r.invalid_subject_key), ('invalid_target_type'::text,r.invalid_target_type), ('invalid_other_target'::text,r.invalid_other_target), ('invalid_username'::text,r.invalid_username), ('invalid_ip_origin'::text,r.invalid_ip_origin), ('invalid_unknown_ip_origin'::text,r.invalid_unknown_ip_origin), ('invalid_ip'::text,r.invalid_ip), ('invalid_origin'::text,r.invalid_origin), ('invalid_component'::text,r.invalid_component), ('invalid_event_name_mapping'::text,r.invalid_event_name_mapping), ('invalid_event_type_mapping'::text,r.invalid_target_type_mapping), ('invalid_duplicate'::text,r.invalid_duplicate)) v(rejection_reason, is_invalid))
+  WHERE v.is_invalid
+  GROUP BY r.batch_id, v.rejection_reason;
 
 
 --
@@ -4489,11 +4770,75 @@ ALTER TABLE ONLY public.enrollments
 
 
 --
+-- Name: etl_rejected_participants etl_rejected_participants_batch_id_supplementary_file_id_so_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.etl_rejected_participants
+    ADD CONSTRAINT etl_rejected_participants_batch_id_supplementary_file_id_so_key UNIQUE NULLS NOT DISTINCT (batch_id, supplementary_file_id, source_row_number, source_item_number);
+
+
+--
+-- Name: etl_rejected_participants etl_rejected_participants_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.etl_rejected_participants
+    ADD CONSTRAINT etl_rejected_participants_pkey PRIMARY KEY (rejection_id);
+
+
+--
+-- Name: etl_rejected_results etl_rejected_results_batch_id_supplementary_file_id_source__key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.etl_rejected_results
+    ADD CONSTRAINT etl_rejected_results_batch_id_supplementary_file_id_source__key UNIQUE NULLS NOT DISTINCT (batch_id, supplementary_file_id, source_row_number, source_item_number);
+
+
+--
+-- Name: etl_rejected_results etl_rejected_results_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.etl_rejected_results
+    ADD CONSTRAINT etl_rejected_results_pkey PRIMARY KEY (rejection_id);
+
+
+--
 -- Name: etl_rejected_rows etl_rejected_rows_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.etl_rejected_rows
     ADD CONSTRAINT etl_rejected_rows_pkey PRIMARY KEY (rejection_id);
+
+
+--
+-- Name: etl_rejected_timetable etl_rejected_timetable_batch_id_supplementary_file_id_sourc_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.etl_rejected_timetable
+    ADD CONSTRAINT etl_rejected_timetable_batch_id_supplementary_file_id_sourc_key UNIQUE NULLS NOT DISTINCT (batch_id, supplementary_file_id, source_row_number, source_item_number);
+
+
+--
+-- Name: etl_rejected_timetable etl_rejected_timetable_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.etl_rejected_timetable
+    ADD CONSTRAINT etl_rejected_timetable_pkey PRIMARY KEY (rejection_id);
+
+
+--
+-- Name: etl_run_batches etl_run_batches_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.etl_run_batches
+    ADD CONSTRAINT etl_run_batches_pkey PRIMARY KEY (run_id, batch_id);
+
+
+--
+-- Name: etl_runs etl_runs_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.etl_runs
+    ADD CONSTRAINT etl_runs_pkey PRIMARY KEY (run_id);
 
 
 --
@@ -4724,6 +5069,13 @@ CREATE UNIQUE INDEX clean_timetable_lineage_idx ON public.clean_timetable_data U
 
 
 --
+-- Name: idx_etl_run_batches_batch_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_etl_run_batches_batch_id ON public.etl_run_batches USING btree (batch_id);
+
+
+--
 -- Name: idx_event_fact_batch_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -4752,10 +5104,24 @@ CREATE INDEX idx_event_fact_time ON public.event_fact USING btree (event_time);
 
 
 --
+-- Name: idx_scca_course_week; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_scca_course_week ON public.student_course_component_activity USING btree (course_id, week_start);
+
+
+--
 -- Name: idx_timetable_course_start; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE INDEX idx_timetable_course_start ON public.timetable USING btree (course_id, start_time);
+
+
+--
+-- Name: ix_mv_batch_affected_courses_course; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_mv_batch_affected_courses_course ON public.mv_batch_affected_courses USING btree (course_id);
 
 
 --
@@ -4805,6 +5171,13 @@ CREATE INDEX mv_event_timing_course_user_idx ON public.mv_event_class_timing USI
 --
 
 CREATE UNIQUE INDEX mv_event_timing_event_uq ON public.mv_event_class_timing USING btree (event_id);
+
+
+--
+-- Name: ux_mv_batch_affected_courses; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX ux_mv_batch_affected_courses ON public.mv_batch_affected_courses USING btree (batch_id, course_id);
 
 
 --
@@ -5013,6 +5386,70 @@ ALTER TABLE ONLY public.enrollment_groups
 
 ALTER TABLE ONLY public.enrollments
     ADD CONSTRAINT enrollment_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.dim_user(user_id);
+
+
+--
+-- Name: etl_rejected_participants etl_rejected_participants_batch_file_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.etl_rejected_participants
+    ADD CONSTRAINT etl_rejected_participants_batch_file_fkey FOREIGN KEY (batch_id, supplementary_file_id) REFERENCES public.batch_supplementary_files(batch_id, supplementary_file_id);
+
+
+--
+-- Name: etl_rejected_participants etl_rejected_participants_raw_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.etl_rejected_participants
+    ADD CONSTRAINT etl_rejected_participants_raw_fkey FOREIGN KEY (supplementary_file_id, source_row_number) REFERENCES public.raw_participants_data(supplementary_file_id, source_row_number);
+
+
+--
+-- Name: etl_rejected_results etl_rejected_results_batch_file_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.etl_rejected_results
+    ADD CONSTRAINT etl_rejected_results_batch_file_fkey FOREIGN KEY (batch_id, supplementary_file_id) REFERENCES public.batch_supplementary_files(batch_id, supplementary_file_id);
+
+
+--
+-- Name: etl_rejected_results etl_rejected_results_raw_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.etl_rejected_results
+    ADD CONSTRAINT etl_rejected_results_raw_fkey FOREIGN KEY (supplementary_file_id, source_row_number) REFERENCES public.raw_results_data(supplementary_file_id, source_row_number);
+
+
+--
+-- Name: etl_rejected_timetable etl_rejected_timetable_batch_file_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.etl_rejected_timetable
+    ADD CONSTRAINT etl_rejected_timetable_batch_file_fkey FOREIGN KEY (batch_id, supplementary_file_id) REFERENCES public.batch_supplementary_files(batch_id, supplementary_file_id);
+
+
+--
+-- Name: etl_rejected_timetable etl_rejected_timetable_raw_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.etl_rejected_timetable
+    ADD CONSTRAINT etl_rejected_timetable_raw_fkey FOREIGN KEY (supplementary_file_id, source_row_number) REFERENCES public.raw_timetable_data(supplementary_file_id, source_row_number);
+
+
+--
+-- Name: etl_run_batches etl_run_batches_batch_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.etl_run_batches
+    ADD CONSTRAINT etl_run_batches_batch_id_fkey FOREIGN KEY (batch_id) REFERENCES public.batches(batch_id);
+
+
+--
+-- Name: etl_run_batches etl_run_batches_run_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.etl_run_batches
+    ADD CONSTRAINT etl_run_batches_run_id_fkey FOREIGN KEY (run_id) REFERENCES public.etl_runs(run_id);
 
 
 --
@@ -5275,5 +5712,5 @@ ALTER TABLE ONLY public.timetable
 -- PostgreSQL database dump complete
 --
 
-\unrestrict QUQaMCeoRkt9R9OUGPcQyTLvps0ohViwQIomKGoygYRpFlpfKH5ALSO2ax0xjvk
+\unrestrict dKgXQfrVw5hSwInVteCkvjw26N6uRWery1RhuA4p90hOToKtXOcR405f7rqh4qQ
 

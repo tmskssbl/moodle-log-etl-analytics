@@ -244,12 +244,12 @@ def main():
     parser = argparse.ArgumentParser(description="Load selected Moodle log exports into RAW")
     parser.add_argument("--claim-batches", action="store_true",
                         help="claim processing batches and write the Alteryx handoff as JSON")
-    parser.add_argument("files", nargs="+", type=Path, help="paths to logs_*_hash.csv exports")
+    parser.add_argument("files", nargs="+", type=Path, help="paths to logs_*.csv exports")
     args = parser.parse_args()
     paths = [path.resolve() for path in args.files]
     for path in paths:
-        if not path.is_file() or not path.match("logs_*_hash.csv"):
-            parser.error(f"Expected an existing logs_*_hash.csv file: {path}")
+        if not path.is_file() or not path.match("logs_*.csv"):
+            parser.error(f"Expected an existing logs_*.csv file: {path}")
 
     dsn = os.environ.get("PG_DSN")
     if not dsn:

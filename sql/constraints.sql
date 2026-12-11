@@ -271,11 +271,75 @@ ALTER TABLE ONLY public.enrollments
 
 
 --
+-- Name: etl_rejected_participants etl_rejected_participants_batch_id_supplementary_file_id_so_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.etl_rejected_participants
+    ADD CONSTRAINT etl_rejected_participants_batch_id_supplementary_file_id_so_key UNIQUE NULLS NOT DISTINCT (batch_id, supplementary_file_id, source_row_number, source_item_number);
+
+
+--
+-- Name: etl_rejected_participants etl_rejected_participants_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.etl_rejected_participants
+    ADD CONSTRAINT etl_rejected_participants_pkey PRIMARY KEY (rejection_id);
+
+
+--
+-- Name: etl_rejected_results etl_rejected_results_batch_id_supplementary_file_id_source__key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.etl_rejected_results
+    ADD CONSTRAINT etl_rejected_results_batch_id_supplementary_file_id_source__key UNIQUE NULLS NOT DISTINCT (batch_id, supplementary_file_id, source_row_number, source_item_number);
+
+
+--
+-- Name: etl_rejected_results etl_rejected_results_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.etl_rejected_results
+    ADD CONSTRAINT etl_rejected_results_pkey PRIMARY KEY (rejection_id);
+
+
+--
 -- Name: etl_rejected_rows etl_rejected_rows_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.etl_rejected_rows
     ADD CONSTRAINT etl_rejected_rows_pkey PRIMARY KEY (rejection_id);
+
+
+--
+-- Name: etl_rejected_timetable etl_rejected_timetable_batch_id_supplementary_file_id_sourc_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.etl_rejected_timetable
+    ADD CONSTRAINT etl_rejected_timetable_batch_id_supplementary_file_id_sourc_key UNIQUE NULLS NOT DISTINCT (batch_id, supplementary_file_id, source_row_number, source_item_number);
+
+
+--
+-- Name: etl_rejected_timetable etl_rejected_timetable_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.etl_rejected_timetable
+    ADD CONSTRAINT etl_rejected_timetable_pkey PRIMARY KEY (rejection_id);
+
+
+--
+-- Name: etl_run_batches etl_run_batches_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.etl_run_batches
+    ADD CONSTRAINT etl_run_batches_pkey PRIMARY KEY (run_id, batch_id);
+
+
+--
+-- Name: etl_runs etl_runs_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.etl_runs
+    ADD CONSTRAINT etl_runs_pkey PRIMARY KEY (run_id);
 
 
 --
@@ -679,6 +743,70 @@ ALTER TABLE ONLY public.enrollments
 
 
 --
+-- Name: etl_rejected_participants etl_rejected_participants_batch_file_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.etl_rejected_participants
+    ADD CONSTRAINT etl_rejected_participants_batch_file_fkey FOREIGN KEY (batch_id, supplementary_file_id) REFERENCES public.batch_supplementary_files(batch_id, supplementary_file_id);
+
+
+--
+-- Name: etl_rejected_participants etl_rejected_participants_raw_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.etl_rejected_participants
+    ADD CONSTRAINT etl_rejected_participants_raw_fkey FOREIGN KEY (supplementary_file_id, source_row_number) REFERENCES public.raw_participants_data(supplementary_file_id, source_row_number);
+
+
+--
+-- Name: etl_rejected_results etl_rejected_results_batch_file_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.etl_rejected_results
+    ADD CONSTRAINT etl_rejected_results_batch_file_fkey FOREIGN KEY (batch_id, supplementary_file_id) REFERENCES public.batch_supplementary_files(batch_id, supplementary_file_id);
+
+
+--
+-- Name: etl_rejected_results etl_rejected_results_raw_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.etl_rejected_results
+    ADD CONSTRAINT etl_rejected_results_raw_fkey FOREIGN KEY (supplementary_file_id, source_row_number) REFERENCES public.raw_results_data(supplementary_file_id, source_row_number);
+
+
+--
+-- Name: etl_rejected_timetable etl_rejected_timetable_batch_file_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.etl_rejected_timetable
+    ADD CONSTRAINT etl_rejected_timetable_batch_file_fkey FOREIGN KEY (batch_id, supplementary_file_id) REFERENCES public.batch_supplementary_files(batch_id, supplementary_file_id);
+
+
+--
+-- Name: etl_rejected_timetable etl_rejected_timetable_raw_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.etl_rejected_timetable
+    ADD CONSTRAINT etl_rejected_timetable_raw_fkey FOREIGN KEY (supplementary_file_id, source_row_number) REFERENCES public.raw_timetable_data(supplementary_file_id, source_row_number);
+
+
+--
+-- Name: etl_run_batches etl_run_batches_batch_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.etl_run_batches
+    ADD CONSTRAINT etl_run_batches_batch_id_fkey FOREIGN KEY (batch_id) REFERENCES public.batches(batch_id);
+
+
+--
+-- Name: etl_run_batches etl_run_batches_run_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.etl_run_batches
+    ADD CONSTRAINT etl_run_batches_run_id_fkey FOREIGN KEY (run_id) REFERENCES public.etl_runs(run_id);
+
+
+--
 -- Name: event_fact event_fact_address_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -934,27 +1062,3 @@ ALTER TABLE ONLY public.timetable
     ADD CONSTRAINT timetable_course_id_fkey FOREIGN KEY (course_id) REFERENCES public.courses(course_id);
 
 
-
-ALTER TABLE public.etl_rejected_participants
-    ADD CONSTRAINT etl_rejected_participants_batch_file_fkey
-        FOREIGN KEY (batch_id, supplementary_file_id)
-        REFERENCES public.batch_supplementary_files (batch_id, supplementary_file_id),
-    ADD CONSTRAINT etl_rejected_participants_raw_fkey
-        FOREIGN KEY (supplementary_file_id, source_row_number)
-        REFERENCES public.raw_participants_data (supplementary_file_id, source_row_number);
-
-ALTER TABLE public.etl_rejected_results
-    ADD CONSTRAINT etl_rejected_results_batch_file_fkey
-        FOREIGN KEY (batch_id, supplementary_file_id)
-        REFERENCES public.batch_supplementary_files (batch_id, supplementary_file_id),
-    ADD CONSTRAINT etl_rejected_results_raw_fkey
-        FOREIGN KEY (supplementary_file_id, source_row_number)
-        REFERENCES public.raw_results_data (supplementary_file_id, source_row_number);
-
-ALTER TABLE public.etl_rejected_timetable
-    ADD CONSTRAINT etl_rejected_timetable_batch_file_fkey
-        FOREIGN KEY (batch_id, supplementary_file_id)
-        REFERENCES public.batch_supplementary_files (batch_id, supplementary_file_id),
-    ADD CONSTRAINT etl_rejected_timetable_raw_fkey
-        FOREIGN KEY (supplementary_file_id, source_row_number)
-        REFERENCES public.raw_timetable_data (supplementary_file_id, source_row_number);

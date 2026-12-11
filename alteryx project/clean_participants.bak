@@ -1,0 +1,1103 @@
+<?xml version="1.0"?>
+<AlteryxDocument yxmdVer="2025.2" RunE2="T">
+  <Nodes>
+    <Node ToolID="2">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
+        <Position x="378" y="66" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <OrderChanged value="False" />
+          <CommaDecimal value="False" />
+          <SelectFields>
+            <SelectField field="batch_id" selected="True" />
+            <SelectField field="supplementary_file_id" selected="True" />
+            <SelectField field="source_row_number" selected="True" />
+            <SelectField field="original_filename" selected="True" />
+            <SelectField field="Groups" selected="True" rename="course_group" />
+            <SelectField field="Neptun_ID" selected="True" rename="neptun_code" />
+            <SelectField field="username_ref" selected="True" />
+            <SelectField field="Neptun ID" selected="False" rename="neptun_code" />
+            <SelectField field="*Unknown" selected="False" />
+          </SelectFields>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="supplementary_file_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="source_row_number" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="original_filename" size="8190" source="CrossTab:Group:First:" type="V_WString" />
+            <Field name="course_group" size="1073741823" source="CrossTab:Header:JSON_Name:Groups:First:JSON_Parse" type="V_WString" />
+            <Field name="neptun_code" size="1073741823" source="CrossTab:Header:JSON_Name:Neptun ID:First:JSON_Parse" type="V_WString" />
+            <Field name="username_ref" size="1073741823" source="CrossTab:Header:JSON_Name:username_ref:First:JSON_Parse" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
+    </Node>
+    <Node ToolID="7">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.BrowseV2.BrowseV2">
+        <Position x="930" y="210" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <TempFile>C:\Users\tamas\AppData\Local\Temp\Alteryx\Engine_26472_9fbd62e32da44d9e84494c3c32dc3591_\Engine_26472_4def126d08404054a70578fad3ca7c3d~.yxdb</TempFile>
+          <TempFileDataProfiling />
+          <Layout>
+            <ViewMode>Single</ViewMode>
+            <ViewSize value="100" />
+            <View1>
+              <DefaultTab>Profile</DefaultTab>
+              <Hints>
+                <Table />
+              </Hints>
+            </View1>
+            <View2 />
+          </Layout>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxBrowseV2" />
+    </Node>
+    <Node ToolID="8">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.TextToColumns.TextToColumns">
+        <Position x="642" y="66" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Field>course_group</Field>
+          <Delimeters value=", " />
+          <NumFields value="3" />
+          <Mode value="Rows" />
+          <Flags value="16" />
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="supplementary_file_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="source_row_number" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="original_filename" size="8190" source="CrossTab:Group:First:" type="V_WString" />
+            <Field description="TextToColumns: Parsed from course_group" name="course_group" size="1073741823" source="TextToColumns: Parsed from course_group" type="V_WString" />
+            <Field name="neptun_code" size="1073741823" source="CrossTab:Header:JSON_Name:Neptun ID:First:JSON_Parse" type="V_WString" />
+            <Field name="username_ref" size="1073741823" source="CrossTab:Header:JSON_Name:username_ref:First:JSON_Parse" type="V_WString" />
+            <Field description="RegEx: Parsed from original_filename" name="raw_internal_course_id" size="254" source="RegEx: Parsed from original_filename" type="V_WString" />
+            <Field name="internal_course_id" size="1073741823" source="Formula: IF !IsNull([raw_internal_course_id]) OR&#xA;   !IsEmpty(Trim([raw_internal_course_id]))&#xA;THEN ToNumber([raw_internal_course_id])&#xA;ELSE Null() ENDIF" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxTextToColumns" />
+    </Node>
+    <Node ToolID="9">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.DbFileOutput.DbFileOutput">
+        <Position x="1650" y="54" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <File />
+          <Passwords />
+          <Disable>False</Disable>
+          <FormatSpecificOptions UseDcm="true" MaxRecords="" Format="23">
+            <SpatialObjSize>8000</SpatialObjSize>
+            <TableStyle>Quoted</TableStyle>
+            <TransactionMessages>False</TransactionMessages>
+            <Table>public.clean_participants_data</Table>
+            <IgnoreDropTableSQLErrors>False</IgnoreDropTableSQLErrors>
+            <OutputOption>Append</OutputOption>
+            <Connection DcmType="ConnectionId" DcmTitle="etl_test1 — postgres" DcmSchemaId="database-odbc-dsn-postgresql">aa12eb01-3fa1-421e-af55-2aa233a65e6a</Connection>
+            <Projection />
+            <PostSQL />
+            <TransactionSize>10000</TransactionSize>
+            <PreSQL />
+          </FormatSpecificOptions>
+          <MultiFile value="False" />
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText>dcm:etl_test1 — postgres
+Table=public.clean_participants_da...</DefaultAnnotationText>
+          <Left value="False" />
+        </Annotation>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDbFileOutput" />
+    </Node>
+    <Node ToolID="10">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.RegEx.RegEx">
+        <Position x="834" y="66" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Field>course_group</Field>
+          <RegExExpression value="([\w]+)_(.+)" />
+          <CaseInsensitve value="True" />
+          <Method>ParseComplex</Method>
+          <Replace expression="">
+            <CopyUnmatched value="True" />
+          </Replace>
+          <ParseSimple>
+            <SplitToRows value="False" />
+            <RootName>course_group</RootName>
+            <NumFields value="3" />
+            <ErrorHandling>Warn</ErrorHandling>
+          </ParseSimple>
+          <ParseComplex>
+            <Field field="course_type" type="V_WString" size="254" />
+            <Field field="course_code" type="V_WString" size="254" />
+          </ParseComplex>
+          <Match>
+            <Field>username_ref_Matched</Field>
+            <ErrorUnmatched value="False" />
+          </Match>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="supplementary_file_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="source_row_number" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="original_filename" size="8190" source="CrossTab:Group:First:" type="V_WString" />
+            <Field description="TextToColumns: Parsed from course_group" name="course_group" size="1073741823" source="TextToColumns: Parsed from course_group" type="V_WString" />
+            <Field name="neptun_code" size="1073741823" source="CrossTab:Header:JSON_Name:Neptun ID:First:JSON_Parse" type="V_WString" />
+            <Field name="username_ref" size="1073741823" source="CrossTab:Header:JSON_Name:username_ref:First:JSON_Parse" type="V_WString" />
+            <Field description="RegEx: Parsed from original_filename" name="raw_internal_course_id" size="254" source="RegEx: Parsed from original_filename" type="V_WString" />
+            <Field name="internal_course_id" size="1073741823" source="Formula: IF !IsNull([raw_internal_course_id]) OR&#xA;   !IsEmpty(Trim([raw_internal_course_id]))&#xA;THEN ToNumber([raw_internal_course_id])&#xA;ELSE Null() ENDIF" type="V_WString" />
+            <Field name="source_item_number" type="Int32" />
+            <Field description="RegEx: Parsed from course_group" name="course_type" size="254" source="RegEx: Parsed from course_group" type="V_WString" />
+            <Field description="RegEx: Parsed from course_group" name="course_code" size="254" source="RegEx: Parsed from course_group" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxRegEx" />
+    </Node>
+    <Node ToolID="11">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
+        <Position x="1494" y="54" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <OrderChanged value="True" />
+          <CommaDecimal value="False" />
+          <SelectFields>
+            <SelectField field="username_ref" selected="True" />
+            <SelectField field="neptun_code" selected="True" />
+            <SelectField field="course_id" selected="False" />
+            <SelectField field="course_type" selected="True" />
+            <SelectField field="course_code" selected="True" />
+            <SelectField field="course_group" selected="False" />
+            <SelectField field="FileName" selected="False" />
+            <SelectField field="internal_course_id" selected="True" />
+            <SelectField field="raw_internal_course_id" selected="False" />
+            <SelectField field="batch_id" selected="True" />
+            <SelectField field="original_filename" selected="False" />
+            <SelectField field="supplementary_file_id" selected="True" />
+            <SelectField field="source_row_number" selected="True" />
+            <SelectField field="source_item_number" selected="True" />
+            <SelectField field="rejection_reason" selected="False" />
+            <SelectField field="*Unknown" selected="False" />
+          </SelectFields>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="username_ref" size="1073741823" source="CrossTab:Header:JSON_Name:username_ref:First:JSON_Parse" type="V_WString" />
+            <Field name="neptun_code" size="1073741823" source="CrossTab:Header:JSON_Name:Neptun ID:First:JSON_Parse" type="V_WString" />
+            <Field description="RegEx: Parsed from course_group" name="course_type" size="254" source="RegEx: Parsed from course_group" type="V_WString" />
+            <Field description="RegEx: Parsed from course_group" name="course_code" size="254" source="RegEx: Parsed from course_group" type="V_WString" />
+            <Field name="internal_course_id" size="1073741823" source="Formula: IF !IsNull([raw_internal_course_id]) OR&#xA;   !IsEmpty(Trim([raw_internal_course_id]))&#xA;THEN ToNumber([raw_internal_course_id])&#xA;ELSE Null() ENDIF" type="V_WString" />
+            <Field name="batch_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="supplementary_file_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="source_row_number" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="source_item_number" type="Int32" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
+    </Node>
+    <Node ToolID="12">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.RegEx.RegEx">
+        <Position x="474" y="66" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Field>original_filename</Field>
+          <RegExExpression value="courseid_([0-9]+)_participants.*" />
+          <CaseInsensitve value="False" />
+          <Method>ParseComplex</Method>
+          <Replace expression="">
+            <CopyUnmatched value="True" />
+          </Replace>
+          <ParseSimple>
+            <SplitToRows value="False" />
+            <RootName>original_filename</RootName>
+            <NumFields value="3" />
+            <ErrorHandling>Warn</ErrorHandling>
+          </ParseSimple>
+          <ParseComplex>
+            <Field field="raw_internal_course_id" type="V_WString" size="254" />
+          </ParseComplex>
+          <Match>
+            <Field>username_ref_Matched</Field>
+            <ErrorUnmatched value="False" />
+          </Match>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="supplementary_file_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="source_row_number" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="original_filename" size="8190" source="CrossTab:Group:First:" type="V_WString" />
+            <Field name="course_group" size="1073741823" source="CrossTab:Header:JSON_Name:Groups:First:JSON_Parse" type="V_WString" />
+            <Field name="neptun_code" size="1073741823" source="CrossTab:Header:JSON_Name:Neptun ID:First:JSON_Parse" type="V_WString" />
+            <Field name="username_ref" size="1073741823" source="CrossTab:Header:JSON_Name:username_ref:First:JSON_Parse" type="V_WString" />
+            <Field description="RegEx: Parsed from original_filename" name="raw_internal_course_id" size="254" source="RegEx: Parsed from original_filename" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxRegEx" />
+    </Node>
+    <Node ToolID="13">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+        <Position x="558" y="66" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <FormulaFields>
+            <FormulaField expression="IF !IsNull([raw_internal_course_id]) OR&#xA;   !IsEmpty(Trim([raw_internal_course_id]))&#xA;THEN ToNumber([raw_internal_course_id])&#xA;ELSE Null() ENDIF" field="internal_course_id" size="1073741823" type="V_WString" enabled="true" />
+          </FormulaFields>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText>internal_course_id = IF !IsNull([raw_internal_course_id]) OR
+   !IsEmpty(Trim([r...</DefaultAnnotationText>
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="supplementary_file_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="source_row_number" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="original_filename" size="8190" source="CrossTab:Group:First:" type="V_WString" />
+            <Field name="course_group" size="1073741823" source="CrossTab:Header:JSON_Name:Groups:First:JSON_Parse" type="V_WString" />
+            <Field name="neptun_code" size="1073741823" source="CrossTab:Header:JSON_Name:Neptun ID:First:JSON_Parse" type="V_WString" />
+            <Field name="username_ref" size="1073741823" source="CrossTab:Header:JSON_Name:username_ref:First:JSON_Parse" type="V_WString" />
+            <Field description="RegEx: Parsed from original_filename" name="raw_internal_course_id" size="254" source="RegEx: Parsed from original_filename" type="V_WString" />
+            <Field name="internal_course_id" size="1073741823" source="Formula: IF !IsNull([raw_internal_course_id]) OR&#xA;   !IsEmpty(Trim([raw_internal_course_id]))&#xA;THEN ToNumber([raw_internal_course_id])&#xA;ELSE Null() ENDIF" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+    </Node>
+    <Node ToolID="14">
+      <GuiSettings Plugin="AlteryxGuiToolkit.Questions.Tab.Tab">
+        <Position x="0" y="0" width="59" height="59" />
+      </GuiSettings>
+      <Properties>
+        <Configuration />
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+      </Properties>
+    </Node>
+    <Node ToolID="19">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
+        <Position x="1566" y="150" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <OrderChanged value="False" />
+          <CommaDecimal value="False" />
+          <SelectFields>
+            <SelectField field="batch_id" selected="True" />
+            <SelectField field="source_row_number" selected="True" />
+            <SelectField field="*Unknown" selected="False" />
+          </SelectFields>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="source_row_number" source="CrossTab:Group:First:" type="Int64" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
+    </Node>
+    <Node ToolID="21">
+      <GuiSettings Plugin="AlteryxSpatialPluginsGui.Summarize.Summarize">
+        <Position x="1662" y="150" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <SummarizeFields>
+            <SummarizeField field="batch_id" action="GroupBy" rename="batch_id" />
+            <SummarizeField field="source_row_number" action="Count" rename="clean_item_count" />
+          </SummarizeFields>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="Summarize: GroupBy - batch_id" type="Int64" />
+            <Field name="clean_item_count" source="Summarize: Count - batch_id" type="Int64" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxSpatialPluginsEngine.dll" EngineDllEntryPoint="AlteryxSummarize" />
+    </Node>
+    <Node ToolID="15">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
+        <Position x="138" y="66" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <InputConfiguration>
+            <Configuration>
+              <Passwords />
+              <File />
+              <FormatSpecificOptions UseDcm="true" RecordLimit="" Format="23">
+                <ReadCentroids>False</ReadCentroids>
+                <Query>SELECT
+    bf.batch_id,
+    r.supplementary_file_id,
+    r.source_row_number,
+    f.original_filename,
+    r.payload::text AS payload_json,
+    r.rejection_reason
+FROM public.batch_supplementary_files AS bf
+JOIN public.raw_participants_data AS r USING (supplementary_file_id)
+JOIN public.supplementary_source_files AS f USING (supplementary_file_id)
+WHERE bf.batch_id = -999999999;</Query>
+                <TableStyle>Quoted</TableStyle>
+                <Table />
+                <SessionReadOnly>True</SessionReadOnly>
+                <ReadUncommitted>False</ReadUncommitted>
+                <Connection DcmType="ConnectionId" DcmTitle="etl_test1 — postgres" DcmSchemaId="database-odbc-dsn-postgresql">aa12eb01-3fa1-421e-af55-2aa233a65e6a</Connection>
+                <PostSQL />
+                <NoProgress>True</NoProgress>
+                <PreSQLOnConfig>True</PreSQLOnConfig>
+                <PreSQL />
+              </FormatSpecificOptions>
+            </Configuration>
+          </InputConfiguration>
+          <Mode>ModifySQL</Mode>
+          <Modifications>
+            <Modify Action="ReplaceString" Annotation="-999999999">
+              <Field>batch_id</Field>
+              <ReplaceText>-999999999</ReplaceText>
+            </Modify>
+          </Modifications>
+          <ErrorBehaviour>Error</ErrorBehaviour>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="File: SELECT&#xA;    bf.batch_id,&#xA;    r.supplementary_file_id,&#xA;    r.source_row_number,&#xA;    f.original_filename,&#xA;    r.payload::text AS payload_json,&#xA;    r.rejection_reason&#xA;FROM public.batch_supplementary_files AS bf&#xA;JOIN public.raw_participants_data AS r USIN..." type="Int64" />
+            <Field name="supplementary_file_id" source="File: SELECT&#xA;    bf.batch_id,&#xA;    r.supplementary_file_id,&#xA;    r.source_row_number,&#xA;    f.original_filename,&#xA;    r.payload::text AS payload_json,&#xA;    r.rejection_reason&#xA;FROM public.batch_supplementary_files AS bf&#xA;JOIN public.raw_participants_data AS r USIN..." type="Int64" />
+            <Field name="source_row_number" source="File: SELECT&#xA;    bf.batch_id,&#xA;    r.supplementary_file_id,&#xA;    r.source_row_number,&#xA;    f.original_filename,&#xA;    r.payload::text AS payload_json,&#xA;    r.rejection_reason&#xA;FROM public.batch_supplementary_files AS bf&#xA;JOIN public.raw_participants_data AS r USIN..." type="Int64" />
+            <Field name="original_filename" size="8190" source="File: SELECT&#xA;    bf.batch_id,&#xA;    r.supplementary_file_id,&#xA;    r.source_row_number,&#xA;    f.original_filename,&#xA;    r.payload::text AS payload_json,&#xA;    r.rejection_reason&#xA;FROM public.batch_supplementary_files AS bf&#xA;JOIN public.raw_participants_data AS r USIN..." type="V_WString" />
+            <Field name="payload_json" size="8190" source="File: SELECT&#xA;    bf.batch_id,&#xA;    r.supplementary_file_id,&#xA;    r.source_row_number,&#xA;    f.original_filename,&#xA;    r.payload::text AS payload_json,&#xA;    r.rejection_reason&#xA;FROM public.batch_supplementary_files AS bf&#xA;JOIN public.raw_participants_data AS r USIN..." type="V_WString" />
+            <Field name="rejection_reason" size="8190" source="File: SELECT&#xA;    bf.batch_id,&#xA;    r.supplementary_file_id,&#xA;    r.source_row_number,&#xA;    f.original_filename,&#xA;    r.payload::text AS payload_json,&#xA;    r.rejection_reason&#xA;FROM public.batch_supplementary_files AS bf&#xA;JOIN public.raw_participants_data AS r USIN..." type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDynamicInput" />
+    </Node>
+    <Node ToolID="16">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.JSONParse.JSONParse">
+        <Position x="222" y="66" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <JSON_Field>payload_json</JSON_Field>
+          <IncludeInOutput value="False" />
+          <SingleField value="False" />
+          <Mode>SingleField</Mode>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="File: SELECT&#xA;    bf.batch_id,&#xA;    r.supplementary_file_id,&#xA;    r.source_row_number,&#xA;    f.original_filename,&#xA;    r.payload::text AS payload_json,&#xA;    r.rejection_reason&#xA;FROM public.batch_supplementary_files AS bf&#xA;JOIN public.raw_results_data AS r USING (su..." type="Int64" />
+            <Field name="supplementary_file_id" source="File: SELECT&#xA;    bf.batch_id,&#xA;    r.supplementary_file_id,&#xA;    r.source_row_number,&#xA;    f.original_filename,&#xA;    r.payload::text AS payload_json,&#xA;    r.rejection_reason&#xA;FROM public.batch_supplementary_files AS bf&#xA;JOIN public.raw_results_data AS r USING (su..." type="Int64" />
+            <Field name="source_row_number" source="File: SELECT&#xA;    bf.batch_id,&#xA;    r.supplementary_file_id,&#xA;    r.source_row_number,&#xA;    f.original_filename,&#xA;    r.payload::text AS payload_json,&#xA;    r.rejection_reason&#xA;FROM public.batch_supplementary_files AS bf&#xA;JOIN public.raw_results_data AS r USING (su..." type="Int64" />
+            <Field name="original_filename" size="8190" source="File: SELECT&#xA;    bf.batch_id,&#xA;    r.supplementary_file_id,&#xA;    r.source_row_number,&#xA;    f.original_filename,&#xA;    r.payload::text AS payload_json,&#xA;    r.rejection_reason&#xA;FROM public.batch_supplementary_files AS bf&#xA;JOIN public.raw_results_data AS r USING (su..." type="V_WString" />
+            <Field name="rejection_reason" size="8190" source="File: SELECT&#xA;    bf.batch_id,&#xA;    r.supplementary_file_id,&#xA;    r.source_row_number,&#xA;    f.original_filename,&#xA;    r.payload::text AS payload_json,&#xA;    r.rejection_reason&#xA;FROM public.batch_supplementary_files AS bf&#xA;JOIN public.raw_results_data AS r USING (su..." type="V_WString" />
+            <Field name="JSON_Name" size="1073741823" source="JSON_Parse" type="V_WString" />
+            <Field name="JSON_ValueString" size="1073741823" source="JSON_Parse" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxJSONParse" />
+    </Node>
+    <Node ToolID="18">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.MacroInput.MacroInput">
+        <Position x="54" y="66" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <UseFileInput value="False" />
+          <Name>batch_id</Name>
+          <Abbrev />
+          <ShowFieldMap value="False" />
+          <Optional value="False" />
+          <TextInput>
+            <Configuration>
+              <NumRows value="1" />
+              <Fields>
+                <Field name="batch_id" />
+              </Fields>
+              <Data>
+                <r>
+                  <c>61</c>
+                </r>
+              </Data>
+            </Configuration>
+          </TextInput>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <AnnotationText>Input</AnnotationText>
+          <DefaultAnnotationText />
+          <Left value="True" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="TextInput:" type="Int32" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxMacroInput" />
+    </Node>
+    <Node ToolID="17">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.CrossTab.CrossTab">
+        <Position x="294" y="66" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <GroupFields>
+            <Field field="batch_id" />
+            <Field field="supplementary_file_id" />
+            <Field field="source_row_number" />
+            <Field field="original_filename" />
+          </GroupFields>
+          <HeaderField field="JSON_Name" />
+          <DataField field="JSON_ValueString" />
+          <Methods>
+            <Method method="First" />
+            <Separator>,</Separator>
+            <FieldSize value="2048" />
+          </Methods>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="supplementary_file_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="source_row_number" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="original_filename" size="8190" source="CrossTab:Group:First:" type="V_WString" />
+            <Field name="Groups" size="1073741823" source="CrossTab:Header:JSON_Name:Groups:First:JSON_Parse" type="V_WString" />
+            <Field name="Neptun_ID" size="1073741823" source="CrossTab:Header:JSON_Name:Neptun ID:First:JSON_Parse" type="V_WString" />
+            <Field name="username_ref" size="1073741823" source="CrossTab:Header:JSON_Name:username_ref:First:JSON_Parse" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxCrossTab" />
+    </Node>
+    <Node ToolID="20">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.MacroOutput.MacroOutput">
+        <Position x="1962" y="282" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Name>Output20</Name>
+          <Abbrev />
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <AnnotationText>Output</AnnotationText>
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxMacroOutput" />
+    </Node>
+    <Node ToolID="22">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.MultiRowFormula.MultiRowFormula">
+        <Position x="738" y="66" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <UpdateField value="False" />
+          <UpdateField_Name>batch_id</UpdateField_Name>
+          <CreateField_Name>source_item_number</CreateField_Name>
+          <CreateField_Type>Int32</CreateField_Type>
+          <CreateField_Size>4</CreateField_Size>
+          <OtherRows>Empty</OtherRows>
+          <NumRows value="1" />
+          <Expression>[Row-1:source_item_number] + 1</Expression>
+          <GroupByFields>
+            <Field field="batch_id" />
+          </GroupByFields>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText>[Row-1:source_item_number] + 1</DefaultAnnotationText>
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="supplementary_file_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="source_row_number" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="original_filename" size="8190" source="CrossTab:Group:First:" type="V_WString" />
+            <Field description="TextToColumns: Parsed from course_group" name="course_group" size="1073741823" source="TextToColumns: Parsed from course_group" type="V_WString" />
+            <Field name="neptun_code" size="1073741823" source="CrossTab:Header:JSON_Name:Neptun ID:First:JSON_Parse" type="V_WString" />
+            <Field name="username_ref" size="1073741823" source="CrossTab:Header:JSON_Name:username_ref:First:JSON_Parse" type="V_WString" />
+            <Field description="RegEx: Parsed from original_filename" name="raw_internal_course_id" size="254" source="RegEx: Parsed from original_filename" type="V_WString" />
+            <Field name="internal_course_id" size="1073741823" source="Formula: IF !IsNull([raw_internal_course_id]) OR&#xA;   !IsEmpty(Trim([raw_internal_course_id]))&#xA;THEN ToNumber([raw_internal_course_id])&#xA;ELSE Null() ENDIF" type="V_WString" />
+            <Field name="source_item_number" type="Int32" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxMultiRowFormula" />
+    </Node>
+    <Node ToolID="24">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
+        <Position x="1230" y="66" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Mode>Simple</Mode>
+          <Simple>
+            <Operator>IsNull</Operator>
+            <Field>rejection_reason</Field>
+            <Operands>
+              <IgnoreTimeInDateTime>True</IgnoreTimeInDateTime>
+              <DateType>fixed</DateType>
+              <PeriodDate>2026-11-10 06:15:37</PeriodDate>
+              <PeriodType>
+              </PeriodType>
+              <PeriodCount>0</PeriodCount>
+              <Operand>
+              </Operand>
+              <StartDate>2026-11-10 06:15:37</StartDate>
+              <EndDate>2026-11-10 06:15:37</EndDate>
+            </Operands>
+          </Simple>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText>IsNull([rejection_reason])</DefaultAnnotationText>
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="True">
+          <RecordInfo>
+            <Field name="batch_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="supplementary_file_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="source_row_number" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="original_filename" size="8190" source="CrossTab:Group:First:" type="V_WString" />
+            <Field description="TextToColumns: Parsed from course_group" name="course_group" size="1073741823" source="TextToColumns: Parsed from course_group" type="V_WString" />
+            <Field name="neptun_code" size="1073741823" source="CrossTab:Header:JSON_Name:Neptun ID:First:JSON_Parse" type="V_WString" />
+            <Field name="username_ref" size="1073741823" source="CrossTab:Header:JSON_Name:username_ref:First:JSON_Parse" type="V_WString" />
+            <Field description="RegEx: Parsed from original_filename" name="raw_internal_course_id" size="254" source="RegEx: Parsed from original_filename" type="V_WString" />
+            <Field name="internal_course_id" size="1073741823" source="Formula: IF !IsNull([raw_internal_course_id]) OR&#xA;   !IsEmpty(Trim([raw_internal_course_id]))&#xA;THEN ToNumber([raw_internal_course_id])&#xA;ELSE Null() ENDIF" type="V_WString" />
+            <Field name="source_item_number" type="Int32" />
+            <Field description="RegEx: Parsed from course_group" name="course_type" size="254" source="RegEx: Parsed from course_group" type="V_WString" />
+            <Field description="RegEx: Parsed from course_group" name="course_code" size="254" source="RegEx: Parsed from course_group" type="V_WString" />
+            <Field name="rejection_reason" size="1073741823" source="Formula: IF IsEmpty(Trim([internal_course_id])) THEN&#xA;    &quot;missing_internal_course_id&quot;&#xA;ELSEIF !REGEX_Match(Trim([raw_internal_course_id]), &quot;^0*[1-9][0-9]*$&quot;) THEN&#xA;    &quot;invalid_internal_course_id&quot;&#xA;ELSEIF IsEmpty(Trim([neptun_code])) THEN&#xA;    &quot;missing_neptun_code&quot;&#xA;ELSEIF !REGEX_Match(Trim([neptun_code]), &quot;^[0-9A-Fa-f]{12}$&quot;) THEN&#xA;    &quot;invalid_neptun_code&quot;&#xA;ELSEIF IsEmpty(Trim([username_ref])) THEN&#xA;    &quot;missing_username_ref&quot;&#xA;ELSEIF !IsEmpty(Trim([course_group]))&#xA;    AND (IsEmpty(Trim([course_type])) OR IsEmpty(Trim([course_code]))) THEN&#xA;    &quot;invalid_course_group&quot;&#xA;ELSE&#xA;    Null()&#xA;ENDIF" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+        <MetaInfo connection="False">
+          <RecordInfo>
+            <Field name="batch_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="supplementary_file_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="source_row_number" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="original_filename" size="8190" source="CrossTab:Group:First:" type="V_WString" />
+            <Field description="TextToColumns: Parsed from course_group" name="course_group" size="1073741823" source="TextToColumns: Parsed from course_group" type="V_WString" />
+            <Field name="neptun_code" size="1073741823" source="CrossTab:Header:JSON_Name:Neptun ID:First:JSON_Parse" type="V_WString" />
+            <Field name="username_ref" size="1073741823" source="CrossTab:Header:JSON_Name:username_ref:First:JSON_Parse" type="V_WString" />
+            <Field description="RegEx: Parsed from original_filename" name="raw_internal_course_id" size="254" source="RegEx: Parsed from original_filename" type="V_WString" />
+            <Field name="internal_course_id" size="1073741823" source="Formula: IF !IsNull([raw_internal_course_id]) OR&#xA;   !IsEmpty(Trim([raw_internal_course_id]))&#xA;THEN ToNumber([raw_internal_course_id])&#xA;ELSE Null() ENDIF" type="V_WString" />
+            <Field name="source_item_number" type="Int32" />
+            <Field description="RegEx: Parsed from course_group" name="course_type" size="254" source="RegEx: Parsed from course_group" type="V_WString" />
+            <Field description="RegEx: Parsed from course_group" name="course_code" size="254" source="RegEx: Parsed from course_group" type="V_WString" />
+            <Field name="rejection_reason" size="1073741823" source="Formula: IF IsEmpty(Trim([internal_course_id])) THEN&#xA;    &quot;missing_internal_course_id&quot;&#xA;ELSEIF !REGEX_Match(Trim([raw_internal_course_id]), &quot;^0*[1-9][0-9]*$&quot;) THEN&#xA;    &quot;invalid_internal_course_id&quot;&#xA;ELSEIF IsEmpty(Trim([neptun_code])) THEN&#xA;    &quot;missing_neptun_code&quot;&#xA;ELSEIF !REGEX_Match(Trim([neptun_code]), &quot;^[0-9A-Fa-f]{12}$&quot;) THEN&#xA;    &quot;invalid_neptun_code&quot;&#xA;ELSEIF IsEmpty(Trim([username_ref])) THEN&#xA;    &quot;missing_username_ref&quot;&#xA;ELSEIF !IsEmpty(Trim([course_group]))&#xA;    AND (IsEmpty(Trim([course_type])) OR IsEmpty(Trim([course_code]))) THEN&#xA;    &quot;invalid_course_group&quot;&#xA;ELSE&#xA;    Null()&#xA;ENDIF" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFilter" />
+    </Node>
+    <Node ToolID="25">
+      <GuiSettings Plugin="AlteryxSpatialPluginsGui.Summarize.Summarize">
+        <Position x="1578" y="282" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <SummarizeFields>
+            <SummarizeField field="batch_id" action="GroupBy" rename="batch_id" />
+            <SummarizeField field="source_row_number" action="Count" rename="rejected_row_count" />
+          </SummarizeFields>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="Summarize: GroupBy - batch_id" type="Int64" />
+            <Field name="rejected_row_count" source="Summarize: Count - batch_id" type="Int64" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxSpatialPluginsEngine.dll" EngineDllEntryPoint="AlteryxSummarize" />
+    </Node>
+    <Node ToolID="26">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
+        <Position x="1470" y="282" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <OrderChanged value="False" />
+          <CommaDecimal value="False" />
+          <SelectFields>
+            <SelectField field="batch_id" selected="True" />
+            <SelectField field="source_row_number" selected="True" />
+            <SelectField field="*Unknown" selected="False" />
+          </SelectFields>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="source_row_number" source="CrossTab:Group:First:" type="Int64" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
+    </Node>
+    <Node ToolID="27">
+      <GuiSettings Plugin="AlteryxSpatialPluginsGui.Summarize.Summarize">
+        <Position x="1590" y="366" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <SummarizeFields>
+            <SummarizeField field="batch_id" action="GroupBy" rename="batch_id" />
+            <SummarizeField field="source_row_number" action="Count" rename="raw_item_count" />
+          </SummarizeFields>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="Summarize: GroupBy - batch_id" type="Int64" />
+            <Field name="raw_item_count" source="Summarize: Count - batch_id" type="Int64" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxSpatialPluginsEngine.dll" EngineDllEntryPoint="AlteryxSummarize" />
+    </Node>
+    <Node ToolID="28">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
+        <Position x="1494" y="366" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <OrderChanged value="False" />
+          <CommaDecimal value="False" />
+          <SelectFields>
+            <SelectField field="batch_id" selected="True" />
+            <SelectField field="source_row_number" selected="True" />
+            <SelectField field="*Unknown" selected="False" />
+          </SelectFields>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="source_row_number" source="CrossTab:Group:First:" type="Int64" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
+    </Node>
+    <Node ToolID="29">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.JoinMultiple.JoinMultiple">
+        <Position x="1758" y="282" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <JoinByRecPos value="False" />
+          <JoinFields>
+            <JoinInfo connection="#1">
+              <Field field="batch_id" />
+            </JoinInfo>
+            <JoinInfo connection="#2">
+              <Field field="batch_id" />
+            </JoinInfo>
+            <JoinInfo connection="#3">
+              <Field field="batch_id" />
+            </JoinInfo>
+          </JoinFields>
+          <CartesianMode>Error</CartesianMode>
+          <OutputJoinOnly value="False" />
+          <SelectConfiguration>
+            <Configuration outputConnection="Output">
+              <OrderChanged value="False" />
+              <CommaDecimal value="False" />
+              <SelectFields>
+                <SelectField field="Input_#2_batch_id" selected="False" rename="Input_#2_batch_id" />
+                <SelectField field="Input_#3_batch_id" selected="False" rename="Input_#3_batch_id" />
+                <SelectField field="*Unknown" selected="True" />
+              </SelectFields>
+            </Configuration>
+          </SelectConfiguration>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="Summarize: GroupBy - batch_id" type="Int64" />
+            <Field name="raw_item_count" source="Summarize: Count - batch_id" type="Int64" />
+            <Field name="clean_item_count" source="Summarize: Count - batch_id" type="Int64" />
+            <Field name="rejected_row_count" source="Summarize: Count - batch_id" type="Int64" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxJoinMultiple" />
+    </Node>
+    <Node ToolID="30">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+        <Position x="1854" y="282" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <FormulaFields>
+            <FormulaField expression="IF IsNull([raw_item_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [raw_item_count]&#xA;ENDIF" field="raw_item_count" size="8" type="Int64" enabled="true" />
+            <FormulaField expression="IF IsNull([clean_item_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [clean_item_count]&#xA;ENDIF" field="clean_item_count" size="8" type="Int64" enabled="true" />
+            <FormulaField expression="IF IsNull([rejected_row_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [rejected_row_count]&#xA;ENDIF" field="rejected_row_count" size="8" type="Int64" enabled="true" />
+          </FormulaFields>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText>raw_item_count = IF IsNull([raw_item_count]) THEN
+    0
+ELSE
+    [raw_item_count...</DefaultAnnotationText>
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="Summarize: GroupBy - batch_id" type="Int64" />
+            <Field name="raw_item_count" source="Formula: IF IsNull([raw_item_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [raw_item_count]&#xA;ENDIF" type="Int64" />
+            <Field name="clean_item_count" source="Formula: IF IsNull([clean_item_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [clean_item_count]&#xA;ENDIF" type="Int64" />
+            <Field name="rejected_row_count" source="Formula: IF IsNull([rejected_row_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [rejected_row_count]&#xA;ENDIF" type="Int64" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+    </Node>
+    <Node ToolID="23">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
+        <Position x="1074" y="66" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <FormulaFields>
+            <FormulaField expression="IF IsEmpty(Trim([internal_course_id])) THEN&#xA;    &quot;missing_internal_course_id&quot;&#xA;ELSEIF !REGEX_Match(Trim([raw_internal_course_id]), &quot;^0*[1-9][0-9]*$&quot;) THEN&#xA;    &quot;invalid_internal_course_id&quot;&#xA;ELSEIF IsEmpty(Trim([neptun_code])) THEN&#xA;    &quot;missing_neptun_code&quot;&#xA;ELSEIF !REGEX_Match(Trim([neptun_code]), &quot;^[0-9A-Fa-f]{12}$&quot;) THEN&#xA;    &quot;invalid_neptun_code&quot;&#xA;ELSEIF IsEmpty(Trim([username_ref])) THEN&#xA;    &quot;missing_username_ref&quot;&#xA;ELSEIF !IsEmpty(Trim([course_group]))&#xA;    AND (IsEmpty(Trim([course_type])) OR IsEmpty(Trim([course_code]))) THEN&#xA;    &quot;invalid_course_group&quot;&#xA;ELSE&#xA;    Null()&#xA;ENDIF" field="rejection_reason" size="1073741823" type="V_WString" enabled="true" />
+          </FormulaFields>
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <DefaultAnnotationText>rejection_reason = IF IsEmpty(Trim([internal_course_id])) THEN
+    "missing_inte...</DefaultAnnotationText>
+          <Left value="False" />
+        </Annotation>
+        <MetaInfo connection="Output">
+          <RecordInfo>
+            <Field name="batch_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="supplementary_file_id" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="source_row_number" source="CrossTab:Group:First:" type="Int64" />
+            <Field name="original_filename" size="8190" source="CrossTab:Group:First:" type="V_WString" />
+            <Field description="TextToColumns: Parsed from course_group" name="course_group" size="1073741823" source="TextToColumns: Parsed from course_group" type="V_WString" />
+            <Field name="neptun_code" size="1073741823" source="CrossTab:Header:JSON_Name:Neptun ID:First:JSON_Parse" type="V_WString" />
+            <Field name="username_ref" size="1073741823" source="CrossTab:Header:JSON_Name:username_ref:First:JSON_Parse" type="V_WString" />
+            <Field description="RegEx: Parsed from original_filename" name="raw_internal_course_id" size="254" source="RegEx: Parsed from original_filename" type="V_WString" />
+            <Field name="internal_course_id" size="1073741823" source="Formula: IF !IsNull([raw_internal_course_id]) OR&#xA;   !IsEmpty(Trim([raw_internal_course_id]))&#xA;THEN ToNumber([raw_internal_course_id])&#xA;ELSE Null() ENDIF" type="V_WString" />
+            <Field name="source_item_number" type="Int32" />
+            <Field description="RegEx: Parsed from course_group" name="course_type" size="254" source="RegEx: Parsed from course_group" type="V_WString" />
+            <Field description="RegEx: Parsed from course_group" name="course_code" size="254" source="RegEx: Parsed from course_group" type="V_WString" />
+            <Field name="rejection_reason" size="1073741823" source="Formula: IF IsEmpty(Trim([internal_course_id])) THEN&#xA;    &quot;missing_internal_course_id&quot;&#xA;ELSEIF !REGEX_Match(Trim([raw_internal_course_id]), &quot;^0*[1-9][0-9]*$&quot;) THEN&#xA;    &quot;invalid_internal_course_id&quot;&#xA;ELSEIF IsEmpty(Trim([neptun_code])) THEN&#xA;    &quot;missing_neptun_code&quot;&#xA;ELSEIF !REGEX_Match(Trim([neptun_code]), &quot;^[0-9A-Fa-f]{12}$&quot;) THEN&#xA;    &quot;invalid_neptun_code&quot;&#xA;ELSEIF IsEmpty(Trim([username_ref])) THEN&#xA;    &quot;missing_username_ref&quot;&#xA;ELSEIF !IsEmpty(Trim([course_group]))&#xA;    AND (IsEmpty(Trim([course_type])) OR IsEmpty(Trim([course_code]))) THEN&#xA;    &quot;invalid_course_group&quot;&#xA;ELSE&#xA;    Null()&#xA;ENDIF" type="V_WString" />
+          </RecordInfo>
+        </MetaInfo>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+    </Node>
+  </Nodes>
+  <Connections>
+    <Connection>
+      <Origin ToolID="2" Connection="Output" />
+      <Destination ToolID="12" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="8" Connection="Output" />
+      <Destination ToolID="22" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="8" Connection="Output" />
+      <Destination ToolID="28" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="10" Connection="Output" />
+      <Destination ToolID="7" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="10" Connection="Output" />
+      <Destination ToolID="23" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="11" Connection="Output" />
+      <Destination ToolID="19" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="11" Connection="Output" />
+      <Destination ToolID="9" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="12" Connection="Output" />
+      <Destination ToolID="13" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="13" Connection="Output" />
+      <Destination ToolID="8" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="19" Connection="Output" />
+      <Destination ToolID="21" Connection="Input" />
+    </Connection>
+    <Connection name="#2">
+      <Origin ToolID="21" Connection="Output" />
+      <Destination ToolID="29" Connection="Input" />
+    </Connection>
+    <Connection name="#3">
+      <Origin ToolID="25" Connection="Output" />
+      <Destination ToolID="29" Connection="Input" />
+    </Connection>
+    <Connection name="#1">
+      <Origin ToolID="27" Connection="Output" />
+      <Destination ToolID="29" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="15" Connection="Output" />
+      <Destination ToolID="16" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="16" Connection="Output" />
+      <Destination ToolID="17" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="18" Connection="Output" />
+      <Destination ToolID="15" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="17" Connection="Output" />
+      <Destination ToolID="2" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="22" Connection="Output" />
+      <Destination ToolID="10" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="24" Connection="True" />
+      <Destination ToolID="11" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="24" Connection="False" />
+      <Destination ToolID="26" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="26" Connection="Output" />
+      <Destination ToolID="25" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="28" Connection="Output" />
+      <Destination ToolID="27" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="29" Connection="Output" />
+      <Destination ToolID="30" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="30" Connection="Output" />
+      <Destination ToolID="20" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="23" Connection="Output" />
+      <Destination ToolID="24" Connection="Input" />
+    </Connection>
+  </Connections>
+  <Properties>
+    <Memory default="True" />
+    <GlobalRecordLimit value="0" />
+    <TempFiles default="True" />
+    <Annotation on="True" includeToolName="False" />
+    <ConvErrorLimit value="10" />
+    <ConvErrorLimit_Stop value="False" />
+    <CancelOnError value="False" />
+    <DisableBrowse value="False" />
+    <EnablePerformanceProfiling value="False" />
+    <RunWithE2 value="True" />
+    <DefaultTZ value="Local" />
+    <PredictiveToolsCodePage value="1252" />
+    <DisableAllOutput value="False" />
+    <ShowAllMacroMessages value="False" />
+    <ShowConnectionStatusIsOn value="True" />
+    <ShowConnectionStatusOnlyWhenRunning value="True" />
+    <ZoomLevel value="0" />
+    <LayoutType>Horizontal</LayoutType>
+    <IsTemplate value="False" />
+    <Constants>
+      <Constant>
+        <Namespace>Question</Namespace>
+        <Name>Macro Output (20)</Name>
+        <Value />
+        <IsNumeric value="False" />
+      </Constant>
+    </Constants>
+    <MetaInfo>
+      <NameIsFileName value="True" />
+      <Name>clean_participants</Name>
+      <Description />
+      <RootToolName />
+      <ToolVersion />
+      <ToolInDb value="False" />
+      <CategoryName />
+      <SearchTags />
+      <Author />
+      <Company />
+      <Copyright />
+      <DescriptionLink actual="" displayed="" />
+      <Example>
+        <Description />
+        <File />
+      </Example>
+      <WorkflowId value="f220105e-3cef-44f3-a149-d4c016129da6" />
+      <Telemetry>
+        <PreviousWorkflowId value="2c4814a0-d43c-438e-8734-e4b77be32b87" />
+        <OriginWorkflowId value="9386c71c-4459-4d7c-b1c7-768c7f3132c8" />
+      </Telemetry>
+      <PlatformWorkflowId value="" />
+    </MetaInfo>
+    <Events>
+      <Enabled value="False" />
+    </Events>
+    <RuntimeProperties>
+      <Actions />
+      <Questions>
+        <Question>
+          <Type>Tab</Type>
+          <Description>Questions</Description>
+          <Name>Tab (14)</Name>
+          <ToolId value="14" />
+          <Questions>
+            <Question>
+              <Type>MacroInput</Type>
+              <Description>Macro Input (20)</Description>
+              <Name>Macro Input (18)</Name>
+              <ToolId value="18" />
+            </Question>
+            <Question>
+              <Type>MacroOutput</Type>
+              <Description>Macro Output (20)</Description>
+              <Name>Macro Output (20)</Name>
+              <ToolId value="20" />
+            </Question>
+          </Questions>
+        </Question>
+      </Questions>
+      <ModuleType>Macro</ModuleType>
+      <MacroCustomHelp value="False" />
+      <MacroDynamicOutputFields value="False" />
+      <MacroImage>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</MacroImage>
+      <MacroInputs />
+      <MacroOutputs />
+      <BatchMacro>
+        <OutputMode>AllSame</OutputMode>
+        <ControlParams />
+      </BatchMacro>
+      <Wiz_CustomHelp value="False" />
+      <Wiz_CustomGraphic value="False" />
+      <Wiz_ShowOutput value="True" />
+      <Wiz_OpenOutputTools>
+        <Tool ToolId="7" Selected="False" />
+        <Tool ToolId="9" Selected="True" />
+        <Tool ToolId="18" Selected="True" />
+        <Tool ToolId="20" Selected="True" />
+      </Wiz_OpenOutputTools>
+      <Wiz_OutputMessage />
+      <Wiz_NoOutputFilesMessage />
+      <Wiz_ChainRunWizard />
+    </RuntimeProperties>
+  </Properties>
+</AlteryxDocument>

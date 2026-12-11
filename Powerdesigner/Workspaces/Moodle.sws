@@ -4,7 +4,7 @@
 
 <Workspace>
 	<Local Expanded="Yes">
-		<Model Expanded="Yes" ID="{9F16DEE5-BAC0-4B6A-AA7C-647A709D520A}" Name="261201" Type="{CDE44E21-9669-11D1-9914-006097355D9B}" URL="../PDMs/261118_update.pdm"/>
+		<Model Expanded="Yes" ID="{9F16DEE5-BAC0-4B6A-AA7C-647A709D520A}" Name="261201" Selected="Yes" Type="{CDE44E21-9669-11D1-9914-006097355D9B}" URL="../PDMs/261118_update.pdm"/>
 	</Local>
 	<BrowserModule Name="Repository"/>
 </Workspace>

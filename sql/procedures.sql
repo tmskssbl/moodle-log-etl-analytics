@@ -1504,6 +1504,12 @@ BEGIN
                 RAISE EXCEPTION 'Unsupported warehouse source type: %', v_source_type;
         END CASE;
 
+		IF v_source_type IN ('participants', 'results', 'timetable') THEN
+		    SELECT r.matched_rows
+		    INTO v_fact_row_count
+		    FROM public.reconcile_supplementary_batch(p_batch_id) AS r;
+		END IF;
+
         UPDATE batches
         SET status = 'processing',
             current_step = 'warehouse_loaded',

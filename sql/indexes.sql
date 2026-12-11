@@ -34,6 +34,13 @@ CREATE UNIQUE INDEX clean_timetable_lineage_idx ON public.clean_timetable_data U
 
 
 --
+-- Name: idx_etl_run_batches_batch_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_etl_run_batches_batch_id ON public.etl_run_batches USING btree (batch_id);
+
+
+--
 -- Name: idx_event_fact_batch_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -62,10 +69,24 @@ CREATE INDEX idx_event_fact_time ON public.event_fact USING btree (event_time);
 
 
 --
+-- Name: idx_scca_course_week; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_scca_course_week ON public.student_course_component_activity USING btree (course_id, week_start);
+
+
+--
 -- Name: idx_timetable_course_start; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE INDEX idx_timetable_course_start ON public.timetable USING btree (course_id, start_time);
+
+
+--
+-- Name: ix_mv_batch_affected_courses_course; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_mv_batch_affected_courses_course ON public.mv_batch_affected_courses USING btree (course_id);
 
 
 --
@@ -115,5 +136,12 @@ CREATE INDEX mv_event_timing_course_user_idx ON public.mv_event_class_timing USI
 --
 
 CREATE UNIQUE INDEX mv_event_timing_event_uq ON public.mv_event_class_timing USING btree (event_id);
+
+
+--
+-- Name: ux_mv_batch_affected_courses; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX ux_mv_batch_affected_courses ON public.mv_batch_affected_courses USING btree (batch_id, course_id);
 
 

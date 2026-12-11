@@ -40,9 +40,16 @@ CREATE TABLE public.batches (
     fact_row_count bigint,
     previously_loaded_row_count integer,
     source_type text,
+    cleaning_duration_ms bigint,
+    missing_row_count bigint,
+    duplicate_row_count bigint,
+    reconciliation_passed boolean,
     CONSTRAINT batches_clean_row_count_check CHECK (((clean_row_count IS NULL) OR (clean_row_count >= 0))),
+    CONSTRAINT batches_cleaning_duration_ms_check CHECK ((cleaning_duration_ms >= 0)),
+    CONSTRAINT batches_duplicate_row_count_check CHECK ((duplicate_row_count >= 0)),
     CONSTRAINT batches_fact_row_count_check CHECK ((fact_row_count >= 0)),
     CONSTRAINT batches_invalid_row_count_check CHECK ((invalid_row_count >= 0)),
+    CONSTRAINT batches_missing_row_count_check CHECK ((missing_row_count >= 0)),
     CONSTRAINT batches_previously_loaded_row_count_check CHECK ((previously_loaded_row_count >= 0)),
     CONSTRAINT batches_raw_row_count_check CHECK (((raw_row_count IS NULL) OR (raw_row_count >= 0))),
     CONSTRAINT batches_status_check CHECK ((status = ANY (ARRAY['created'::text, 'loading'::text, 'processing'::text, 'completed'::text, 'failed'::text, 'deleted'::text, 'retry'::text]))),
@@ -311,7 +318,9 @@ CREATE TABLE public.course_weekly_activity (
     event_count_vs_avg_week_proxy numeric(12,6),
     events_per_currently_enrolled_student numeric(12,6),
     active_share_of_currently_enrolled numeric(12,6),
-    calculated_at timestamp with time zone DEFAULT now() NOT NULL
+    calculated_at timestamp with time zone DEFAULT now() NOT NULL,
+    iso_week integer GENERATED ALWAYS AS ((EXTRACT(week FROM (week_start AT TIME ZONE 'Europe/Budapest'::text)))::integer) STORED NOT NULL,
+    iso_year integer GENERATED ALWAYS AS ((EXTRACT(isoyear FROM (week_start AT TIME ZONE 'Europe/Budapest'::text)))::integer) STORED NOT NULL
 );
 
 
@@ -623,6 +632,68 @@ ALTER TABLE public.enrollments ALTER COLUMN enrollment_id ADD GENERATED ALWAYS A
 
 
 --
+-- Name: etl_rejected_participants; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.etl_rejected_participants (
+    rejection_id bigint NOT NULL,
+    batch_id bigint NOT NULL,
+    supplementary_file_id bigint NOT NULL,
+    source_row_number bigint NOT NULL,
+    source_item_number integer,
+    rejection_reason text NOT NULL,
+    rejected_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT etl_rejected_participants_rejection_reason_check CHECK ((rejection_reason ~ '[^[:space:]]'::text)),
+    CONSTRAINT etl_rejected_participants_source_item_number_check CHECK ((source_item_number > 0))
+);
+
+
+--
+-- Name: etl_rejected_participants_rejection_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.etl_rejected_participants ALTER COLUMN rejection_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.etl_rejected_participants_rejection_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: etl_rejected_results; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.etl_rejected_results (
+    rejection_id bigint NOT NULL,
+    batch_id bigint NOT NULL,
+    supplementary_file_id bigint NOT NULL,
+    source_row_number bigint NOT NULL,
+    source_item_number integer,
+    rejection_reason text NOT NULL,
+    rejected_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT etl_rejected_results_rejection_reason_check CHECK ((rejection_reason ~ '[^[:space:]]'::text)),
+    CONSTRAINT etl_rejected_results_source_item_number_check CHECK ((source_item_number > 0))
+);
+
+
+--
+-- Name: etl_rejected_results_rejection_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.etl_rejected_results ALTER COLUMN rejection_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.etl_rejected_results_rejection_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
 -- Name: etl_rejected_rows; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -662,7 +733,7 @@ CREATE TABLE public.etl_rejected_rows (
     invalid_origin boolean DEFAULT false NOT NULL,
     invalid_component boolean DEFAULT false NOT NULL,
     invalid_event_name_mapping boolean DEFAULT false NOT NULL,
-    invalid_event_type_mapping boolean DEFAULT false NOT NULL,
+    invalid_target_type_mapping boolean DEFAULT false CONSTRAINT etl_rejected_rows_invalid_event_type_mapping_not_null NOT NULL,
     invalid_duplicate boolean DEFAULT false NOT NULL,
     rejected_at timestamp with time zone DEFAULT now() NOT NULL
 );
@@ -674,6 +745,94 @@ CREATE TABLE public.etl_rejected_rows (
 
 ALTER TABLE public.etl_rejected_rows ALTER COLUMN rejection_id ADD GENERATED ALWAYS AS IDENTITY (
     SEQUENCE NAME public.etl_rejected_rows_rejection_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: etl_rejected_timetable; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.etl_rejected_timetable (
+    rejection_id bigint NOT NULL,
+    batch_id bigint NOT NULL,
+    supplementary_file_id bigint NOT NULL,
+    source_row_number bigint NOT NULL,
+    source_item_number integer,
+    rejection_reason text NOT NULL,
+    rejected_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT etl_rejected_timetable_rejection_reason_check CHECK ((rejection_reason ~ '[^[:space:]]'::text)),
+    CONSTRAINT etl_rejected_timetable_source_item_number_check CHECK ((source_item_number > 0))
+);
+
+
+--
+-- Name: etl_rejected_timetable_rejection_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.etl_rejected_timetable ALTER COLUMN rejection_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.etl_rejected_timetable_rejection_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: etl_run_batches; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.etl_run_batches (
+    run_id bigint NOT NULL,
+    batch_id bigint NOT NULL,
+    status text DEFAULT 'pending'::text NOT NULL,
+    CONSTRAINT etl_run_batches_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'processing'::text, 'completed'::text, 'failed'::text])))
+);
+
+
+--
+-- Name: etl_runs; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.etl_runs (
+    run_id bigint NOT NULL,
+    started_at timestamp with time zone DEFAULT clock_timestamp() NOT NULL,
+    finished_at timestamp with time zone,
+    status text DEFAULT 'running'::text NOT NULL,
+    ingestion_duration_ms bigint,
+    cleaning_duration_ms bigint,
+    warehouse_duration_ms bigint,
+    reconciliation_duration_ms bigint,
+    aggregate_refresh_duration_ms bigint,
+    mv_refresh_duration_ms bigint,
+    refreshed_course_count bigint,
+    error_message text,
+    empty_run boolean DEFAULT false NOT NULL,
+    memory_limit_mb integer,
+    CONSTRAINT etl_runs_aggregate_refresh_duration_ms_check CHECK ((aggregate_refresh_duration_ms >= 0)),
+    CONSTRAINT etl_runs_cleaning_duration_ms_check CHECK ((cleaning_duration_ms >= 0)),
+    CONSTRAINT etl_runs_ingestion_duration_ms_check CHECK ((ingestion_duration_ms >= 0)),
+    CONSTRAINT etl_runs_mv_refresh_duration_ms_check CHECK ((mv_refresh_duration_ms >= 0)),
+    CONSTRAINT etl_runs_reconciliation_duration_ms_check CHECK ((reconciliation_duration_ms >= 0)),
+    CONSTRAINT etl_runs_refreshed_course_count_check CHECK ((refreshed_course_count >= 0)),
+    CONSTRAINT etl_runs_status_check CHECK ((status = ANY (ARRAY['running'::text, 'completed'::text, 'partially_completed'::text, 'failed'::text]))),
+    CONSTRAINT etl_runs_time_check CHECK ((finished_at >= started_at)),
+    CONSTRAINT etl_runs_warehouse_duration_ms_check CHECK ((warehouse_duration_ms >= 0))
+);
+
+
+--
+-- Name: etl_runs_run_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.etl_runs ALTER COLUMN run_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.etl_runs_run_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -917,6 +1076,9 @@ CREATE TABLE public.student_course_component_activity (
     first_event_time timestamp with time zone,
     last_event_time timestamp with time zone,
     calculated_at timestamp with time zone DEFAULT now() NOT NULL,
+    week_start timestamp with time zone GENERATED ALWAYS AS ((date_trunc('week'::text, (day_start AT TIME ZONE 'Europe/Budapest'::text)) AT TIME ZONE 'Europe/Budapest'::text)) STORED NOT NULL,
+    iso_week integer GENERATED ALWAYS AS ((EXTRACT(week FROM (day_start AT TIME ZONE 'Europe/Budapest'::text)))::integer) STORED NOT NULL,
+    iso_year integer GENERATED ALWAYS AS ((EXTRACT(isoyear FROM (day_start AT TIME ZONE 'Europe/Budapest'::text)))::integer) STORED NOT NULL,
     CONSTRAINT scca_active_days_check CHECK (((active_days >= 0) AND (active_days <= 1))),
     CONSTRAINT scca_distinct_event_names_check CHECK (((distinct_event_names >= 0) AND (distinct_event_names <= event_count))),
     CONSTRAINT scca_event_count_check CHECK ((event_count >= 0)),
@@ -1051,36 +1213,12 @@ CREATE TABLE public.user_role_codes (
 );
 
 
+--
+-- Name: v_course_ids; Type: TABLE; Schema: public; Owner: -
+--
 
-CREATE TABLE public.etl_rejected_participants (
-    rejection_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    batch_id bigint NOT NULL,
-    supplementary_file_id bigint NOT NULL,
-    source_row_number bigint NOT NULL,
-    source_item_number integer CHECK (source_item_number > 0),
-    rejection_reason text NOT NULL CHECK (rejection_reason ~ '[^[:space:]]'),
-    rejected_at timestamp with time zone NOT NULL DEFAULT now(),
-    UNIQUE NULLS NOT DISTINCT (batch_id, supplementary_file_id, source_row_number, source_item_number)
+CREATE TABLE public.v_course_ids (
+    "array" bigint[]
 );
 
-CREATE TABLE public.etl_rejected_results (
-    rejection_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    batch_id bigint NOT NULL,
-    supplementary_file_id bigint NOT NULL,
-    source_row_number bigint NOT NULL,
-    source_item_number integer CHECK (source_item_number > 0),
-    rejection_reason text NOT NULL CHECK (rejection_reason ~ '[^[:space:]]'),
-    rejected_at timestamp with time zone NOT NULL DEFAULT now(),
-    UNIQUE NULLS NOT DISTINCT (batch_id, supplementary_file_id, source_row_number, source_item_number)
-);
 
-CREATE TABLE public.etl_rejected_timetable (
-    rejection_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    batch_id bigint NOT NULL,
-    supplementary_file_id bigint NOT NULL,
-    source_row_number bigint NOT NULL,
-    source_item_number integer CHECK (source_item_number > 0),
-    rejection_reason text NOT NULL CHECK (rejection_reason ~ '[^[:space:]]'),
-    rejected_at timestamp with time zone NOT NULL DEFAULT now(),
-    UNIQUE NULLS NOT DISTINCT (batch_id, supplementary_file_id, source_row_number, source_item_number)
-);

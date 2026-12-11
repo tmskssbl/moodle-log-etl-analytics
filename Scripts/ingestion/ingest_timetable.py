@@ -8,7 +8,7 @@ from openpyxl import load_workbook
 from supplementary import map_rows, run
 
 
-FILENAME_PATTERN = re.compile(r"itk_orarend_([0-9]{2})([0-9]{2})_([12])felev\.xlsx", re.I)
+FILENAME_PATTERN = re.compile(r"itk_orarend_([0-9]{2})([0-9]{2})_([12])felev(?:_test)?\.xlsx", re.I)
 HEADERS = (
     "Nap",
     "Időpont",

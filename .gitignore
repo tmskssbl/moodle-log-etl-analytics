@@ -10,3 +10,6 @@
 /sql/migrations
 /.idea
 /Scripts/ingestion/__pycache__
+alteryx project/cmd_test.yxmd
+alteryx project/run_weekly_test.ps1
+/alteryx project/logging

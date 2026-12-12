@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict dKgXQfrVw5hSwInVteCkvjw26N6uRWery1RhuA4p90hOToKtXOcR405f7rqh4qQ
+\restrict Mse41FBYMsV0sGqNtvcszbHTTxPm6TjWcuwgdalylo4jRwRyEY5NgBypfyvFNyN
 
 -- Dumped from database version 18.3
 -- Dumped by pg_dump version 18.3
@@ -2052,6 +2052,9 @@ BEGIN
 
     REFRESH MATERIALIZED VIEW public.mv_student_course_class_activity;
     ANALYZE public.mv_student_course_class_activity;
+
+    REFRESH MATERIALIZED VIEW public.mv_batch_affected_courses;
+    ANALYZE public.mv_batch_affected_courses;
 
     RETURN 1;
 END;
@@ -5712,5 +5715,5 @@ ALTER TABLE ONLY public.timetable
 -- PostgreSQL database dump complete
 --
 
-\unrestrict dKgXQfrVw5hSwInVteCkvjw26N6uRWery1RhuA4p90hOToKtXOcR405f7rqh4qQ
+\unrestrict Mse41FBYMsV0sGqNtvcszbHTTxPm6TjWcuwgdalylo4jRwRyEY5NgBypfyvFNyN
 

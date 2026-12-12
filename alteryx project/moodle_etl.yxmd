@@ -3,7 +3,7 @@
   <Nodes>
     <Node ToolID="474">
       <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
-        <Position x="1181" y="341" width="216" height="24" />
+        <Position x="727" y="102" width="216" height="24" />
       </GuiSettings>
       <Properties>
         <Configuration>
@@ -24,7 +24,7 @@
       <ChildNodes>
         <Node ToolID="467">
           <GuiSettings Plugin="JupyterCode">
-            <Position x="1302" y="390" />
+            <Position x="848" y="151" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -34,10 +34,10 @@
               <DefaultVenv>1</DefaultVenv>
               <productionModeScript />
               <Port>58844</Port>
-              <JupyterGuidDir>32f17a052323676fc92adc3e8927e43f</JupyterGuidDir>
+              <JupyterGuidDir>6781e286a40444c73f87e8d07be060a9</JupyterGuidDir>
               <JupyterGuidCopy />
               <LastExecutedByEngineVersion>2025.2.1.145</LastExecutedByEngineVersion>
-              <Notebook><![CDATA[{"cells":[{"cell_type":"markdown","metadata":{"ayx":{"cell_css":"border: 3px solid #357; margin: 4px; background: #fbffff","contents_keyword":"Alteryx.help()","label":"info"}},"source":["Run `Alteryx.help()` for info about useful functions.  \n","i.e., `Alteryx.read(\"#1\")`, `Alteryx.write(df,1)`, `Alteryx.getWorkflowConstant(\"Engine.WorkflowDirectory\")`"]},{"cell_type":"code","execution_count":1,"metadata":{"ayx":{"cell_css":"border: 1px solid #58a; margin: 2px;","contents_keyword":"installPackages","label":"deps"},"execution":{"iopub.execute_input":"2026-12-11T01:07:40.526209Z","iopub.status.busy":"2026-12-11T01:07:40.526209Z","iopub.status.idle":"2026-12-11T01:07:41.987403Z","shell.execute_reply":"2026-12-11T01:07:41.984881Z"}},"outputs":[],"source":["from ayx import Alteryx\n","import os\n","\n","import pandas as pd\n","import psycopg\n","from psycopg import sql\n","\n","METRIC = \"ingestion_duration_ms\"\n","\n","run = Alteryx.read(\"#1\")\n","if len(run) != 1 or not {\"run_id\", \"stage_started_at\"}.issubset(run.columns):\n","    raise RuntimeError(\"Expected one row with run_id and stage_started_at.\")\n","\n","run_id = int(run.iloc[0][\"run_id\"])\n","stage_started_at = str(run.iloc[0][\"stage_started_at\"])\n","\n","query = sql.SQL(\"\"\"\n","    WITH checkpoint AS (\n","        SELECT clock_timestamp() AS ts\n","    )\n","    UPDATE public.etl_runs AS r\n","    SET {metric} = GREATEST(\n","        0,\n","        ROUND(\n","            EXTRACT(EPOCH FROM (checkpoint.ts - %s::timestamptz)) * 1000\n","        )::bigint\n","    )\n","    FROM checkpoint\n","    WHERE r.run_id = %s\n","    RETURNING checkpoint.ts::text\n","\"\"\").format(metric=sql.Identifier(METRIC))\n","\n","with psycopg.connect(os.environ[\"PG_DSN\"]) as conn:\n","    result = conn.execute(query, (stage_started_at, run_id)).fetchone()\n","    if result is None:\n","        raise RuntimeError(f\"No etl_runs row found for run_id {run_id}.\")\n","\n","Alteryx.write(\n","    pd.DataFrame({\"run_id\": [run_id], \"stage_started_at\": [result[0]]}),\n","    1,\n",")"]},{"cell_type":"code","execution_count":null,"metadata":{},"outputs":[],"source":[]}],"metadata":{"kernelspec":{"display_name":"designerbasetools_venv","language":"python","name":"designerbasetools_venv"},"language_info":{"codemirror_mode":{"name":"ipython","version":3},"file_extension":".py","mimetype":"text/x-python","name":"python","nbconvert_exporter":"python","pygments_lexer":"ipython3","version":"3.10.18"}},"nbformat":4,"nbformat_minor":2}]]></Notebook>
+              <Notebook><![CDATA[{"cells":[{"cell_type":"markdown","metadata":{"ayx":{"cell_css":"border: 3px solid #357; margin: 4px; background: #fbffff","contents_keyword":"Alteryx.help()","label":"info"}},"source":["Run `Alteryx.help()` for info about useful functions.  \n","i.e., `Alteryx.read(\"#1\")`, `Alteryx.write(df,1)`, `Alteryx.getWorkflowConstant(\"Engine.WorkflowDirectory\")`"]},{"cell_type":"code","execution_count":1,"metadata":{"ayx":{"cell_css":"border: 1px solid #58a; margin: 2px;","contents_keyword":"installPackages","label":"deps"},"execution":{"iopub.execute_input":"2026-12-11T19:07:09.044493Z","iopub.status.busy":"2026-12-11T19:07:09.043460Z","iopub.status.idle":"2026-12-11T19:07:10.518499Z","shell.execute_reply":"2026-12-11T19:07:10.516497Z"}},"outputs":[],"source":["from ayx import Alteryx\n","import os\n","\n","import pandas as pd\n","import psycopg\n","from psycopg import sql\n","\n","METRIC = \"ingestion_duration_ms\"\n","\n","run = Alteryx.read(\"#1\")\n","if len(run) != 1 or not {\"run_id\", \"stage_started_at\"}.issubset(run.columns):\n","    raise RuntimeError(\"Expected one row with run_id and stage_started_at.\")\n","\n","run_id = int(run.iloc[0][\"run_id\"])\n","stage_started_at = str(run.iloc[0][\"stage_started_at\"])\n","\n","query = sql.SQL(\"\"\"\n","    WITH checkpoint AS (\n","        SELECT clock_timestamp() AS ts\n","    )\n","    UPDATE public.etl_runs AS r\n","    SET {metric} = GREATEST(\n","        0,\n","        ROUND(\n","            EXTRACT(EPOCH FROM (checkpoint.ts - %s::timestamptz)) * 1000\n","        )::bigint\n","    )\n","    FROM checkpoint\n","    WHERE r.run_id = %s\n","    RETURNING checkpoint.ts::text\n","\"\"\").format(metric=sql.Identifier(METRIC))\n","\n","with psycopg.connect(os.environ[\"PG_DSN\"]) as conn:\n","    result = conn.execute(query, (stage_started_at, run_id)).fetchone()\n","    if result is None:\n","        raise RuntimeError(f\"No etl_runs row found for run_id {run_id}.\")\n","\n","Alteryx.write(\n","    pd.DataFrame({\"run_id\": [run_id], \"stage_started_at\": [result[0]]}),\n","    1,\n",")"]},{"cell_type":"code","execution_count":null,"metadata":{},"outputs":[],"source":[]}],"metadata":{"kernelspec":{"display_name":"designerbasetools_venv","language":"python","name":"designerbasetools_venv"},"language_info":{"codemirror_mode":{"name":"ipython","version":3},"file_extension":".py","mimetype":"text/x-python","name":"python","nbconvert_exporter":"python","pygments_lexer":"ipython3","version":"3.10.18"}},"nbformat":4,"nbformat_minor":2}]]></Notebook>
             </Configuration>
             <Annotation DisplayMode="0">
               <Name>Record stage duration</Name>
@@ -55,7 +55,7 @@
         </Node>
         <Node ToolID="468">
           <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
-            <Position x="1206" y="390" />
+            <Position x="752" y="151" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -78,7 +78,7 @@
     </Node>
     <Node ToolID="471">
       <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
-        <Position x="1758" y="342" width="211" height="24" />
+        <Position x="1303" y="102" width="211" height="24" />
       </GuiSettings>
       <Properties>
         <Configuration>
@@ -99,7 +99,7 @@
       <ChildNodes>
         <Node ToolID="472">
           <GuiSettings Plugin="JupyterCode">
-            <Position x="1854" y="390" />
+            <Position x="1400" y="151" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -109,10 +109,10 @@
               <DefaultVenv>1</DefaultVenv>
               <productionModeScript />
               <Port>58844</Port>
-              <JupyterGuidDir>84916deedd7d8c528fdcd9f401543322</JupyterGuidDir>
+              <JupyterGuidDir>47c430baee5d3c0304916e54c5c5730a</JupyterGuidDir>
               <JupyterGuidCopy />
               <LastExecutedByEngineVersion>2025.2.1.145</LastExecutedByEngineVersion>
-              <Notebook><![CDATA[{"cells":[{"cell_type":"markdown","metadata":{"ayx":{"cell_css":"border: 3px solid #357; margin: 4px; background: #fbffff","contents_keyword":"Alteryx.help()","label":"info"}},"source":["Run `Alteryx.help()` for info about useful functions.  \n","i.e., `Alteryx.read(\"#1\")`, `Alteryx.write(df,1)`, `Alteryx.getWorkflowConstant(\"Engine.WorkflowDirectory\")`"]},{"cell_type":"code","execution_count":1,"metadata":{"ayx":{"cell_css":"border: 1px solid #58a; margin: 2px;","contents_keyword":"installPackages","label":"deps"},"execution":{"iopub.execute_input":"2026-12-11T01:07:51.697850Z","iopub.status.busy":"2026-12-11T01:07:51.697850Z","iopub.status.idle":"2026-12-11T01:07:53.301566Z","shell.execute_reply":"2026-12-11T01:07:53.299607Z"}},"outputs":[],"source":["from ayx import Alteryx\n","import os\n","\n","import pandas as pd\n","import psycopg\n","from psycopg import sql\n","\n","METRIC = \"cleaning_duration_ms\"\n","\n","run = Alteryx.read(\"#1\")\n","if len(run) != 1 or not {\"run_id\", \"stage_started_at\"}.issubset(run.columns):\n","    raise RuntimeError(\"Expected one row with run_id and stage_started_at.\")\n","\n","run_id = int(run.iloc[0][\"run_id\"])\n","stage_started_at = str(run.iloc[0][\"stage_started_at\"])\n","\n","query = sql.SQL(\"\"\"\n","    WITH checkpoint AS (\n","        SELECT clock_timestamp() AS ts\n","    )\n","    UPDATE public.etl_runs AS r\n","    SET {metric} = GREATEST(\n","        0,\n","        ROUND(\n","            EXTRACT(EPOCH FROM (checkpoint.ts - %s::timestamptz)) * 1000\n","        )::bigint\n","    )\n","    FROM checkpoint\n","    WHERE r.run_id = %s\n","    RETURNING checkpoint.ts::text\n","\"\"\").format(metric=sql.Identifier(METRIC))\n","\n","with psycopg.connect(os.environ[\"PG_DSN\"]) as conn:\n","    result = conn.execute(query, (stage_started_at, run_id)).fetchone()\n","    if result is None:\n","        raise RuntimeError(f\"No etl_runs row found for run_id {run_id}.\")\n","\n","Alteryx.write(\n","    pd.DataFrame({\"run_id\": [run_id], \"stage_started_at\": [result[0]]}),\n","    1,\n",")"]},{"cell_type":"code","execution_count":null,"metadata":{},"outputs":[],"source":[]}],"metadata":{"kernelspec":{"display_name":"designerbasetools_venv","language":"python","name":"designerbasetools_venv"},"language_info":{"codemirror_mode":{"name":"ipython","version":3},"file_extension":".py","mimetype":"text/x-python","name":"python","nbconvert_exporter":"python","pygments_lexer":"ipython3","version":"3.10.18"}},"nbformat":4,"nbformat_minor":2}]]></Notebook>
+              <Notebook><![CDATA[{"cells":[{"cell_type":"markdown","metadata":{"ayx":{"cell_css":"border: 3px solid #357; margin: 4px; background: #fbffff","contents_keyword":"Alteryx.help()","label":"info"}},"source":["Run `Alteryx.help()` for info about useful functions.  \n","i.e., `Alteryx.read(\"#1\")`, `Alteryx.write(df,1)`, `Alteryx.getWorkflowConstant(\"Engine.WorkflowDirectory\")`"]},{"cell_type":"code","execution_count":1,"metadata":{"ayx":{"cell_css":"border: 1px solid #58a; margin: 2px;","contents_keyword":"installPackages","label":"deps"},"execution":{"iopub.execute_input":"2026-12-11T20:38:35.365869Z","iopub.status.busy":"2026-12-11T20:38:35.365869Z","iopub.status.idle":"2026-12-11T20:38:37.930838Z","shell.execute_reply":"2026-12-11T20:38:37.928872Z"}},"outputs":[],"source":["from ayx import Alteryx\n","import os\n","\n","import pandas as pd\n","import psycopg\n","from psycopg import sql\n","\n","METRIC = \"cleaning_duration_ms\"\n","\n","run = Alteryx.read(\"#1\")\n","if len(run) != 1 or not {\"run_id\", \"stage_started_at\"}.issubset(run.columns):\n","    raise RuntimeError(\"Expected one row with run_id and stage_started_at.\")\n","\n","run_id = int(run.iloc[0][\"run_id\"])\n","stage_started_at = str(run.iloc[0][\"stage_started_at\"])\n","\n","query = sql.SQL(\"\"\"\n","    WITH checkpoint AS (\n","        SELECT clock_timestamp() AS ts\n","    )\n","    UPDATE public.etl_runs AS r\n","    SET {metric} = GREATEST(\n","        0,\n","        ROUND(\n","            EXTRACT(EPOCH FROM (checkpoint.ts - %s::timestamptz)) * 1000\n","        )::bigint\n","    )\n","    FROM checkpoint\n","    WHERE r.run_id = %s\n","    RETURNING checkpoint.ts::text\n","\"\"\").format(metric=sql.Identifier(METRIC))\n","\n","with psycopg.connect(os.environ[\"PG_DSN\"]) as conn:\n","    result = conn.execute(query, (stage_started_at, run_id)).fetchone()\n","    if result is None:\n","        raise RuntimeError(f\"No etl_runs row found for run_id {run_id}.\")\n","\n","Alteryx.write(\n","    pd.DataFrame({\"run_id\": [run_id], \"stage_started_at\": [result[0]]}),\n","    1,\n",")"]},{"cell_type":"code","execution_count":null,"metadata":{},"outputs":[],"source":[]}],"metadata":{"kernelspec":{"display_name":"designerbasetools_venv","language":"python","name":"designerbasetools_venv"},"language_info":{"codemirror_mode":{"name":"ipython","version":3},"file_extension":".py","mimetype":"text/x-python","name":"python","nbconvert_exporter":"python","pygments_lexer":"ipython3","version":"3.10.18"}},"nbformat":4,"nbformat_minor":2}]]></Notebook>
             </Configuration>
             <Annotation DisplayMode="0">
               <Name />
@@ -130,7 +130,7 @@
         </Node>
         <Node ToolID="473">
           <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
-            <Position x="1782" y="390" />
+            <Position x="1328" y="151" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -153,7 +153,7 @@
     </Node>
     <Node ToolID="345">
       <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
-        <Position x="2057" y="341" width="191" height="24" />
+        <Position x="1603" y="102" width="191" height="24" />
       </GuiSettings>
       <Properties>
         <Configuration>
@@ -174,7 +174,7 @@
       <ChildNodes>
         <Node ToolID="202">
           <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
-            <Position x="2562" y="486" />
+            <Position x="2108" y="247" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -221,7 +221,7 @@ WHERE p.batch_id &gt; 0;</Query>
         </Node>
         <Node ToolID="277">
           <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
-            <Position x="2454" y="390" />
+            <Position x="2000" y="151" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -285,7 +285,7 @@ WHERE p.batch_id &gt; 0;</Query>
         </Node>
         <Node ToolID="276">
           <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
-            <Position x="2454" y="486" />
+            <Position x="2000" y="247" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -344,7 +344,7 @@ WHERE p.batch_id &gt; 0;</Query>
         </Node>
         <Node ToolID="200">
           <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
-            <Position x="2202" y="402" />
+            <Position x="1748" y="163" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -376,7 +376,7 @@ WHERE p.batch_id &gt; 0;</Query>
         </Node>
         <Node ToolID="199">
           <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
-            <Position x="2082" y="402" />
+            <Position x="1628" y="163" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -399,7 +399,7 @@ cle...</DefaultAnnotationText>
         </Node>
         <Node ToolID="309">
           <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
-            <Position x="2334" y="654" />
+            <Position x="1880" y="415" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -417,7 +417,7 @@ cle...</DefaultAnnotationText>
         </Node>
         <Node ToolID="308">
           <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
-            <Position x="2214" y="654" />
+            <Position x="1760" y="415" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -436,7 +436,7 @@ cle...</DefaultAnnotationText>
         </Node>
         <Node ToolID="322">
           <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
-            <Position x="2466" y="642" />
+            <Position x="2012" y="403" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -495,7 +495,7 @@ WHERE p.batch_id &gt; 0;</Query>
         </Node>
         <Node ToolID="326">
           <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
-            <Position x="2466" y="738" />
+            <Position x="2012" y="499" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -554,7 +554,7 @@ WHERE p.batch_id &gt; 0;</Query>
         </Node>
         <Node ToolID="325">
           <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
-            <Position x="2562" y="738" />
+            <Position x="2108" y="499" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -601,7 +601,7 @@ WHERE p.batch_id &gt; 0;</Query>
         </Node>
         <Node ToolID="354">
           <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
-            <Position x="2682" y="390" />
+            <Position x="2228" y="151" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -622,7 +622,7 @@ WHERE p.batch_id &gt; 0;</Query>
         </Node>
         <Node ToolID="355">
           <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
-            <Position x="2694" y="642" />
+            <Position x="2240" y="403" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -646,7 +646,7 @@ WHERE p.batch_id &gt; 0;</Query>
     </Node>
     <Node ToolID="478">
       <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
-        <Position x="2333" y="341" width="211" height="24" />
+        <Position x="1879" y="102" width="211" height="24" />
       </GuiSettings>
       <Properties>
         <Configuration>
@@ -667,7 +667,7 @@ WHERE p.batch_id &gt; 0;</Query>
       <ChildNodes>
         <Node ToolID="476">
           <GuiSettings Plugin="JupyterCode">
-            <Position x="2430" y="390" />
+            <Position x="1976" y="151" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -677,10 +677,10 @@ WHERE p.batch_id &gt; 0;</Query>
               <DefaultVenv>1</DefaultVenv>
               <productionModeScript />
               <Port>58844</Port>
-              <JupyterGuidDir>c86409525b7a3ef873f72375ab13937d</JupyterGuidDir>
+              <JupyterGuidDir>0706a1d060d27d6534df260a728101b3</JupyterGuidDir>
               <JupyterGuidCopy />
               <LastExecutedByEngineVersion>2025.2.1.145</LastExecutedByEngineVersion>
-              <Notebook><![CDATA[{"cells":[{"cell_type":"markdown","metadata":{"ayx":{"cell_css":"border: 3px solid #357; margin: 4px; background: #fbffff","contents_keyword":"Alteryx.help()","label":"info"}},"source":["Run `Alteryx.help()` for info about useful functions.  \n","i.e., `Alteryx.read(\"#1\")`, `Alteryx.write(df,1)`, `Alteryx.getWorkflowConstant(\"Engine.WorkflowDirectory\")`"]},{"cell_type":"code","execution_count":1,"metadata":{"ayx":{"cell_css":"border: 1px solid #58a; margin: 2px;","contents_keyword":"installPackages","label":"deps"},"execution":{"iopub.execute_input":"2026-12-11T01:08:06.557460Z","iopub.status.busy":"2026-12-11T01:08:06.556461Z","iopub.status.idle":"2026-12-11T01:08:08.071833Z","shell.execute_reply":"2026-12-11T01:08:08.069812Z"}},"outputs":[],"source":["from ayx import Alteryx\n","import os\n","\n","import pandas as pd\n","import psycopg\n","from psycopg import sql\n","\n","METRIC = \"cleaning_duration_ms\"\n","\n","run = Alteryx.read(\"#1\")\n","if len(run) != 1 or not {\"run_id\", \"stage_started_at\"}.issubset(run.columns):\n","    raise RuntimeError(\"Expected one row with run_id and stage_started_at.\")\n","\n","run_id = int(run.iloc[0][\"run_id\"])\n","stage_started_at = str(run.iloc[0][\"stage_started_at\"])\n","\n","query = sql.SQL(\"\"\"\n","    WITH checkpoint AS (\n","        SELECT clock_timestamp() AS ts\n","    )\n","    UPDATE public.etl_runs AS r\n","    SET {metric} = GREATEST(\n","        0,\n","        ROUND(\n","            EXTRACT(EPOCH FROM (checkpoint.ts - %s::timestamptz)) * 1000\n","        )::bigint\n","    )\n","    FROM checkpoint\n","    WHERE r.run_id = %s\n","    RETURNING checkpoint.ts::text\n","\"\"\").format(metric=sql.Identifier(METRIC))\n","\n","with psycopg.connect(os.environ[\"PG_DSN\"]) as conn:\n","    result = conn.execute(query, (stage_started_at, run_id)).fetchone()\n","    if result is None:\n","        raise RuntimeError(f\"No etl_runs row found for run_id {run_id}.\")\n","\n","Alteryx.write(\n","    pd.DataFrame({\"run_id\": [run_id], \"stage_started_at\": [result[0]]}),\n","    1,\n",")"]},{"cell_type":"code","execution_count":null,"metadata":{},"outputs":[],"source":[]}],"metadata":{"kernelspec":{"display_name":"designerbasetools_venv","language":"python","name":"designerbasetools_venv"},"language_info":{"codemirror_mode":{"name":"ipython","version":3},"file_extension":".py","mimetype":"text/x-python","name":"python","nbconvert_exporter":"python","pygments_lexer":"ipython3","version":"3.10.18"}},"nbformat":4,"nbformat_minor":2}]]></Notebook>
+              <Notebook><![CDATA[{"cells":[{"cell_type":"markdown","metadata":{"ayx":{"cell_css":"border: 3px solid #357; margin: 4px; background: #fbffff","contents_keyword":"Alteryx.help()","label":"info"}},"source":["Run `Alteryx.help()` for info about useful functions.  \n","i.e., `Alteryx.read(\"#1\")`, `Alteryx.write(df,1)`, `Alteryx.getWorkflowConstant(\"Engine.WorkflowDirectory\")`"]},{"cell_type":"code","execution_count":1,"metadata":{"ayx":{"cell_css":"border: 1px solid #58a; margin: 2px;","contents_keyword":"installPackages","label":"deps"},"execution":{"iopub.execute_input":"2026-12-11T20:38:49.757833Z","iopub.status.busy":"2026-12-11T20:38:49.756837Z","iopub.status.idle":"2026-12-11T20:38:51.261833Z","shell.execute_reply":"2026-12-11T20:38:51.260877Z"}},"outputs":[],"source":["from ayx import Alteryx\n","import os\n","\n","import pandas as pd\n","import psycopg\n","from psycopg import sql\n","\n","METRIC = \"cleaning_duration_ms\"\n","\n","run = Alteryx.read(\"#1\")\n","if len(run) != 1 or not {\"run_id\", \"stage_started_at\"}.issubset(run.columns):\n","    raise RuntimeError(\"Expected one row with run_id and stage_started_at.\")\n","\n","run_id = int(run.iloc[0][\"run_id\"])\n","stage_started_at = str(run.iloc[0][\"stage_started_at\"])\n","\n","query = sql.SQL(\"\"\"\n","    WITH checkpoint AS (\n","        SELECT clock_timestamp() AS ts\n","    )\n","    UPDATE public.etl_runs AS r\n","    SET {metric} = GREATEST(\n","        0,\n","        ROUND(\n","            EXTRACT(EPOCH FROM (checkpoint.ts - %s::timestamptz)) * 1000\n","        )::bigint\n","    )\n","    FROM checkpoint\n","    WHERE r.run_id = %s\n","    RETURNING checkpoint.ts::text\n","\"\"\").format(metric=sql.Identifier(METRIC))\n","\n","with psycopg.connect(os.environ[\"PG_DSN\"]) as conn:\n","    result = conn.execute(query, (stage_started_at, run_id)).fetchone()\n","    if result is None:\n","        raise RuntimeError(f\"No etl_runs row found for run_id {run_id}.\")\n","\n","Alteryx.write(\n","    pd.DataFrame({\"run_id\": [run_id], \"stage_started_at\": [result[0]]}),\n","    1,\n",")"]},{"cell_type":"code","execution_count":null,"metadata":{},"outputs":[],"source":[]}],"metadata":{"kernelspec":{"display_name":"designerbasetools_venv","language":"python","name":"designerbasetools_venv"},"language_info":{"codemirror_mode":{"name":"ipython","version":3},"file_extension":".py","mimetype":"text/x-python","name":"python","nbconvert_exporter":"python","pygments_lexer":"ipython3","version":"3.10.18"}},"nbformat":4,"nbformat_minor":2}]]></Notebook>
             </Configuration>
             <Annotation DisplayMode="0">
               <Name />
@@ -698,7 +698,7 @@ WHERE p.batch_id &gt; 0;</Query>
         </Node>
         <Node ToolID="477">
           <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
-            <Position x="2358" y="390" />
+            <Position x="1904" y="151" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -722,7 +722,7 @@ WHERE p.batch_id &gt; 0;</Query>
     </Node>
     <Node ToolID="307">
       <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
-        <Position x="2633" y="341" width="843" height="326" />
+        <Position x="2178" y="101" width="843" height="326" />
       </GuiSettings>
       <Properties>
         <Configuration>
@@ -743,7 +743,7 @@ WHERE p.batch_id &gt; 0;</Query>
       <ChildNodes>
         <Node ToolID="350">
           <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
-            <Position x="2670" y="390" width="177" height="24" />
+            <Position x="2215" y="150" width="177" height="24" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -764,7 +764,7 @@ WHERE p.batch_id &gt; 0;</Query>
           <ChildNodes>
             <Node ToolID="291">
               <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
-                <Position x="2778" y="438" />
+                <Position x="2324" y="199" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -808,7 +808,7 @@ WHERE p.batch_id &gt; 0;</Query>
             </Node>
             <Node ToolID="407">
               <GuiSettings Plugin="AlteryxBasePluginsGui.Union.Union">
-                <Position x="2694" y="438" />
+                <Position x="2240" y="199" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -830,7 +830,7 @@ WHERE p.batch_id &gt; 0;</Query>
         </Node>
         <Node ToolID="351">
           <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
-            <Position x="2910" y="390" width="193" height="24" />
+            <Position x="2455" y="150" width="193" height="24" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -851,7 +851,7 @@ WHERE p.batch_id &gt; 0;</Query>
           <ChildNodes>
             <Node ToolID="353">
               <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
-                <Position x="3018" y="438" />
+                <Position x="2564" y="199" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -895,7 +895,7 @@ WHERE p.batch_id &gt; 0;</Query>
             </Node>
             <Node ToolID="406">
               <GuiSettings Plugin="AlteryxBasePluginsGui.Union.Union">
-                <Position x="2934" y="438" />
+                <Position x="2480" y="199" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -915,233 +915,9 @@ WHERE p.batch_id &gt; 0;</Query>
           </ChildNodes>
           <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxCtrlContainer" />
         </Node>
-        <Node ToolID="372">
-          <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
-            <Position x="2670" y="533" width="187" height="24" />
-          </GuiSettings>
-          <Properties>
-            <Configuration>
-              <Caption>Refresh Aggregates</Caption>
-              <Style TextColor="#314c4a" FillColor="#ecf2f2" BorderColor="#314c4a" Transparency="25" Margin="25" />
-              <Disabled value="False" />
-              <SuppressErrorsDesignTime>Error</SuppressErrorsDesignTime>
-              <SuppressErrorsRunTime>Error</SuppressErrorsRunTime>
-              <Folded value="True" />
-            </Configuration>
-            <Annotation DisplayMode="0">
-              <Name />
-              <AnnotationText>Refresh Aggregates</AnnotationText>
-              <DefaultAnnotationText />
-              <Left value="False" />
-            </Annotation>
-          </Properties>
-          <ChildNodes>
-            <Node ToolID="370">
-              <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
-                <Position x="2862" y="593" />
-              </GuiSettings>
-              <Properties>
-                <Configuration>
-                  <InputConfiguration>
-                    <Configuration>
-                      <Passwords />
-                      <File />
-                      <FormatSpecificOptions UseDcm="true" RecordLimit="" Format="23">
-                        <ReadCentroids>False</ReadCentroids>
-                        <Query>SELECT public.refresh_course_activity_for_batches(p.batch_ids) AS refreshed_course_count FROM (VALUES (ARRAY[-999999999]::bigint[])) AS p(batch_ids) WHERE cardinality(p.batch_ids) &gt; 0 AND 0 &lt; ALL (p.batch_ids)</Query>
-                        <TableStyle>Quoted</TableStyle>
-                        <Table />
-                        <SessionReadOnly>True</SessionReadOnly>
-                        <ReadUncommitted>False</ReadUncommitted>
-                        <Connection DcmType="ConnectionId" DcmTitle="etl_test1 — postgres" DcmSchemaId="database-odbc-dsn-postgresql">aa12eb01-3fa1-421e-af55-2aa233a65e6a</Connection>
-                        <PostSQL />
-                        <NoProgress>True</NoProgress>
-                        <PreSQLOnConfig>True</PreSQLOnConfig>
-                        <PreSQL />
-                      </FormatSpecificOptions>
-                    </Configuration>
-                  </InputConfiguration>
-                  <Mode>ModifySQL</Mode>
-                  <Modifications>
-                    <Modify Action="ReplaceString" Annotation="-999999999">
-                      <Field>batch_ids_csv</Field>
-                      <ReplaceText>-999999999</ReplaceText>
-                    </Modify>
-                  </Modifications>
-                  <ErrorBehaviour>Error</ErrorBehaviour>
-                </Configuration>
-                <Annotation DisplayMode="0">
-                  <Name />
-                  <DefaultAnnotationText />
-                  <Left value="False" />
-                </Annotation>
-              </Properties>
-              <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDynamicInput" />
-            </Node>
-            <Node ToolID="371">
-              <GuiSettings Plugin="AlteryxBasePluginsGui.AppendFields.AppendFields">
-                <Position x="2970" y="581" />
-              </GuiSettings>
-              <Properties>
-                <Configuration>
-                  <CartesianMode>Error</CartesianMode>
-                  <SelectConfiguration>
-                    <Configuration outputConnection="Output">
-                      <OrderChanged value="False" />
-                      <CommaDecimal value="False" />
-                      <SelectFields>
-                        <SelectField field="Target_batch_id" selected="True" input="Target_" />
-                        <SelectField field="Source_refreshed_course_count" selected="True" input="Source_" />
-                        <SelectField field="*Unknown" selected="False" />
-                      </SelectFields>
-                    </Configuration>
-                  </SelectConfiguration>
-                </Configuration>
-                <Annotation DisplayMode="0">
-                  <Name />
-                  <DefaultAnnotationText />
-                  <Left value="False" />
-                </Annotation>
-              </Properties>
-              <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxAppendFields" />
-            </Node>
-            <Node ToolID="358">
-              <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
-                <Position x="3162" y="581" />
-              </GuiSettings>
-              <Properties>
-                <Configuration>
-                  <InputConfiguration>
-                    <Configuration>
-                      <Passwords />
-                      <File />
-                      <FormatSpecificOptions UseDcm="true" RecordLimit="" Format="23">
-                        <ReadCentroids>False</ReadCentroids>
-                        <Query>SELECT public.complete_batch(
-    p.batch_id
-) AS completed_batch_id
-FROM (VALUES (-999999999)) AS p(batch_id)
-WHERE p.batch_id &gt; 0;</Query>
-                        <TableStyle>Quoted</TableStyle>
-                        <Table />
-                        <SessionReadOnly>True</SessionReadOnly>
-                        <ReadUncommitted>False</ReadUncommitted>
-                        <Connection DcmType="ConnectionId" DcmTitle="etl_test1 — postgres" DcmSchemaId="database-odbc-dsn-postgresql">aa12eb01-3fa1-421e-af55-2aa233a65e6a</Connection>
-                        <PostSQL />
-                        <NoProgress>True</NoProgress>
-                        <PreSQLOnConfig>True</PreSQLOnConfig>
-                        <PreSQL />
-                      </FormatSpecificOptions>
-                    </Configuration>
-                  </InputConfiguration>
-                  <Mode>ModifySQL</Mode>
-                  <Modifications>
-                    <Modify Action="ReplaceString" Annotation="-999999999">
-                      <Field>batch_id</Field>
-                      <ReplaceText>-999999999</ReplaceText>
-                    </Modify>
-                  </Modifications>
-                  <ErrorBehaviour>Error</ErrorBehaviour>
-                </Configuration>
-                <Annotation DisplayMode="0">
-                  <Name />
-                  <AnnotationText>Complete Batch</AnnotationText>
-                  <DefaultAnnotationText />
-                  <Left value="False" />
-                </Annotation>
-              </Properties>
-              <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDynamicInput" />
-            </Node>
-            <Node ToolID="381">
-              <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
-                <Position x="2694" y="605" />
-              </GuiSettings>
-              <Properties>
-                <Configuration>
-                  <Mode>Simple</Mode>
-                  <Simple>
-                    <Operator>&gt;</Operator>
-                    <Field>batch_count</Field>
-                    <Operands>
-                      <IgnoreTimeInDateTime>True</IgnoreTimeInDateTime>
-                      <DateType>fixed</DateType>
-                      <PeriodDate>2026-12-08 19:29:43</PeriodDate>
-                      <PeriodType>
-                      </PeriodType>
-                      <PeriodCount>0</PeriodCount>
-                      <StartDate>2026-12-08 19:29:43</StartDate>
-                      <EndDate>2026-12-08 19:29:43</EndDate>
-                      <Operand>0</Operand>
-                    </Operands>
-                  </Simple>
-                </Configuration>
-                <Annotation DisplayMode="0">
-                  <Name />
-                  <DefaultAnnotationText>[batch_count] &gt; 0</DefaultAnnotationText>
-                  <Left value="False" />
-                </Annotation>
-              </Properties>
-              <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFilter" />
-            </Node>
-            <Node ToolID="398">
-              <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
-                <Position x="2778" y="605" />
-              </GuiSettings>
-              <Properties>
-                <Configuration>
-                  <OrderChanged value="False" />
-                  <CommaDecimal value="False" />
-                  <SelectFields>
-                    <SelectField field="batch_ids_csv" selected="True" />
-                    <SelectField field="*Unknown" selected="False" />
-                  </SelectFields>
-                </Configuration>
-                <Annotation DisplayMode="0">
-                  <Name />
-                  <DefaultAnnotationText />
-                  <Left value="False" />
-                </Annotation>
-              </Properties>
-              <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
-            </Node>
-            <Node ToolID="439">
-              <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
-                <Position x="3066" y="581" />
-              </GuiSettings>
-              <Properties>
-                <Configuration>
-                  <Mode>Simple</Mode>
-                  <Simple>
-                    <Operator>IsNotNull</Operator>
-                    <Field>refreshed_course_count</Field>
-                    <Operands>
-                      <IgnoreTimeInDateTime>True</IgnoreTimeInDateTime>
-                      <DateType>fixed</DateType>
-                      <PeriodDate>2026-12-06 23:55:11</PeriodDate>
-                      <PeriodType>
-                      </PeriodType>
-                      <PeriodCount>0</PeriodCount>
-                      <Operand>
-                      </Operand>
-                      <StartDate>2026-12-06 23:55:11</StartDate>
-                      <EndDate>2026-12-06 23:55:11</EndDate>
-                    </Operands>
-                  </Simple>
-                </Configuration>
-                <Annotation DisplayMode="0">
-                  <Name />
-                  <DefaultAnnotationText>!IsNull([refreshed_course_count])</DefaultAnnotationText>
-                  <Left value="False" />
-                </Annotation>
-              </Properties>
-              <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFilter" />
-            </Node>
-          </ChildNodes>
-          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxCtrlContainer" />
-        </Node>
         <Node ToolID="380">
           <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
-            <Position x="2670" y="474" width="181" height="24" />
+            <Position x="2215" y="233" width="181" height="24" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -1162,7 +938,7 @@ WHERE p.batch_id &gt; 0;</Query>
           <ChildNodes>
             <Node ToolID="376">
               <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
-                <Position x="2754" y="606" />
+                <Position x="2300" y="366" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -1205,7 +981,7 @@ WHERE p.batch_id &gt; 0;</Query>
             </Node>
             <Node ToolID="427">
               <GuiSettings Plugin="AlteryxBasePluginsGui.Union.Union">
-                <Position x="2694" y="606" />
+                <Position x="2240" y="366" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -1224,7 +1000,7 @@ WHERE p.batch_id &gt; 0;</Query>
             </Node>
             <Node ToolID="374">
               <GuiSettings Plugin="AlteryxSpatialPluginsGui.Summarize.Summarize">
-                <Position x="3174" y="522" />
+                <Position x="2720" y="282" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -1248,7 +1024,7 @@ WHERE p.batch_id &gt; 0;</Query>
             </Node>
             <Node ToolID="375">
               <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
-                <Position x="3054" y="522" />
+                <Position x="2600" y="282" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -1270,7 +1046,7 @@ END...</DefaultAnnotationText>
             </Node>
             <Node ToolID="377">
               <GuiSettings Plugin="AlteryxBasePluginsGui.Union.Union">
-                <Position x="2898" y="534" />
+                <Position x="2444" y="294" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -1289,7 +1065,7 @@ END...</DefaultAnnotationText>
             </Node>
             <Node ToolID="378">
               <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
-                <Position x="2814" y="606" />
+                <Position x="2360" y="366" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -1314,7 +1090,7 @@ END...</DefaultAnnotationText>
             </Node>
             <Node ToolID="373">
               <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
-                <Position x="2754" y="534" />
+                <Position x="2300" y="294" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -1381,7 +1157,7 @@ GROUP BY p.batch_id;</Query>
             </Node>
             <Node ToolID="426">
               <GuiSettings Plugin="AlteryxBasePluginsGui.Union.Union">
-                <Position x="2694" y="534" />
+                <Position x="2240" y="294" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -1400,7 +1176,7 @@ GROUP BY p.batch_id;</Query>
             </Node>
             <Node ToolID="379">
               <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
-                <Position x="2814" y="534" />
+                <Position x="2360" y="294" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -1425,7 +1201,7 @@ GROUP BY p.batch_id;</Query>
             </Node>
             <Node ToolID="461">
               <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
-                <Position x="3126" y="678" />
+                <Position x="2672" y="438" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -1472,7 +1248,7 @@ WHERE p.batch_id &gt; 0;</Query>
             </Node>
             <Node ToolID="458">
               <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
-                <Position x="2982" y="534" />
+                <Position x="2528" y="294" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -1507,7 +1283,7 @@ WHERE p.batch_id &gt; 0;</Query>
         </Node>
         <Node ToolID="492">
           <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
-            <Position x="3198" y="390" width="253" height="24" />
+            <Position x="2743" y="150" width="253" height="24" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -1528,7 +1304,7 @@ WHERE p.batch_id &gt; 0;</Query>
           <ChildNodes>
             <Node ToolID="490">
               <GuiSettings Plugin="JupyterCode">
-                <Position x="3294" y="438" />
+                <Position x="2840" y="199" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -1538,10 +1314,10 @@ WHERE p.batch_id &gt; 0;</Query>
                   <DefaultVenv>1</DefaultVenv>
                   <productionModeScript />
                   <Port>58844</Port>
-                  <JupyterGuidDir>2e9a163c40658203c5ecf4ad6045cb25</JupyterGuidDir>
+                  <JupyterGuidDir>42876ff2ba420aea96bb7d2a89defd18</JupyterGuidDir>
                   <JupyterGuidCopy />
                   <LastExecutedByEngineVersion>2025.2.1.145</LastExecutedByEngineVersion>
-                  <Notebook><![CDATA[{"cells":[{"cell_type":"markdown","metadata":{"ayx":{"cell_css":"border: 3px solid #357; margin: 4px; background: #fbffff","contents_keyword":"Alteryx.help()","label":"info"}},"source":["Run `Alteryx.help()` for info about useful functions.  \n","i.e., `Alteryx.read(\"#1\")`, `Alteryx.write(df,1)`, `Alteryx.getWorkflowConstant(\"Engine.WorkflowDirectory\")`"]},{"cell_type":"code","execution_count":1,"metadata":{"ayx":{"cell_css":"border: 1px solid #58a; margin: 2px;","contents_keyword":"installPackages","label":"deps"},"execution":{"iopub.execute_input":"2026-12-11T01:08:18.825940Z","iopub.status.busy":"2026-12-11T01:08:18.825940Z","iopub.status.idle":"2026-12-11T01:08:20.401770Z","shell.execute_reply":"2026-12-11T01:08:20.399767Z"}},"outputs":[],"source":["from ayx import Alteryx\n","import os\n","\n","import pandas as pd\n","import psycopg\n","from psycopg import sql\n","\n","METRIC = \"warehouse_duration_ms\"\n","\n","run = Alteryx.read(\"#1\")\n","if len(run) != 1 or not {\"run_id\", \"stage_started_at\"}.issubset(run.columns):\n","    raise RuntimeError(\"Expected one row with run_id and stage_started_at.\")\n","\n","run_id = int(run.iloc[0][\"run_id\"])\n","stage_started_at = str(run.iloc[0][\"stage_started_at\"])\n","\n","query = sql.SQL(\"\"\"\n","    WITH checkpoint AS (\n","        SELECT clock_timestamp() AS ts\n","    )\n","    UPDATE public.etl_runs AS r\n","    SET {metric} = GREATEST(\n","        0,\n","        ROUND(\n","            EXTRACT(EPOCH FROM (checkpoint.ts - %s::timestamptz)) * 1000\n","        )::bigint\n","    )\n","    FROM checkpoint\n","    WHERE r.run_id = %s\n","    RETURNING checkpoint.ts::text\n","\"\"\").format(metric=sql.Identifier(METRIC))\n","\n","with psycopg.connect(os.environ[\"PG_DSN\"]) as conn:\n","    result = conn.execute(query, (stage_started_at, run_id)).fetchone()\n","    if result is None:\n","        raise RuntimeError(f\"No etl_runs row found for run_id {run_id}.\")\n","\n","Alteryx.write(\n","    pd.DataFrame({\"run_id\": [run_id], \"stage_started_at\": [result[0]]}),\n","    1,\n",")"]},{"cell_type":"code","execution_count":null,"metadata":{},"outputs":[],"source":[]}],"metadata":{"kernelspec":{"display_name":"designerbasetools_venv","language":"python","name":"designerbasetools_venv"},"language_info":{"codemirror_mode":{"name":"ipython","version":3},"file_extension":".py","mimetype":"text/x-python","name":"python","nbconvert_exporter":"python","pygments_lexer":"ipython3","version":"3.10.18"}},"nbformat":4,"nbformat_minor":2}]]></Notebook>
+                  <Notebook><![CDATA[{"cells":[{"cell_type":"markdown","metadata":{"ayx":{"cell_css":"border: 3px solid #357; margin: 4px; background: #fbffff","contents_keyword":"Alteryx.help()","label":"info"}},"source":["Run `Alteryx.help()` for info about useful functions.  \n","i.e., `Alteryx.read(\"#1\")`, `Alteryx.write(df,1)`, `Alteryx.getWorkflowConstant(\"Engine.WorkflowDirectory\")`"]},{"cell_type":"code","execution_count":1,"metadata":{"ayx":{"cell_css":"border: 1px solid #58a; margin: 2px;","contents_keyword":"installPackages","label":"deps"},"execution":{"iopub.execute_input":"2026-12-11T22:04:55.995534Z","iopub.status.busy":"2026-12-11T22:04:55.994528Z","iopub.status.idle":"2026-12-11T22:04:59.529112Z","shell.execute_reply":"2026-12-11T22:04:59.526048Z"}},"outputs":[],"source":["from ayx import Alteryx\n","import os\n","\n","import pandas as pd\n","import psycopg\n","from psycopg import sql\n","\n","METRIC = \"warehouse_duration_ms\"\n","\n","run = Alteryx.read(\"#1\")\n","if len(run) != 1 or not {\"run_id\", \"stage_started_at\"}.issubset(run.columns):\n","    raise RuntimeError(\"Expected one row with run_id and stage_started_at.\")\n","\n","run_id = int(run.iloc[0][\"run_id\"])\n","stage_started_at = str(run.iloc[0][\"stage_started_at\"])\n","\n","query = sql.SQL(\"\"\"\n","    WITH checkpoint AS (\n","        SELECT clock_timestamp() AS ts\n","    )\n","    UPDATE public.etl_runs AS r\n","    SET {metric} = GREATEST(\n","        0,\n","        ROUND(\n","            EXTRACT(EPOCH FROM (checkpoint.ts - %s::timestamptz)) * 1000\n","        )::bigint\n","    )\n","    FROM checkpoint\n","    WHERE r.run_id = %s\n","    RETURNING checkpoint.ts::text\n","\"\"\").format(metric=sql.Identifier(METRIC))\n","\n","with psycopg.connect(os.environ[\"PG_DSN\"]) as conn:\n","    result = conn.execute(query, (stage_started_at, run_id)).fetchone()\n","    if result is None:\n","        raise RuntimeError(f\"No etl_runs row found for run_id {run_id}.\")\n","\n","Alteryx.write(\n","    pd.DataFrame({\"run_id\": [run_id], \"stage_started_at\": [result[0]]}),\n","    1,\n",")"]},{"cell_type":"code","execution_count":null,"metadata":{},"outputs":[],"source":[]}],"metadata":{"kernelspec":{"display_name":"designerbasetools_venv","language":"python","name":"designerbasetools_venv"},"language_info":{"codemirror_mode":{"name":"ipython","version":3},"file_extension":".py","mimetype":"text/x-python","name":"python","nbconvert_exporter":"python","pygments_lexer":"ipython3","version":"3.10.18"}},"nbformat":4,"nbformat_minor":2}]]></Notebook>
                 </Configuration>
                 <Annotation DisplayMode="0">
                   <Name />
@@ -1559,7 +1335,7 @@ WHERE p.batch_id &gt; 0;</Query>
             </Node>
             <Node ToolID="491">
               <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
-                <Position x="3222" y="438" />
+                <Position x="2768" y="199" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -1583,7 +1359,7 @@ WHERE p.batch_id &gt; 0;</Query>
         </Node>
         <Node ToolID="498">
           <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
-            <Position x="2934" y="474" width="239" height="24" />
+            <Position x="2479" y="234" width="239" height="24" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -1604,7 +1380,7 @@ WHERE p.batch_id &gt; 0;</Query>
           <ChildNodes>
             <Node ToolID="496">
               <GuiSettings Plugin="JupyterCode">
-                <Position x="3030" y="522" />
+                <Position x="2576" y="283" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -1614,10 +1390,10 @@ WHERE p.batch_id &gt; 0;</Query>
                   <DefaultVenv>1</DefaultVenv>
                   <productionModeScript />
                   <Port>58844</Port>
-                  <JupyterGuidDir>3cd2e400ee6477ce60dfea18910638ac</JupyterGuidDir>
+                  <JupyterGuidDir>3ffb765871505275727f5242bc66612e</JupyterGuidDir>
                   <JupyterGuidCopy />
                   <LastExecutedByEngineVersion>2025.2.1.145</LastExecutedByEngineVersion>
-                  <Notebook><![CDATA[{"cells":[{"cell_type":"markdown","metadata":{"ayx":{"cell_css":"border: 3px solid #357; margin: 4px; background: #fbffff","contents_keyword":"Alteryx.help()","label":"info"}},"source":["Run `Alteryx.help()` for info about useful functions.  \n","i.e., `Alteryx.read(\"#1\")`, `Alteryx.write(df,1)`, `Alteryx.getWorkflowConstant(\"Engine.WorkflowDirectory\")`"]},{"cell_type":"code","execution_count":1,"metadata":{"ayx":{"cell_css":"border: 1px solid #58a; margin: 2px;","contents_keyword":"installPackages","label":"deps"},"execution":{"iopub.execute_input":"2026-12-11T01:08:34.144421Z","iopub.status.busy":"2026-12-11T01:08:34.143420Z","iopub.status.idle":"2026-12-11T01:08:36.198274Z","shell.execute_reply":"2026-12-11T01:08:36.195272Z"}},"outputs":[],"source":["from ayx import Alteryx\n","import os\n","\n","import pandas as pd\n","import psycopg\n","from psycopg import sql\n","\n","METRIC = \"reconciliation_duration_ms\"\n","\n","run = Alteryx.read(\"#1\")\n","if len(run) != 1 or not {\"run_id\", \"stage_started_at\"}.issubset(run.columns):\n","    raise RuntimeError(\"Expected one row with run_id and stage_started_at.\")\n","\n","run_id = int(run.iloc[0][\"run_id\"])\n","stage_started_at = str(run.iloc[0][\"stage_started_at\"])\n","\n","query = sql.SQL(\"\"\"\n","    WITH checkpoint AS (\n","        SELECT clock_timestamp() AS ts\n","    )\n","    UPDATE public.etl_runs AS r\n","    SET {metric} = GREATEST(\n","        0,\n","        ROUND(\n","            EXTRACT(EPOCH FROM (checkpoint.ts - %s::timestamptz)) * 1000\n","        )::bigint\n","    )\n","    FROM checkpoint\n","    WHERE r.run_id = %s\n","    RETURNING checkpoint.ts::text\n","\"\"\").format(metric=sql.Identifier(METRIC))\n","\n","with psycopg.connect(os.environ[\"PG_DSN\"]) as conn:\n","    result = conn.execute(query, (stage_started_at, run_id)).fetchone()\n","    if result is None:\n","        raise RuntimeError(f\"No etl_runs row found for run_id {run_id}.\")\n","\n","Alteryx.write(\n","    pd.DataFrame({\"run_id\": [run_id], \"stage_started_at\": [result[0]]}),\n","    1,\n",")"]},{"cell_type":"code","execution_count":null,"metadata":{},"outputs":[],"source":[]}],"metadata":{"kernelspec":{"display_name":"designerbasetools_venv","language":"python","name":"designerbasetools_venv"},"language_info":{"codemirror_mode":{"name":"ipython","version":3},"file_extension":".py","mimetype":"text/x-python","name":"python","nbconvert_exporter":"python","pygments_lexer":"ipython3","version":"3.10.18"}},"nbformat":4,"nbformat_minor":2}]]></Notebook>
+                  <Notebook><![CDATA[{"cells":[{"cell_type":"markdown","metadata":{"ayx":{"cell_css":"border: 3px solid #357; margin: 4px; background: #fbffff","contents_keyword":"Alteryx.help()","label":"info"}},"source":["Run `Alteryx.help()` for info about useful functions.  \n","i.e., `Alteryx.read(\"#1\")`, `Alteryx.write(df,1)`, `Alteryx.getWorkflowConstant(\"Engine.WorkflowDirectory\")`"]},{"cell_type":"code","execution_count":1,"metadata":{"ayx":{"cell_css":"border: 1px solid #58a; margin: 2px;","contents_keyword":"installPackages","label":"deps"},"execution":{"iopub.execute_input":"2026-12-11T22:06:19.546026Z","iopub.status.busy":"2026-12-11T22:06:19.546026Z","iopub.status.idle":"2026-12-11T22:06:21.645956Z","shell.execute_reply":"2026-12-11T22:06:21.642933Z"}},"outputs":[],"source":["from ayx import Alteryx\n","import os\n","\n","import pandas as pd\n","import psycopg\n","from psycopg import sql\n","\n","METRIC = \"reconciliation_duration_ms\"\n","\n","run = Alteryx.read(\"#1\")\n","if len(run) != 1 or not {\"run_id\", \"stage_started_at\"}.issubset(run.columns):\n","    raise RuntimeError(\"Expected one row with run_id and stage_started_at.\")\n","\n","run_id = int(run.iloc[0][\"run_id\"])\n","stage_started_at = str(run.iloc[0][\"stage_started_at\"])\n","\n","query = sql.SQL(\"\"\"\n","    WITH checkpoint AS (\n","        SELECT clock_timestamp() AS ts\n","    )\n","    UPDATE public.etl_runs AS r\n","    SET {metric} = GREATEST(\n","        0,\n","        ROUND(\n","            EXTRACT(EPOCH FROM (checkpoint.ts - %s::timestamptz)) * 1000\n","        )::bigint\n","    )\n","    FROM checkpoint\n","    WHERE r.run_id = %s\n","    RETURNING checkpoint.ts::text\n","\"\"\").format(metric=sql.Identifier(METRIC))\n","\n","with psycopg.connect(os.environ[\"PG_DSN\"]) as conn:\n","    result = conn.execute(query, (stage_started_at, run_id)).fetchone()\n","    if result is None:\n","        raise RuntimeError(f\"No etl_runs row found for run_id {run_id}.\")\n","\n","Alteryx.write(\n","    pd.DataFrame({\"run_id\": [run_id], \"stage_started_at\": [result[0]]}),\n","    1,\n",")"]},{"cell_type":"code","execution_count":null,"metadata":{},"outputs":[],"source":[]}],"metadata":{"kernelspec":{"display_name":"designerbasetools_venv","language":"python","name":"designerbasetools_venv"},"language_info":{"codemirror_mode":{"name":"ipython","version":3},"file_extension":".py","mimetype":"text/x-python","name":"python","nbconvert_exporter":"python","pygments_lexer":"ipython3","version":"3.10.18"}},"nbformat":4,"nbformat_minor":2}]]></Notebook>
                 </Configuration>
                 <Annotation DisplayMode="0">
                   <Name />
@@ -1635,7 +1411,7 @@ WHERE p.batch_id &gt; 0;</Query>
             </Node>
             <Node ToolID="497">
               <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
-                <Position x="2958" y="522" />
+                <Position x="2504" y="283" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -1659,7 +1435,7 @@ WHERE p.batch_id &gt; 0;</Query>
         </Node>
         <Node ToolID="495">
           <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
-            <Position x="2922" y="534" width="268" height="24" />
+            <Position x="2480" y="295" width="268" height="24" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -1680,7 +1456,7 @@ WHERE p.batch_id &gt; 0;</Query>
           <ChildNodes>
             <Node ToolID="493">
               <GuiSettings Plugin="JupyterCode">
-                <Position x="3018" y="582" />
+                <Position x="2576" y="343" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -1690,10 +1466,10 @@ WHERE p.batch_id &gt; 0;</Query>
                   <DefaultVenv>1</DefaultVenv>
                   <productionModeScript />
                   <Port>58844</Port>
-                  <JupyterGuidDir>adc7059ce078bd0398dc8ca30604d8b0</JupyterGuidDir>
+                  <JupyterGuidDir>8a56b81a225c92d3162b9fde10b077b2</JupyterGuidDir>
                   <JupyterGuidCopy />
                   <LastExecutedByEngineVersion>2025.2.1.145</LastExecutedByEngineVersion>
-                  <Notebook><![CDATA[{"cells":[{"cell_type":"markdown","metadata":{"ayx":{"cell_css":"border: 3px solid #357; margin: 4px; background: #fbffff","contents_keyword":"Alteryx.help()","label":"info"}},"source":["Run `Alteryx.help()` for info about useful functions.  \n","i.e., `Alteryx.read(\"#1\")`, `Alteryx.write(df,1)`, `Alteryx.getWorkflowConstant(\"Engine.WorkflowDirectory\")`"]},{"cell_type":"code","execution_count":1,"metadata":{"ayx":{"cell_css":"border: 1px solid #58a; margin: 2px;","contents_keyword":"installPackages","label":"deps"},"execution":{"iopub.execute_input":"2026-12-11T01:08:53.363626Z","iopub.status.busy":"2026-12-11T01:08:53.362629Z","iopub.status.idle":"2026-12-11T01:08:55.719752Z","shell.execute_reply":"2026-12-11T01:08:55.716755Z"}},"outputs":[],"source":["from ayx import Alteryx\n","import os\n","\n","import pandas as pd\n","import psycopg\n","from psycopg import sql\n","\n","METRIC = \"aggregate_refresh_duration_ms\"\n","\n","run = Alteryx.read(\"#1\")\n","if len(run) != 1 or not {\"run_id\", \"stage_started_at\"}.issubset(run.columns):\n","    raise RuntimeError(\"Expected one row with run_id and stage_started_at.\")\n","\n","run_id = int(run.iloc[0][\"run_id\"])\n","stage_started_at = str(run.iloc[0][\"stage_started_at\"])\n","\n","query = sql.SQL(\"\"\"\n","    WITH checkpoint AS (\n","        SELECT clock_timestamp() AS ts\n","    )\n","    UPDATE public.etl_runs AS r\n","    SET {metric} = GREATEST(\n","        0,\n","        ROUND(\n","            EXTRACT(EPOCH FROM (checkpoint.ts - %s::timestamptz)) * 1000\n","        )::bigint\n","    )\n","    FROM checkpoint\n","    WHERE r.run_id = %s\n","    RETURNING checkpoint.ts::text\n","\"\"\").format(metric=sql.Identifier(METRIC))\n","\n","with psycopg.connect(os.environ[\"PG_DSN\"]) as conn:\n","    result = conn.execute(query, (stage_started_at, run_id)).fetchone()\n","    if result is None:\n","        raise RuntimeError(f\"No etl_runs row found for run_id {run_id}.\")\n","\n","Alteryx.write(\n","    pd.DataFrame({\"run_id\": [run_id], \"stage_started_at\": [result[0]]}),\n","    1,\n",")"]},{"cell_type":"code","execution_count":null,"metadata":{},"outputs":[],"source":[]}],"metadata":{"kernelspec":{"display_name":"designerbasetools_venv","language":"python","name":"designerbasetools_venv"},"language_info":{"codemirror_mode":{"name":"ipython","version":3},"file_extension":".py","mimetype":"text/x-python","name":"python","nbconvert_exporter":"python","pygments_lexer":"ipython3","version":"3.10.18"}},"nbformat":4,"nbformat_minor":2}]]></Notebook>
+                  <Notebook><![CDATA[{"cells":[{"cell_type":"markdown","metadata":{"ayx":{"cell_css":"border: 3px solid #357; margin: 4px; background: #fbffff","contents_keyword":"Alteryx.help()","label":"info"}},"source":["Run `Alteryx.help()` for info about useful functions.  \n","i.e., `Alteryx.read(\"#1\")`, `Alteryx.write(df,1)`, `Alteryx.getWorkflowConstant(\"Engine.WorkflowDirectory\")`"]},{"cell_type":"code","execution_count":1,"metadata":{"ayx":{"cell_css":"border: 1px solid #58a; margin: 2px;","contents_keyword":"installPackages","label":"deps"},"execution":{"iopub.execute_input":"2026-12-11T22:12:41.278522Z","iopub.status.busy":"2026-12-11T22:12:41.277523Z","iopub.status.idle":"2026-12-11T22:12:43.667722Z","shell.execute_reply":"2026-12-11T22:12:43.666719Z"}},"outputs":[],"source":["from ayx import Alteryx\n","import os\n","\n","import pandas as pd\n","import psycopg\n","from psycopg import sql\n","\n","METRIC = \"aggregate_refresh_duration_ms\"\n","\n","run = Alteryx.read(\"#1\")\n","if len(run) != 1 or not {\"run_id\", \"stage_started_at\"}.issubset(run.columns):\n","    raise RuntimeError(\"Expected one row with run_id and stage_started_at.\")\n","\n","run_id = int(run.iloc[0][\"run_id\"])\n","stage_started_at = str(run.iloc[0][\"stage_started_at\"])\n","\n","query = sql.SQL(\"\"\"\n","    WITH checkpoint AS (\n","        SELECT clock_timestamp() AS ts\n","    )\n","    UPDATE public.etl_runs AS r\n","    SET {metric} = GREATEST(\n","        0,\n","        ROUND(\n","            EXTRACT(EPOCH FROM (checkpoint.ts - %s::timestamptz)) * 1000\n","        )::bigint\n","    )\n","    FROM checkpoint\n","    WHERE r.run_id = %s\n","    RETURNING checkpoint.ts::text\n","\"\"\").format(metric=sql.Identifier(METRIC))\n","\n","with psycopg.connect(os.environ[\"PG_DSN\"]) as conn:\n","    result = conn.execute(query, (stage_started_at, run_id)).fetchone()\n","    if result is None:\n","        raise RuntimeError(f\"No etl_runs row found for run_id {run_id}.\")\n","\n","Alteryx.write(\n","    pd.DataFrame({\"run_id\": [run_id], \"stage_started_at\": [result[0]]}),\n","    1,\n",")"]},{"cell_type":"code","execution_count":null,"metadata":{},"outputs":[],"source":[]}],"metadata":{"kernelspec":{"display_name":"designerbasetools_venv","language":"python","name":"designerbasetools_venv"},"language_info":{"codemirror_mode":{"name":"ipython","version":3},"file_extension":".py","mimetype":"text/x-python","name":"python","nbconvert_exporter":"python","pygments_lexer":"ipython3","version":"3.10.18"}},"nbformat":4,"nbformat_minor":2}]]></Notebook>
                 </Configuration>
                 <Annotation DisplayMode="0">
                   <Name />
@@ -1711,7 +1487,7 @@ WHERE p.batch_id &gt; 0;</Query>
             </Node>
             <Node ToolID="494">
               <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
-                <Position x="2946" y="582" />
+                <Position x="2504" y="343" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -1735,7 +1511,7 @@ WHERE p.batch_id &gt; 0;</Query>
         </Node>
         <Node ToolID="499">
           <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
-            <Position x="2658" y="618" width="227" height="24" />
+            <Position x="2203" y="378" width="227" height="24" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -1756,7 +1532,7 @@ WHERE p.batch_id &gt; 0;</Query>
           <ChildNodes>
             <Node ToolID="389">
               <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
-                <Position x="3006" y="666" />
+                <Position x="2552" y="427" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -1799,7 +1575,7 @@ WHERE p.batch_id &gt; 0;</Query>
             </Node>
             <Node ToolID="394">
               <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
-                <Position x="2910" y="678" />
+                <Position x="2456" y="439" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -1816,7 +1592,7 @@ WHERE p.batch_id &gt; 0;</Query>
             </Node>
             <Node ToolID="391">
               <GuiSettings Plugin="AlteryxBasePluginsGui.AppendFields.AppendFields">
-                <Position x="2814" y="678" />
+                <Position x="2360" y="439" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -1841,7 +1617,7 @@ WHERE p.batch_id &gt; 0;</Query>
             </Node>
             <Node ToolID="390">
               <GuiSettings Plugin="AlteryxSpatialPluginsGui.Summarize.Summarize">
-                <Position x="2718" y="666" />
+                <Position x="2264" y="427" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -1860,7 +1636,7 @@ WHERE p.batch_id &gt; 0;</Query>
             </Node>
             <Node ToolID="393">
               <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
-                <Position x="2682" y="750" />
+                <Position x="2228" y="511" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -1884,7 +1660,7 @@ WHERE p.batch_id &gt; 0;</Query>
         </Node>
         <Node ToolID="502">
           <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
-            <Position x="2946" y="618" width="229" height="24" />
+            <Position x="2491" y="378" width="229" height="24" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -1905,7 +1681,7 @@ WHERE p.batch_id &gt; 0;</Query>
           <ChildNodes>
             <Node ToolID="500">
               <GuiSettings Plugin="JupyterCode">
-                <Position x="3042" y="666" />
+                <Position x="2588" y="427" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -1915,10 +1691,10 @@ WHERE p.batch_id &gt; 0;</Query>
                   <DefaultVenv>1</DefaultVenv>
                   <productionModeScript />
                   <Port>58844</Port>
-                  <JupyterGuidDir>1056ce03656c94cde222187aa158a3ee</JupyterGuidDir>
+                  <JupyterGuidDir>cf32ad0b64cd9dfc0cc345b9ed8bde40</JupyterGuidDir>
                   <JupyterGuidCopy />
                   <LastExecutedByEngineVersion>2025.2.1.145</LastExecutedByEngineVersion>
-                  <Notebook><![CDATA[{"cells":[{"cell_type":"markdown","metadata":{"ayx":{"cell_css":"border: 3px solid #357; margin: 4px; background: #fbffff","contents_keyword":"Alteryx.help()","label":"info"}},"source":["Run `Alteryx.help()` for info about useful functions.  \n","i.e., `Alteryx.read(\"#1\")`, `Alteryx.write(df,1)`, `Alteryx.getWorkflowConstant(\"Engine.WorkflowDirectory\")`"]},{"cell_type":"code","execution_count":1,"metadata":{"ayx":{"cell_css":"border: 1px solid #58a; margin: 2px;","contents_keyword":"installPackages","label":"deps"},"execution":{"iopub.execute_input":"2026-12-11T01:09:08.083754Z","iopub.status.busy":"2026-12-11T01:09:08.083754Z","iopub.status.idle":"2026-12-11T01:09:10.384959Z","shell.execute_reply":"2026-12-11T01:09:10.381997Z"}},"outputs":[],"source":["from ayx import Alteryx\n","import os\n","\n","import pandas as pd\n","import psycopg\n","from psycopg import sql\n","\n","METRIC = \"mv_refresh_duration_ms\"\n","\n","run = Alteryx.read(\"#1\")\n","if len(run) != 1 or not {\"run_id\", \"stage_started_at\"}.issubset(run.columns):\n","    raise RuntimeError(\"Expected one row with run_id and stage_started_at.\")\n","\n","run_id = int(run.iloc[0][\"run_id\"])\n","stage_started_at = str(run.iloc[0][\"stage_started_at\"])\n","\n","query = sql.SQL(\"\"\"\n","    WITH checkpoint AS (\n","        SELECT clock_timestamp() AS ts\n","    )\n","    UPDATE public.etl_runs AS r\n","    SET {metric} = GREATEST(\n","        0,\n","        ROUND(\n","            EXTRACT(EPOCH FROM (checkpoint.ts - %s::timestamptz)) * 1000\n","        )::bigint\n","    )\n","    FROM checkpoint\n","    WHERE r.run_id = %s\n","    RETURNING checkpoint.ts::text\n","\"\"\").format(metric=sql.Identifier(METRIC))\n","\n","with psycopg.connect(os.environ[\"PG_DSN\"]) as conn:\n","    result = conn.execute(query, (stage_started_at, run_id)).fetchone()\n","    if result is None:\n","        raise RuntimeError(f\"No etl_runs row found for run_id {run_id}.\")\n","\n","Alteryx.write(\n","    pd.DataFrame({\"run_id\": [run_id], \"stage_started_at\": [result[0]]}),\n","    1,\n",")"]},{"cell_type":"code","execution_count":null,"metadata":{},"outputs":[],"source":[]}],"metadata":{"kernelspec":{"display_name":"designerbasetools_venv","language":"python","name":"designerbasetools_venv"},"language_info":{"codemirror_mode":{"name":"ipython","version":3},"file_extension":".py","mimetype":"text/x-python","name":"python","nbconvert_exporter":"python","pygments_lexer":"ipython3","version":"3.10.18"}},"nbformat":4,"nbformat_minor":2}]]></Notebook>
+                  <Notebook><![CDATA[{"cells":[{"cell_type":"markdown","metadata":{"ayx":{"cell_css":"border: 3px solid #357; margin: 4px; background: #fbffff","contents_keyword":"Alteryx.help()","label":"info"}},"source":["Run `Alteryx.help()` for info about useful functions.  \n","i.e., `Alteryx.read(\"#1\")`, `Alteryx.write(df,1)`, `Alteryx.getWorkflowConstant(\"Engine.WorkflowDirectory\")`"]},{"cell_type":"code","execution_count":1,"metadata":{"ayx":{"cell_css":"border: 1px solid #58a; margin: 2px;","contents_keyword":"installPackages","label":"deps"},"execution":{"iopub.execute_input":"2026-12-11T22:15:34.746727Z","iopub.status.busy":"2026-12-11T22:15:34.746727Z","iopub.status.idle":"2026-12-11T22:15:36.871571Z","shell.execute_reply":"2026-12-11T22:15:36.869621Z"}},"outputs":[],"source":["from ayx import Alteryx\n","import os\n","\n","import pandas as pd\n","import psycopg\n","from psycopg import sql\n","\n","METRIC = \"mv_refresh_duration_ms\"\n","\n","run = Alteryx.read(\"#1\")\n","if len(run) != 1 or not {\"run_id\", \"stage_started_at\"}.issubset(run.columns):\n","    raise RuntimeError(\"Expected one row with run_id and stage_started_at.\")\n","\n","run_id = int(run.iloc[0][\"run_id\"])\n","stage_started_at = str(run.iloc[0][\"stage_started_at\"])\n","\n","query = sql.SQL(\"\"\"\n","    WITH checkpoint AS (\n","        SELECT clock_timestamp() AS ts\n","    )\n","    UPDATE public.etl_runs AS r\n","    SET {metric} = GREATEST(\n","        0,\n","        ROUND(\n","            EXTRACT(EPOCH FROM (checkpoint.ts - %s::timestamptz)) * 1000\n","        )::bigint\n","    )\n","    FROM checkpoint\n","    WHERE r.run_id = %s\n","    RETURNING checkpoint.ts::text\n","\"\"\").format(metric=sql.Identifier(METRIC))\n","\n","with psycopg.connect(os.environ[\"PG_DSN\"]) as conn:\n","    result = conn.execute(query, (stage_started_at, run_id)).fetchone()\n","    if result is None:\n","        raise RuntimeError(f\"No etl_runs row found for run_id {run_id}.\")\n","\n","Alteryx.write(\n","    pd.DataFrame({\"run_id\": [run_id], \"stage_started_at\": [result[0]]}),\n","    1,\n",")"]},{"cell_type":"code","execution_count":null,"metadata":{},"outputs":[],"source":[]}],"metadata":{"kernelspec":{"display_name":"designerbasetools_venv","language":"python","name":"designerbasetools_venv"},"language_info":{"codemirror_mode":{"name":"ipython","version":3},"file_extension":".py","mimetype":"text/x-python","name":"python","nbconvert_exporter":"python","pygments_lexer":"ipython3","version":"3.10.18"}},"nbformat":4,"nbformat_minor":2}]]></Notebook>
                 </Configuration>
                 <Annotation DisplayMode="0">
                   <Name />
@@ -1936,7 +1712,7 @@ WHERE p.batch_id &gt; 0;</Query>
             </Node>
             <Node ToolID="501">
               <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
-                <Position x="2970" y="666" />
+                <Position x="2516" y="427" />
               </GuiSettings>
               <Properties>
                 <Configuration>
@@ -1958,12 +1734,236 @@ WHERE p.batch_id &gt; 0;</Query>
           </ChildNodes>
           <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxCtrlContainer" />
         </Node>
+        <Node ToolID="372">
+          <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
+            <Position x="2250" y="294" width="187" height="24" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <Caption>Refresh Aggregates</Caption>
+              <Style TextColor="#314c4a" FillColor="#ecf2f2" BorderColor="#314c4a" Transparency="25" Margin="25" />
+              <Disabled value="False" />
+              <SuppressErrorsDesignTime>Error</SuppressErrorsDesignTime>
+              <SuppressErrorsRunTime>Error</SuppressErrorsRunTime>
+              <Folded value="True" />
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <AnnotationText>Refresh Aggregates</AnnotationText>
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <ChildNodes>
+            <Node ToolID="370">
+              <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
+                <Position x="2442" y="354" />
+              </GuiSettings>
+              <Properties>
+                <Configuration>
+                  <InputConfiguration>
+                    <Configuration>
+                      <Passwords />
+                      <File />
+                      <FormatSpecificOptions UseDcm="true" RecordLimit="" Format="23">
+                        <ReadCentroids>False</ReadCentroids>
+                        <Query>SELECT public.refresh_course_activity_for_batches(p.batch_ids) AS refreshed_course_count FROM (VALUES (ARRAY[-999999999]::bigint[])) AS p(batch_ids) WHERE cardinality(p.batch_ids) &gt; 0 AND 0 &lt; ALL (p.batch_ids)</Query>
+                        <TableStyle>Quoted</TableStyle>
+                        <Table />
+                        <SessionReadOnly>True</SessionReadOnly>
+                        <ReadUncommitted>False</ReadUncommitted>
+                        <Connection DcmType="ConnectionId" DcmTitle="etl_test1 — postgres" DcmSchemaId="database-odbc-dsn-postgresql">aa12eb01-3fa1-421e-af55-2aa233a65e6a</Connection>
+                        <PostSQL />
+                        <NoProgress>True</NoProgress>
+                        <PreSQLOnConfig>True</PreSQLOnConfig>
+                        <PreSQL />
+                      </FormatSpecificOptions>
+                    </Configuration>
+                  </InputConfiguration>
+                  <Mode>ModifySQL</Mode>
+                  <Modifications>
+                    <Modify Action="ReplaceString" Annotation="-999999999">
+                      <Field>batch_ids_csv</Field>
+                      <ReplaceText>-999999999</ReplaceText>
+                    </Modify>
+                  </Modifications>
+                  <ErrorBehaviour>Error</ErrorBehaviour>
+                </Configuration>
+                <Annotation DisplayMode="0">
+                  <Name />
+                  <DefaultAnnotationText />
+                  <Left value="False" />
+                </Annotation>
+              </Properties>
+              <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDynamicInput" />
+            </Node>
+            <Node ToolID="371">
+              <GuiSettings Plugin="AlteryxBasePluginsGui.AppendFields.AppendFields">
+                <Position x="2550" y="342" />
+              </GuiSettings>
+              <Properties>
+                <Configuration>
+                  <CartesianMode>Error</CartesianMode>
+                  <SelectConfiguration>
+                    <Configuration outputConnection="Output">
+                      <OrderChanged value="False" />
+                      <CommaDecimal value="False" />
+                      <SelectFields>
+                        <SelectField field="Target_batch_id" selected="True" input="Target_" />
+                        <SelectField field="Source_refreshed_course_count" selected="True" input="Source_" />
+                        <SelectField field="*Unknown" selected="False" />
+                      </SelectFields>
+                    </Configuration>
+                  </SelectConfiguration>
+                </Configuration>
+                <Annotation DisplayMode="0">
+                  <Name />
+                  <DefaultAnnotationText />
+                  <Left value="False" />
+                </Annotation>
+              </Properties>
+              <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxAppendFields" />
+            </Node>
+            <Node ToolID="358">
+              <GuiSettings Plugin="AlteryxBasePluginsGui.DynamicInput.DynamicInput">
+                <Position x="2742" y="342" />
+              </GuiSettings>
+              <Properties>
+                <Configuration>
+                  <InputConfiguration>
+                    <Configuration>
+                      <Passwords />
+                      <File />
+                      <FormatSpecificOptions UseDcm="true" RecordLimit="" Format="23">
+                        <ReadCentroids>False</ReadCentroids>
+                        <Query>SELECT public.complete_batch(
+    p.batch_id
+) AS completed_batch_id
+FROM (VALUES (-999999999)) AS p(batch_id)
+WHERE p.batch_id &gt; 0;</Query>
+                        <TableStyle>Quoted</TableStyle>
+                        <Table />
+                        <SessionReadOnly>True</SessionReadOnly>
+                        <ReadUncommitted>False</ReadUncommitted>
+                        <Connection DcmType="ConnectionId" DcmTitle="etl_test1 — postgres" DcmSchemaId="database-odbc-dsn-postgresql">aa12eb01-3fa1-421e-af55-2aa233a65e6a</Connection>
+                        <PostSQL />
+                        <NoProgress>True</NoProgress>
+                        <PreSQLOnConfig>True</PreSQLOnConfig>
+                        <PreSQL />
+                      </FormatSpecificOptions>
+                    </Configuration>
+                  </InputConfiguration>
+                  <Mode>ModifySQL</Mode>
+                  <Modifications>
+                    <Modify Action="ReplaceString" Annotation="-999999999">
+                      <Field>batch_id</Field>
+                      <ReplaceText>-999999999</ReplaceText>
+                    </Modify>
+                  </Modifications>
+                  <ErrorBehaviour>Error</ErrorBehaviour>
+                </Configuration>
+                <Annotation DisplayMode="0">
+                  <Name />
+                  <AnnotationText>Complete Batch</AnnotationText>
+                  <DefaultAnnotationText />
+                  <Left value="False" />
+                </Annotation>
+              </Properties>
+              <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDynamicInput" />
+            </Node>
+            <Node ToolID="381">
+              <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
+                <Position x="2274" y="366" />
+              </GuiSettings>
+              <Properties>
+                <Configuration>
+                  <Mode>Simple</Mode>
+                  <Simple>
+                    <Operator>&gt;</Operator>
+                    <Field>batch_count</Field>
+                    <Operands>
+                      <IgnoreTimeInDateTime>True</IgnoreTimeInDateTime>
+                      <DateType>fixed</DateType>
+                      <PeriodDate>2026-12-08 19:29:43</PeriodDate>
+                      <PeriodType>
+                      </PeriodType>
+                      <PeriodCount>0</PeriodCount>
+                      <StartDate>2026-12-08 19:29:43</StartDate>
+                      <EndDate>2026-12-08 19:29:43</EndDate>
+                      <Operand>0</Operand>
+                    </Operands>
+                  </Simple>
+                </Configuration>
+                <Annotation DisplayMode="0">
+                  <Name />
+                  <DefaultAnnotationText>[batch_count] &gt; 0</DefaultAnnotationText>
+                  <Left value="False" />
+                </Annotation>
+              </Properties>
+              <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFilter" />
+            </Node>
+            <Node ToolID="398">
+              <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
+                <Position x="2358" y="366" />
+              </GuiSettings>
+              <Properties>
+                <Configuration>
+                  <OrderChanged value="False" />
+                  <CommaDecimal value="False" />
+                  <SelectFields>
+                    <SelectField field="batch_ids_csv" selected="True" />
+                    <SelectField field="*Unknown" selected="False" />
+                  </SelectFields>
+                </Configuration>
+                <Annotation DisplayMode="0">
+                  <Name />
+                  <DefaultAnnotationText />
+                  <Left value="False" />
+                </Annotation>
+              </Properties>
+              <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
+            </Node>
+            <Node ToolID="439">
+              <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
+                <Position x="2646" y="342" />
+              </GuiSettings>
+              <Properties>
+                <Configuration>
+                  <Mode>Simple</Mode>
+                  <Simple>
+                    <Operator>IsNotNull</Operator>
+                    <Field>refreshed_course_count</Field>
+                    <Operands>
+                      <IgnoreTimeInDateTime>True</IgnoreTimeInDateTime>
+                      <DateType>fixed</DateType>
+                      <PeriodDate>2026-12-06 23:55:11</PeriodDate>
+                      <PeriodType>
+                      </PeriodType>
+                      <PeriodCount>0</PeriodCount>
+                      <Operand>
+                      </Operand>
+                      <StartDate>2026-12-06 23:55:11</StartDate>
+                      <EndDate>2026-12-06 23:55:11</EndDate>
+                    </Operands>
+                  </Simple>
+                </Configuration>
+                <Annotation DisplayMode="0">
+                  <Name />
+                  <DefaultAnnotationText>!IsNull([refreshed_course_count])</DefaultAnnotationText>
+                  <Left value="False" />
+                </Annotation>
+              </Properties>
+              <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFilter" />
+            </Node>
+          </ChildNodes>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxCtrlContainer" />
+        </Node>
       </ChildNodes>
       <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxCtrlContainer" />
     </Node>
     <Node ToolID="481">
       <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
-        <Position x="3833" y="341" width="421" height="133" />
+        <Position x="3379" y="102" width="421" height="133" />
       </GuiSettings>
       <Properties>
         <Configuration>
@@ -1984,20 +1984,20 @@ WHERE p.batch_id &gt; 0;</Query>
       <ChildNodes>
         <Node ToolID="485">
           <GuiSettings Plugin="JupyterCode">
-            <Position x="4170" y="390" />
+            <Position x="3716" y="151" />
           </GuiSettings>
           <Properties>
             <Configuration>
               <WorkflowName>d:\itk\szakdolgozat\alteryx project\moodle_etl.yxmd</WorkflowName>
               <JupyterProduction>false</JupyterProduction>
               <vEnvName>designerbasetools_venv</vEnvName>
-              <DefaultVenv>1</DefaultVenv>
+              <DefaultVenv>0</DefaultVenv>
               <productionModeScript />
-              <Port>58844</Port>
-              <JupyterGuidDir>2067359600aba33c8d212ecbffdb8e60</JupyterGuidDir>
+              <Port>60327</Port>
+              <JupyterGuidDir>21a23d11e182a79b113e4a6d2a7d3f70</JupyterGuidDir>
               <JupyterGuidCopy />
               <LastExecutedByEngineVersion>2025.2.1.145</LastExecutedByEngineVersion>
-              <Notebook><![CDATA[{"cells":[{"metadata":{"ayx":{"cell_css":"border: 3px solid #357; margin: 4px; background: #fbffff","contents_keyword":"Alteryx.help()","label":"info"}},"cell_type":"markdown","source":["Run `Alteryx.help()` for info about useful functions.  \n","i.e., `Alteryx.read(\"#1\")`, `Alteryx.write(df,1)`, `Alteryx.getWorkflowConstant(\"Engine.WorkflowDirectory\")`"]},{"metadata":{"ayx":{"cell_css":"border: 1px solid #58a; margin: 2px;","contents_keyword":"installPackages","label":"deps"},"execution":{"iopub.execute_input":"2026-12-11T01:09:23.023006Z","iopub.status.busy":"2026-12-11T01:09:23.022007Z","iopub.status.idle":"2026-12-11T01:09:23.058881Z","shell.execute_reply":"2026-12-11T01:09:23.056928Z"}},"cell_type":"code","source":["from ayx import Alteryx\n","import os\n","\n","import pandas as pd\n","import psycopg\n","from psycopg.rows import dict_row\n","\n","run = Alteryx.read(\"#1\")\n","detail = Alteryx.read(\"#2\")\n","refresh = Alteryx.read(\"#3\")\n","if len(refresh) != 1 or \"refreshed_course_count\" not in refresh.columns:\n","    raise RuntimeError(\"Expected one row with refreshed_course_count on input #3.\")\n","\n","refreshed_course_count = int(refresh.iloc[0][\"refreshed_course_count\"])\n","\n","if len(run) != 1 or not {\"run_id\", \"batch_count\"}.issubset(run.columns):\n","    raise RuntimeError(\"Expected one summary row with run_id and batch_count on input #2.\")\n","\n","run_id = int(run.iloc[0][\"run_id\"])\n","batch_count = int(run.iloc[0][\"batch_count\"])\n","empty_run = batch_count == 0\n","\n","batch_ids = (\n","    detail.loc[detail[\"run_id\"] == run_id, \"batch_id\"]\n","    .dropna()\n","    .drop_duplicates()\n","    .tolist()\n",")\n","\n","if len(batch_ids) != batch_count:\n","    raise RuntimeError(f\"Batch IDs do not match the count for run {run_id}.\")\n","\n","for batch_id in batch_ids:\n","    conn.execute(\n","        \"\"\"\n","        INSERT INTO public.etl_run_batches (run_id, batch_id, status)\n","        SELECT %s, b.batch_id,\n","               CASE WHEN b.status = 'completed' THEN 'completed' ELSE 'failed' END\n","        FROM public.batches AS b\n","        WHERE b.batch_id = %s\n","          AND NOT EXISTS (\n","              SELECT 1\n","              FROM public.etl_run_batches AS rb\n","              WHERE rb.run_id = %s AND rb.batch_id = b.batch_id\n","          )\n","        \"\"\",\n","        (run_id, batch_id, run_id),\n","    )\n","\n","with psycopg.connect(os.environ[\"PG_DSN\"], row_factory=dict_row) as conn:\n","    conn.execute(\n","        \"\"\"\n","        UPDATE public.etl_run_batches AS rb\n","        SET status = CASE\n","            WHEN b.status = 'completed' THEN 'completed'\n","            ELSE 'failed'\n","        END\n","        FROM public.batches AS b\n","        WHERE rb.run_id = %s\n","          AND b.batch_id = rb.batch_id\n","        \"\"\",\n","        (run_id,),\n","    )\n","\n","    counts = conn.execute(\n","        \"\"\"\n","        SELECT\n","            COUNT(*) AS total,\n","            COUNT(*) FILTER (WHERE status = 'completed') AS completed,\n","            COUNT(*) FILTER (WHERE status = 'failed') AS failed\n","        FROM public.etl_run_batches\n","        WHERE run_id = %s\n","        \"\"\",\n","        (run_id,),\n","    ).fetchone()\n","\n","    total = counts[\"total\"]\n","    completed = counts[\"completed\"]\n","    failed = counts[\"failed\"]\n","\n","    if total != batch_count:\n","        raise RuntimeError(\n","            f\"Run {run_id} has {total} linked batches, expected {batch_count}.\"\n","    )\n","    if completed + failed != total:\n","        raise RuntimeError(f\"Some batches have no final outcome for run_id {run_id}.\")\n","\n","    if empty_run or completed == total:\n","        status = \"completed\"\n","    elif failed == total:\n","        status = \"failed\"\n","    else:\n","        status = \"partially_completed\"\n","\n","    result = conn.execute(\n","        \"\"\"\n","        UPDATE public.etl_runs\n","        SET finished_at = clock_timestamp(),\n","            status = %s,\n","            empty_run = %s\n","        WHERE run_id = %s\n","        RETURNING run_id, status, empty_run,\n","            ROUND(\n","                EXTRACT(EPOCH FROM (finished_at - started_at)) * 1000\n","            )::bigint AS total_duration_ms\n","        \"\"\",\n","        (status, empty_run, run_id),\n","    ).fetchone()\n","\n","    if result is None:\n","        raise RuntimeError(f\"No etl_runs row found for run_id {run_id}.\")\n","\n","    result.update(\n","        processed_batch_count=total,\n","        completed_batch_count=completed,\n","        failed_batch_count=failed,\n","        refreshed_course_count=refreshed_course_count\n","    )\n","\n","Alteryx.write(pd.DataFrame([result]), 1)"],"execution_count":1,"outputs":[]},{"metadata":{},"cell_type":"code","source":[],"execution_count":null,"outputs":[]}],"metadata":{"kernelspec":{"name":"designerbasetools_venv","display_name":"designerbasetools_venv","language":"python"},"language_info":{"name":"python","version":"3.10.18","mimetype":"text/x-python","codemirror_mode":{"name":"ipython","version":3},"pygments_lexer":"ipython3","nbconvert_exporter":"python","file_extension":".py"}},"nbformat":4,"nbformat_minor":2}]]></Notebook>
+              <Notebook><![CDATA[{"cells":[{"metadata":{"ayx":{"cell_css":"border: 3px solid #357; margin: 4px; background: #fbffff","contents_keyword":"Alteryx.help()","label":"info"}},"cell_type":"markdown","source":["Run `Alteryx.help()` for info about useful functions.  \n","i.e., `Alteryx.read(\"#1\")`, `Alteryx.write(df,1)`, `Alteryx.getWorkflowConstant(\"Engine.WorkflowDirectory\")`"]},{"metadata":{"ayx":{"cell_css":"border: 1px solid #58a; margin: 2px;","contents_keyword":"installPackages","label":"deps"},"execution":{"iopub.execute_input":"2026-12-11T22:16:08.025238Z","iopub.status.busy":"2026-12-11T22:16:08.023679Z","iopub.status.idle":"2026-12-11T22:16:10.278209Z","shell.execute_reply":"2026-12-11T22:16:10.275150Z"}},"cell_type":"code","source":["from ayx import Alteryx\n","import os\n","\n","import pandas as pd\n","import psycopg\n","from psycopg.rows import dict_row\n","\n","run = Alteryx.read(\"run\")\n","detail = Alteryx.read(\"detail\")\n","refresh = Alteryx.read(\"refresh\")\n","\n","\n","if len(refresh) != 1 or \"refreshed_course_count\" not in refresh.columns:\n","    raise RuntimeError(\"Expected one row with refreshed_course_count on input #3.\")\n","\n","refreshed_course_count = int(refresh.iloc[0][\"refreshed_course_count\"])\n","\n","if len(detail) != 1 or not {\"run_id\", \"batch_count\"}.issubset(detail.columns):\n","    raise RuntimeError(\"Expected one summary row with run_id and batch_count on input #2.\")\n","\n","run_id = int(run.iloc[0][\"run_id\"])\n","batch_count = int(detail.iloc[0][\"batch_count\"])\n","empty_run = batch_count == 0\n","\n","batch_ids = (\n","    run.loc[run[\"run_id\"] == run_id, \"batch_id\"]\n","    .dropna()\n","    .drop_duplicates()\n","    .tolist()\n",")\n","\n","if len(batch_ids) != batch_count:\n","    raise RuntimeError(f\"Batch IDs do not match the count for run {run_id}.\")\n","\n","with psycopg.connect(os.environ[\"PG_DSN\"], row_factory=dict_row) as conn:\n","    for batch_id in batch_ids:\n","        conn.execute(\n","            \"\"\"\n","            INSERT INTO public.etl_run_batches (run_id, batch_id, status)\n","            SELECT %s, b.batch_id,\n","                   CASE WHEN b.status = 'completed' THEN 'completed' ELSE 'failed' END\n","            FROM public.batches AS b\n","            WHERE b.batch_id = %s\n","              AND NOT EXISTS (\n","                  SELECT 1\n","                  FROM public.etl_run_batches AS rb\n","                  WHERE rb.run_id = %s AND rb.batch_id = b.batch_id\n","              )\n","            \"\"\",\n","            (run_id, batch_id, run_id),\n","        )\n","\n","\n","    conn.execute(\n","        \"\"\"\n","        UPDATE public.etl_run_batches AS rb\n","        SET status = CASE\n","            WHEN b.status = 'completed' THEN 'completed'\n","            ELSE 'failed'\n","        END\n","        FROM public.batches AS b\n","        WHERE rb.run_id = %s\n","          AND b.batch_id = rb.batch_id\n","        \"\"\",\n","        (run_id,),\n","    )\n","\n","    counts = conn.execute(\n","        \"\"\"\n","        SELECT\n","            COUNT(*) AS total,\n","            COUNT(*) FILTER (WHERE status = 'completed') AS completed,\n","            COUNT(*) FILTER (WHERE status = 'failed') AS failed\n","        FROM public.etl_run_batches\n","        WHERE run_id = %s\n","        \"\"\",\n","        (run_id,),\n","    ).fetchone()\n","\n","    total = counts[\"total\"]\n","    completed = counts[\"completed\"]\n","    failed = counts[\"failed\"]\n","\n","    if total != batch_count:\n","        raise RuntimeError(\n","            f\"Run {run_id} has {total} linked batches, expected {batch_count}.\"\n","    )\n","    if completed + failed != total:\n","        raise RuntimeError(f\"Some batches have no final outcome for run_id {run_id}.\")\n","\n","    if empty_run or completed == total:\n","        status = \"completed\"\n","    elif failed == total:\n","        status = \"failed\"\n","    else:\n","        status = \"partially_completed\"\n","\n","    result = conn.execute(\n","        \"\"\"\n","        UPDATE public.etl_runs\n","        SET finished_at = clock_timestamp(),\n","            status = %s,\n","            empty_run = %s,\n","            refreshed_course_count = %s\n","        WHERE run_id = %s\n","        RETURNING run_id, status, empty_run,\n","            ROUND(\n","                EXTRACT(EPOCH FROM (finished_at - started_at)) * 1000\n","            )::bigint AS total_duration_ms\n","        \"\"\",\n","        (status, empty_run, detail, run_id),\n","    ).fetchone()\n","\n","    if result is None:\n","        raise RuntimeError(f\"No etl_runs row found for run_id {run_id}.\")\n","\n","    result.update(\n","        processed_batch_count=total,\n","        completed_batch_count=completed,\n","        failed_batch_count=failed,\n","        refreshed_course_count=refreshed_course_count\n","    )\n","\n","Alteryx.write(pd.DataFrame([result]), 1)"],"execution_count":1,"outputs":[]},{"metadata":{"execution":{"iopub.execute_input":"2026-12-11T13:16:21.264878Z","iopub.status.busy":"2026-12-11T13:16:21.264878Z","iopub.status.idle":"2026-12-11T13:16:23.027835Z","shell.execute_reply":"2026-12-11T13:16:23.025832Z"}},"cell_type":"code","source":[],"execution_count":2,"outputs":[]},{"metadata":{"execution":{"iopub.execute_input":"2026-12-11T05:14:39.972781Z","iopub.status.busy":"2026-12-11T05:14:39.972242Z","iopub.status.idle":"2026-12-11T05:14:39.996493Z","shell.execute_reply":"2026-12-11T05:14:39.994493Z"}},"cell_type":"code","source":[],"execution_count":2,"outputs":[]},{"metadata":{},"cell_type":"code","source":[],"execution_count":null,"outputs":[]}],"metadata":{"kernelspec":{"name":"designerbasetools_venv","display_name":"designerbasetools_venv","language":"python"},"language_info":{"name":"python","version":"3.10.18","mimetype":"text/x-python","codemirror_mode":{"name":"ipython","version":3},"pygments_lexer":"ipython3","nbconvert_exporter":"python","file_extension":".py"}},"nbformat":4,"nbformat_minor":2}]]></Notebook>
             </Configuration>
             <Annotation DisplayMode="0">
               <Name />
@@ -2009,7 +2009,7 @@ WHERE p.batch_id &gt; 0;</Query>
         </Node>
         <Node ToolID="487">
           <GuiSettings Plugin="AlteryxBasePluginsGui.AppendFields.AppendFields">
-            <Position x="3858" y="390" />
+            <Position x="3404" y="151" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -2037,7 +2037,7 @@ WHERE p.batch_id &gt; 0;</Query>
         </Node>
         <Node ToolID="489">
           <GuiSettings Plugin="AlteryxSpatialPluginsGui.Summarize.Summarize">
-            <Position x="3978" y="390" />
+            <Position x="3524" y="151" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -2057,398 +2057,9 @@ WHERE p.batch_id &gt; 0;</Query>
       </ChildNodes>
       <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxCtrlContainer" />
     </Node>
-    <Node ToolID="343">
-      <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
-        <Position x="1458" y="398" width="731" height="851" />
-      </GuiSettings>
-      <Properties>
-        <Configuration>
-          <Caption>Cleaning and Vaidation</Caption>
-          <Style TextColor="#314c4a" FillColor="#ecf2f2" BorderColor="#314c4a" Transparency="25" Margin="60" />
-          <Disabled value="False" />
-          <SuppressErrorsDesignTime>Error</SuppressErrorsDesignTime>
-          <SuppressErrorsRunTime>Error</SuppressErrorsRunTime>
-          <Folded value="False" />
-        </Configuration>
-        <Annotation DisplayMode="0">
-          <Name />
-          <AnnotationText>Cleaning and Vaidation</AnnotationText>
-          <DefaultAnnotationText />
-          <Left value="False" />
-        </Annotation>
-      </Properties>
-      <ChildNodes>
-        <Node ToolID="278">
-          <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
-            <Position x="1722" y="486" />
-          </GuiSettings>
-          <Properties>
-            <Configuration>
-              <OrderChanged value="False" />
-              <CommaDecimal value="False" />
-              <SelectFields>
-                <SelectField field="batch_id" selected="True" />
-                <SelectField field="*Unknown" selected="False" />
-              </SelectFields>
-            </Configuration>
-            <Annotation DisplayMode="0">
-              <Name />
-              <DefaultAnnotationText />
-              <Left value="False" />
-            </Annotation>
-          </Properties>
-          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
-        </Node>
-        <Node ToolID="263">
-          <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
-            <Position x="1602" y="1110" />
-          </GuiSettings>
-          <Properties>
-            <Configuration>
-              <Mode>Simple</Mode>
-              <Simple>
-                <Operator>=</Operator>
-                <Field>source_type</Field>
-                <Operands>
-                  <IgnoreTimeInDateTime>True</IgnoreTimeInDateTime>
-                  <DateType>fixed</DateType>
-                  <PeriodDate>2026-11-08 05:26:21</PeriodDate>
-                  <PeriodType>
-                  </PeriodType>
-                  <PeriodCount>0</PeriodCount>
-                  <Operand>timetable</Operand>
-                  <StartDate>2026-11-08 05:26:21</StartDate>
-                  <EndDate>2026-11-08 05:26:21</EndDate>
-                </Operands>
-              </Simple>
-            </Configuration>
-            <Annotation DisplayMode="0">
-              <Name />
-              <AnnotationText>Neptun Timetable</AnnotationText>
-              <DefaultAnnotationText>[source_type] = "timetable"</DefaultAnnotationText>
-              <Left value="True" />
-            </Annotation>
-          </Properties>
-          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFilter" />
-        </Node>
-        <Node ToolID="264">
-          <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
-            <Position x="1602" y="918" />
-          </GuiSettings>
-          <Properties>
-            <Configuration>
-              <Mode>Simple</Mode>
-              <Simple>
-                <Operator>=</Operator>
-                <Field>source_type</Field>
-                <Operands>
-                  <IgnoreTimeInDateTime>True</IgnoreTimeInDateTime>
-                  <DateType>fixed</DateType>
-                  <PeriodDate>2026-11-08 05:26:21</PeriodDate>
-                  <PeriodType>
-                  </PeriodType>
-                  <PeriodCount>0</PeriodCount>
-                  <Operand>results</Operand>
-                  <StartDate>2026-11-08 05:26:21</StartDate>
-                  <EndDate>2026-11-08 05:26:21</EndDate>
-                </Operands>
-              </Simple>
-            </Configuration>
-            <Annotation DisplayMode="0">
-              <Name />
-              <AnnotationText>Neptun Results</AnnotationText>
-              <DefaultAnnotationText>[source_type] = "results"</DefaultAnnotationText>
-              <Left value="True" />
-            </Annotation>
-          </Properties>
-          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFilter" />
-        </Node>
-        <Node ToolID="265">
-          <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
-            <Position x="1602" y="762" />
-          </GuiSettings>
-          <Properties>
-            <Configuration>
-              <Mode>Simple</Mode>
-              <Simple>
-                <Operator>=</Operator>
-                <Field>source_type</Field>
-                <Operands>
-                  <IgnoreTimeInDateTime>True</IgnoreTimeInDateTime>
-                  <DateType>fixed</DateType>
-                  <PeriodDate>2026-11-08 05:26:21</PeriodDate>
-                  <PeriodType>
-                  </PeriodType>
-                  <PeriodCount>0</PeriodCount>
-                  <Operand>participants</Operand>
-                  <StartDate>2026-11-08 05:26:21</StartDate>
-                  <EndDate>2026-11-08 05:26:21</EndDate>
-                </Operands>
-              </Simple>
-            </Configuration>
-            <Annotation DisplayMode="0">
-              <Name />
-              <AnnotationText>Moodle Participants</AnnotationText>
-              <DefaultAnnotationText>[source_type] = "participants"</DefaultAnnotationText>
-              <Left value="True" />
-            </Annotation>
-          </Properties>
-          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFilter" />
-        </Node>
-        <Node ToolID="260">
-          <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
-            <Position x="1602" y="498" />
-          </GuiSettings>
-          <Properties>
-            <Configuration>
-              <Mode>Simple</Mode>
-              <Simple>
-                <Operator>=</Operator>
-                <Field>source_type</Field>
-                <Operands>
-                  <IgnoreTimeInDateTime>True</IgnoreTimeInDateTime>
-                  <DateType>fixed</DateType>
-                  <PeriodDate>2026-11-08 05:26:21</PeriodDate>
-                  <PeriodType>
-                  </PeriodType>
-                  <PeriodCount>0</PeriodCount>
-                  <Operand>moodle_logs</Operand>
-                  <StartDate>2026-11-08 05:26:21</StartDate>
-                  <EndDate>2026-11-08 05:26:21</EndDate>
-                </Operands>
-              </Simple>
-            </Configuration>
-            <Annotation DisplayMode="0">
-              <Name />
-              <AnnotationText>Moodle Logs</AnnotationText>
-              <DefaultAnnotationText>[source_type] = "moodle_logs"</DefaultAnnotationText>
-              <Left value="True" />
-            </Annotation>
-          </Properties>
-          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFilter" />
-        </Node>
-        <Node ToolID="281">
-          <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
-            <Position x="1734" y="750" />
-          </GuiSettings>
-          <Properties>
-            <Configuration>
-              <OrderChanged value="False" />
-              <CommaDecimal value="False" />
-              <SelectFields>
-                <SelectField field="batch_id" selected="True" />
-                <SelectField field="*Unknown" selected="False" />
-              </SelectFields>
-            </Configuration>
-            <Annotation DisplayMode="0">
-              <Name />
-              <DefaultAnnotationText />
-              <Left value="False" />
-            </Annotation>
-          </Properties>
-          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
-        </Node>
-        <Node ToolID="279">
-          <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
-            <Position x="1746" y="906" />
-          </GuiSettings>
-          <Properties>
-            <Configuration>
-              <OrderChanged value="False" />
-              <CommaDecimal value="False" />
-              <SelectFields>
-                <SelectField field="batch_id" selected="True" />
-                <SelectField field="*Unknown" selected="False" />
-              </SelectFields>
-            </Configuration>
-            <Annotation DisplayMode="0">
-              <Name />
-              <DefaultAnnotationText />
-              <Left value="False" />
-            </Annotation>
-          </Properties>
-          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
-        </Node>
-        <Node ToolID="280">
-          <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
-            <Position x="1746" y="1098" />
-          </GuiSettings>
-          <Properties>
-            <Configuration>
-              <OrderChanged value="False" />
-              <CommaDecimal value="False" />
-              <SelectFields>
-                <SelectField field="batch_id" selected="True" />
-                <SelectField field="*Unknown" selected="False" />
-              </SelectFields>
-            </Configuration>
-            <Annotation DisplayMode="0">
-              <Name />
-              <DefaultAnnotationText />
-              <Left value="False" />
-            </Annotation>
-          </Properties>
-          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
-        </Node>
-        <Node ToolID="366">
-          <GuiSettings>
-            <Position x="1842" y="750" />
-          </GuiSettings>
-          <Properties>
-            <Configuration>
-              <Value name="BatchMacroGroupBy"><![CDATA[Control=batch_id
-batch_id=batch_id
-]]></Value>
-              <Value name="ControlParams" />
-            </Configuration>
-            <Annotation DisplayMode="0">
-              <Name>clean_participants (269)</Name>
-              <AnnotationText>Cleaning raw participants data</AnnotationText>
-              <DefaultAnnotationText />
-              <Left value="False" />
-            </Annotation>
-            <MetaInfo connection="Output20">
-              <RecordInfo>
-                <Field name="batch_id" source="Summarize: GroupBy - batch_id" type="Int64" />
-                <Field name="raw_item_count" source="Formula: IF IsNull([raw_item_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [raw_item_count]&#xA;ENDIF" type="Int64" />
-                <Field name="clean_item_count" source="Formula: IF IsNull([clean_item_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [clean_item_count]&#xA;ENDIF" type="Int64" />
-                <Field name="rejected_row_count" source="Formula: IF IsNull([rejected_row_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [rejected_row_count]&#xA;ENDIF" type="Int64" />
-              </RecordInfo>
-            </MetaInfo>
-          </Properties>
-          <EngineSettings Macro="clean_participants.yxmc" />
-        </Node>
-        <Node ToolID="359">
-          <GuiSettings Plugin="AlteryxBasePluginsGui.Union.Union">
-            <Position x="2070" y="738" />
-          </GuiSettings>
-          <Properties>
-            <Configuration>
-              <ByName_ErrorMode>Ignore</ByName_ErrorMode>
-              <ByName_OutputMode>All</ByName_OutputMode>
-              <Mode>ByName</Mode>
-              <SetOutputOrder value="False" />
-            </Configuration>
-            <Annotation DisplayMode="0">
-              <Name />
-              <DefaultAnnotationText />
-              <Left value="False" />
-            </Annotation>
-          </Properties>
-          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxUnion" />
-        </Node>
-        <Node ToolID="411">
-          <GuiSettings>
-            <Position x="1842" y="1098" />
-          </GuiSettings>
-          <Properties>
-            <Configuration>
-              <Value name="BatchMacroGroupBy" />
-              <Value name="ControlParams" />
-            </Configuration>
-            <Annotation DisplayMode="0">
-              <Name>clean_timetable (266)</Name>
-              <AnnotationText>Cleaning raw timetable data.</AnnotationText>
-              <DefaultAnnotationText />
-              <Left value="False" />
-            </Annotation>
-            <MetaInfo connection="Output24">
-              <RecordInfo>
-                <Field name="batch_id" source="Summarize: GroupBy - batch_id" type="Int64" />
-                <Field name="raw_item_count" source="Formula: IF IsNull([raw_item_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [raw_item_count]&#xA;ENDIF" type="Int64" />
-                <Field name="clean_item_count" source="Formula: IF IsNull([clean_item_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [clean_item_count]&#xA;ENDIF" type="Int64" />
-                <Field name="rejected_row_count" source="Formula: IF IsNull([rejected_row_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [rejected_row_count]&#xA;ENDIF" type="Int64" />
-              </RecordInfo>
-            </MetaInfo>
-          </Properties>
-          <EngineSettings Macro="clean_timetable.yxmc" />
-        </Node>
-        <Node ToolID="437">
-          <GuiSettings Plugin="AlteryxBasePluginsGui.Union.Union">
-            <Position x="1518" y="498" />
-          </GuiSettings>
-          <Properties>
-            <Configuration>
-              <ByName_ErrorMode>Warning</ByName_ErrorMode>
-              <ByName_OutputMode>All</ByName_OutputMode>
-              <Mode>ByName</Mode>
-              <SetOutputOrder value="False" />
-            </Configuration>
-            <Annotation DisplayMode="0">
-              <Name />
-              <DefaultAnnotationText />
-              <Left value="False" />
-            </Annotation>
-          </Properties>
-          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxUnion" />
-        </Node>
-        <Node ToolID="506">
-          <GuiSettings>
-            <Position x="1830" y="486" />
-          </GuiSettings>
-          <Properties>
-            <Configuration>
-              <Value name="BatchMacroGroupBy"><![CDATA[Control=batch_id
-batch_id=batch_id
-]]></Value>
-              <Value name="ControlParams" />
-            </Configuration>
-            <Annotation DisplayMode="0">
-              <Name>clean_logs (267)</Name>
-              <AnnotationText>Cleaning raw logs data</AnnotationText>
-              <DefaultAnnotationText />
-              <Left value="False" />
-            </Annotation>
-            <MetaInfo connection="Clean rows">
-              <RecordInfo>
-                <Field name="batch_id" source="(Multiple Sources)" type="Int64" />
-                <Field name="clean_row_count" source="Formula: IF IsNull([clean_row_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [clean_row_count]&#xA;ENDIF" type="Int64" />
-                <Field name="raw_row_count" source="Formula: IF IsNull([raw_row_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [raw_row_count]&#xA;ENDIF" type="Int64" />
-                <Field name="rejected_row_count" source="Formula: IF IsNull([rejected_row_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [rejected_row_count]&#xA;ENDIF" type="Int64" />
-                <Field name="previously_loaded_row_count" source="Formula: IF IsNull([previously_loaded_row_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [previously_loaded_row_count]&#xA;ENDIF" type="Int64" />
-              </RecordInfo>
-            </MetaInfo>
-          </Properties>
-          <EngineSettings Macro="D:\itk\Szakdolgozat\alteryx project\clean_logs.yxmc" />
-        </Node>
-        <Node ToolID="507">
-          <GuiSettings>
-            <Position x="1842" y="906" />
-          </GuiSettings>
-          <Properties>
-            <Configuration>
-              <Value name="BatchMacroGroupBy"><![CDATA[Control=batch_id
-batch_id=batch_id
-]]></Value>
-              <Value name="ControlParams" />
-            </Configuration>
-            <Annotation DisplayMode="0">
-              <Name>clean_results (268)</Name>
-              <AnnotationText><![CDATA[Cleaning raw results data
-]]></AnnotationText>
-              <DefaultAnnotationText />
-              <Left value="False" />
-            </Annotation>
-            <Dependencies>
-              <Implicit />
-            </Dependencies>
-            <MetaInfo connection="Output24">
-              <RecordInfo>
-                <Field name="batch_id" source="Summarize: GroupBy - batch_id" type="Int64" />
-                <Field name="raw_item_count" source="Formula: IF IsNull([raw_item_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [raw_item_count]&#xA;ENDIF" type="Int64" />
-                <Field name="clean_item_count" source="Formula: IF IsNull([clean_item_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [clean_item_count]&#xA;ENDIF" type="Int64" />
-                <Field name="rejected_row_count" source="Formula: IF IsNull([rejected_row_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [rejected_row_count]&#xA;ENDIF" type="Int64" />
-              </RecordInfo>
-            </MetaInfo>
-          </Properties>
-          <EngineSettings Macro="clean_results.yxmc" />
-        </Node>
-      </ChildNodes>
-      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxCtrlContainer" />
-    </Node>
     <Node ToolID="436">
       <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
-        <Position x="510" y="342" width="192" height="24" />
+        <Position x="54" y="102" width="192" height="24" />
       </GuiSettings>
       <Properties>
         <Configuration>
@@ -2469,7 +2080,7 @@ batch_id=batch_id
       <ChildNodes>
         <Node ToolID="430">
           <GuiSettings Plugin="AlteryxBasePluginsGui.DbFileInput.DbFileInput">
-            <Position x="534" y="402" />
+            <Position x="79" y="162" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -2513,7 +2124,7 @@ Query=select "b"."batch_id",
         </Node>
         <Node ToolID="431">
           <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
-            <Position x="666" y="510" />
+            <Position x="212" y="271" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -2544,7 +2155,7 @@ Query=select "b"."batch_id",
         </Node>
         <Node ToolID="432">
           <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
-            <Position x="834" y="498" />
+            <Position x="380" y="259" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -2575,7 +2186,7 @@ Query=select "b"."batch_id",
         </Node>
         <Node ToolID="433">
           <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
-            <Position x="666" y="402" />
+            <Position x="212" y="163" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -2606,7 +2217,7 @@ Query=select "b"."batch_id",
         </Node>
         <Node ToolID="434">
           <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
-            <Position x="762" y="390" />
+            <Position x="308" y="151" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -2628,7 +2239,7 @@ Query=select "b"."batch_id",
         </Node>
         <Node ToolID="435">
           <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
-            <Position x="750" y="498" />
+            <Position x="296" y="259" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -2653,7 +2264,7 @@ Query=select "b"."batch_id",
     </Node>
     <Node ToolID="344">
       <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
-        <Position x="522" y="386" width="187" height="251" />
+        <Position x="68" y="147" width="187" height="251" />
       </GuiSettings>
       <Properties>
         <Configuration>
@@ -2676,7 +2287,7 @@ and Raw Ingestion</AnnotationText>
       <ChildNodes>
         <Node ToolID="505">
           <GuiSettings>
-            <Position x="582" y="486" />
+            <Position x="128" y="247" />
           </GuiSettings>
           <Properties>
             <Configuration />
@@ -2694,7 +2305,7 @@ and Raw Ingestion</AnnotationText>
     </Node>
     <Node ToolID="464">
       <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
-        <Position x="510" y="294" width="151" height="24" />
+        <Position x="54" y="54" width="151" height="24" />
       </GuiSettings>
       <Properties>
         <Configuration>
@@ -2715,7 +2326,7 @@ and Raw Ingestion</AnnotationText>
       <ChildNodes>
         <Node ToolID="465">
           <GuiSettings Plugin="AlteryxBasePluginsGui.TextInput.TextInput">
-            <Position x="534" y="342" />
+            <Position x="79" y="103" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -2742,7 +2353,7 @@ and Raw Ingestion</AnnotationText>
         </Node>
         <Node ToolID="466">
           <GuiSettings Plugin="JupyterCode">
-            <Position x="726" y="342" />
+            <Position x="272" y="103" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -2752,10 +2363,10 @@ and Raw Ingestion</AnnotationText>
               <DefaultVenv>1</DefaultVenv>
               <productionModeScript />
               <Port>58844</Port>
-              <JupyterGuidDir>73ab1b9983bb512f39f4c70b7220b69e</JupyterGuidDir>
+              <JupyterGuidDir>196c31ce7c2ddb633794fb5f477600cc</JupyterGuidDir>
               <JupyterGuidCopy />
               <LastExecutedByEngineVersion>2025.2.1.145</LastExecutedByEngineVersion>
-              <Notebook><![CDATA[{"cells":[{"cell_type":"markdown","metadata":{"ayx":{"cell_css":"border: 3px solid #357; margin: 4px; background: #fbffff","contents_keyword":"Alteryx.help()","label":"info"}},"source":["Run `Alteryx.help()` for info about useful functions.  \n","i.e., `Alteryx.read(\"#1\")`, `Alteryx.write(df,1)`, `Alteryx.getWorkflowConstant(\"Engine.WorkflowDirectory\")`"]},{"cell_type":"code","execution_count":1,"metadata":{},"outputs":[],"source":[]},{"cell_type":"code","execution_count":1,"metadata":{"ayx":{"cell_css":"border: 1px solid #58a; margin: 2px;","contents_keyword":"installPackages","label":"deps"},"execution":{"iopub.execute_input":"2026-12-11T01:06:43.649580Z","iopub.status.busy":"2026-12-11T01:06:43.648631Z","iopub.status.idle":"2026-12-11T01:06:44.882883Z","shell.execute_reply":"2026-12-11T01:06:44.881920Z"},"scrolled":true},"outputs":[],"source":["import os\n","from pathlib import Path\n","from xml.etree import ElementTree as ET\n","\n","from ayx import Alteryx\n","import pandas as pd\n","import psycopg\n","\n","\n","def configured_memory_limit_mb():\n","    directory = Path(Alteryx.getWorkflowConstant(\"Engine.WorkflowDirectory\"))\n","    filename = Alteryx.getWorkflowConstant(\"Engine.WorkflowFileName\")\n","    memory = ET.parse(directory / filename).find(\"./Properties/Memory\")\n","\n","    if memory is not None and memory.get(\"default\", \"\").lower() == \"false\":\n","        value = memory.get(\"max\")\n","        return int(value) if value else None\n","\n","    appdata = os.environ.get(\"APPDATA\")\n","    if not appdata:\n","        return None\n","\n","    version = Alteryx.getWorkflowConstant(\"Engine.Version\")\n","    version_folder = \".\".join(version.split(\".\")[:2])\n","    settings = (\n","        Path(appdata) / \"Alteryx\" / \"Engine\" / version_folder / \"UserSettings.xml\"\n","    )\n","    if not settings.is_file():\n","        return None\n","\n","    memory = ET.parse(settings).find(\".//DefaultMemory\")\n","    value = int(memory.get(\"value\", \"0\")) if memory is not None else 0\n","    return value if value > 0 else None\n","\n","\n","dsn = os.environ.get(\"PG_DSN\")\n","if not dsn:\n","    raise RuntimeError(\"PG_DSN environment variable is not set.\")\n","\n","memory_limit_mb = configured_memory_limit_mb()\n","\n","with psycopg.connect(dsn) as conn:\n","    run_id, started_at = conn.execute(\n","        \"\"\"\n","        INSERT INTO public.etl_runs (memory_limit_mb)\n","        VALUES (%s)\n","        RETURNING run_id, started_at::text\n","        \"\"\",\n","        (memory_limit_mb,),\n","    ).fetchone()\n","\n","Alteryx.write(\n","    pd.DataFrame({\n","        \"run_id\": [run_id],\n","        \"stage_started_at\": [started_at],\n","        \"memory_limit_mb\": pd.array([memory_limit_mb], dtype=\"Int64\"),\n","    }),\n","    1,\n",")"]},{"cell_type":"code","execution_count":null,"metadata":{},"outputs":[],"source":[]}],"metadata":{"kernelspec":{"display_name":"designerbasetools_venv","language":"python","name":"designerbasetools_venv"},"language_info":{"codemirror_mode":{"name":"ipython","version":3},"file_extension":".py","mimetype":"text/x-python","name":"python","nbconvert_exporter":"python","pygments_lexer":"ipython3","version":"3.10.18"}},"nbformat":4,"nbformat_minor":2}]]></Notebook>
+              <Notebook><![CDATA[{"cells":[{"cell_type":"markdown","metadata":{"ayx":{"cell_css":"border: 3px solid #357; margin: 4px; background: #fbffff","contents_keyword":"Alteryx.help()","label":"info"}},"source":["Run `Alteryx.help()` for info about useful functions.  \n","i.e., `Alteryx.read(\"#1\")`, `Alteryx.write(df,1)`, `Alteryx.getWorkflowConstant(\"Engine.WorkflowDirectory\")`"]},{"cell_type":"code","execution_count":1,"metadata":{},"outputs":[],"source":[]},{"cell_type":"code","execution_count":1,"metadata":{"ayx":{"cell_css":"border: 1px solid #58a; margin: 2px;","contents_keyword":"installPackages","label":"deps"},"execution":{"iopub.execute_input":"2026-12-11T19:00:47.714516Z","iopub.status.busy":"2026-12-11T19:00:47.713490Z","iopub.status.idle":"2026-12-11T19:00:49.982487Z","shell.execute_reply":"2026-12-11T19:00:49.980497Z"},"scrolled":true},"outputs":[],"source":["import os\n","from pathlib import Path\n","from xml.etree import ElementTree as ET\n","\n","from ayx import Alteryx\n","import pandas as pd\n","import psycopg\n","\n","\n","def configured_memory_limit_mb():\n","    directory = Path(Alteryx.getWorkflowConstant(\"Engine.WorkflowDirectory\"))\n","    filename = Alteryx.getWorkflowConstant(\"Engine.WorkflowFileName\")\n","    memory = ET.parse(directory / filename).find(\"./Properties/Memory\")\n","\n","    if memory is not None and memory.get(\"default\", \"\").lower() == \"false\":\n","        value = memory.get(\"max\")\n","        return int(value) if value else None\n","\n","    appdata = os.environ.get(\"APPDATA\")\n","    if not appdata:\n","        return None\n","\n","    version = Alteryx.getWorkflowConstant(\"Engine.Version\")\n","    version_folder = \".\".join(version.split(\".\")[:2])\n","    settings = (\n","        Path(appdata) / \"Alteryx\" / \"Engine\" / version_folder / \"UserSettings.xml\"\n","    )\n","    if not settings.is_file():\n","        return None\n","\n","    memory = ET.parse(settings).find(\".//DefaultMemory\")\n","    value = int(memory.get(\"value\", \"0\")) if memory is not None else 0\n","    return value if value > 0 else None\n","\n","\n","dsn = os.environ.get(\"PG_DSN\")\n","if not dsn:\n","    raise RuntimeError(\"PG_DSN environment variable is not set.\")\n","\n","memory_limit_mb = configured_memory_limit_mb()\n","\n","with psycopg.connect(dsn) as conn:\n","    run_id, started_at = conn.execute(\n","        \"\"\"\n","        INSERT INTO public.etl_runs (memory_limit_mb)\n","        VALUES (%s)\n","        RETURNING run_id, started_at::text\n","        \"\"\",\n","        (memory_limit_mb,),\n","    ).fetchone()\n","\n","Alteryx.write(\n","    pd.DataFrame({\n","        \"run_id\": [run_id],\n","        \"stage_started_at\": [started_at],\n","        \"memory_limit_mb\": pd.array([memory_limit_mb], dtype=\"Int64\"),\n","    }),\n","    1,\n",")"]},{"cell_type":"code","execution_count":null,"metadata":{},"outputs":[],"source":[]}],"metadata":{"kernelspec":{"display_name":"designerbasetools_venv","language":"python","name":"designerbasetools_venv"},"language_info":{"codemirror_mode":{"name":"ipython","version":3},"file_extension":".py","mimetype":"text/x-python","name":"python","nbconvert_exporter":"python","pygments_lexer":"ipython3","version":"3.10.18"}},"nbformat":4,"nbformat_minor":2}]]></Notebook>
             </Configuration>
             <Annotation DisplayMode="0">
               <Name />
@@ -2777,7 +2388,7 @@ and Raw Ingestion</AnnotationText>
     </Node>
     <Node ToolID="503">
       <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
-        <Position x="3558" y="342" width="186" height="24" />
+        <Position x="3103" y="102" width="186" height="165" />
       </GuiSettings>
       <Properties>
         <Configuration>
@@ -2786,7 +2397,7 @@ and Raw Ingestion</AnnotationText>
           <Disabled value="False" />
           <SuppressErrorsDesignTime>Error</SuppressErrorsDesignTime>
           <SuppressErrorsRunTime>Error</SuppressErrorsRunTime>
-          <Folded value="True" />
+          <Folded value="False" />
         </Configuration>
         <Annotation DisplayMode="0">
           <Name />
@@ -2798,7 +2409,7 @@ and Raw Ingestion</AnnotationText>
       <ChildNodes>
         <Node ToolID="402">
           <GuiSettings Plugin="AlteryxBasePluginsGui.RunCommand.RunCommand">
-            <Position x="3582" y="390" />
+            <Position x="3128" y="151" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -2831,6 +2442,9 @@ and Raw Ingestion</AnnotationText>
               <DefaultAnnotationText>Run python.exe</DefaultAnnotationText>
               <Left value="False" />
             </Annotation>
+            <Dependencies>
+              <Implicit />
+            </Dependencies>
           </Properties>
           <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxRunCommand" />
         </Node>
@@ -2839,7 +2453,7 @@ and Raw Ingestion</AnnotationText>
     </Node>
     <Node ToolID="346">
       <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
-        <Position x="4338" y="342" width="249" height="24" />
+        <Position x="3883" y="102" width="249" height="24" />
       </GuiSettings>
       <Properties>
         <Configuration>
@@ -2860,7 +2474,7 @@ and Raw Ingestion</AnnotationText>
       <ChildNodes>
         <Node ToolID="232">
           <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
-            <Position x="4458" y="510" />
+            <Position x="4004" y="271" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -2880,7 +2494,7 @@ and Raw Ingestion</AnnotationText>
         </Node>
         <Node ToolID="228">
           <GuiSettings Plugin="PortfolioPluginsGui.Email.Email">
-            <Position x="5298" y="606" />
+            <Position x="4844" y="366" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -2913,7 +2527,7 @@ and Raw Ingestion</AnnotationText>
         </Node>
         <Node ToolID="229">
           <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
-            <Position x="4458" y="390" />
+            <Position x="4004" y="151" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -2933,7 +2547,7 @@ and Raw Ingestion</AnnotationText>
         </Node>
         <Node ToolID="338">
           <GuiSettings Plugin="AlteryxBasePluginsGui.Union.Union">
-            <Position x="4926" y="606" />
+            <Position x="4472" y="367" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -2952,7 +2566,7 @@ and Raw Ingestion</AnnotationText>
         </Node>
         <Node ToolID="337">
           <GuiSettings Plugin="AlteryxSpatialPluginsGui.Summarize.Summarize">
-            <Position x="5094" y="606" />
+            <Position x="4640" y="367" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -2974,7 +2588,7 @@ and Raw Ingestion</AnnotationText>
         </Node>
         <Node ToolID="360">
           <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
-            <Position x="4542" y="510" />
+            <Position x="4088" y="271" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -2997,7 +2611,7 @@ and Raw Ingestion</AnnotationText>
         </Node>
         <Node ToolID="361">
           <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
-            <Position x="4542" y="402" />
+            <Position x="4088" y="163" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -3020,7 +2634,7 @@ and Raw Ingestion</AnnotationText>
         </Node>
         <Node ToolID="386">
           <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
-            <Position x="5166" y="606" />
+            <Position x="4712" y="367" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -3043,7 +2657,7 @@ run_started_at = DateTimeStart()...</DefaultAnnotationText>
         </Node>
         <Node ToolID="388">
           <GuiSettings Plugin="AlteryxBasePluginsGui.Sort.Sort">
-            <Position x="5022" y="606" />
+            <Position x="4568" y="367" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -3061,7 +2675,7 @@ run_started_at = DateTimeStart()...</DefaultAnnotationText>
         </Node>
         <Node ToolID="449">
           <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
-            <Position x="4626" y="606" />
+            <Position x="4172" y="367" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -3085,7 +2699,7 @@ run_started_at = DateTimeStart()...</DefaultAnnotationText>
         </Node>
         <Node ToolID="447">
           <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
-            <Position x="4542" y="606" />
+            <Position x="4088" y="366" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -3103,7 +2717,7 @@ run_started_at = DateTimeStart()...</DefaultAnnotationText>
         </Node>
         <Node ToolID="446">
           <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
-            <Position x="4458" y="702" />
+            <Position x="4004" y="463" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -3121,7 +2735,7 @@ run_started_at = DateTimeStart()...</DefaultAnnotationText>
         </Node>
         <Node ToolID="450">
           <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
-            <Position x="4542" y="702" />
+            <Position x="4088" y="463" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -3144,7 +2758,7 @@ run_started_at = DateTimeStart()...</DefaultAnnotationText>
         </Node>
         <Node ToolID="448">
           <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula">
-            <Position x="4458" y="798" />
+            <Position x="4004" y="559" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -3162,7 +2776,7 @@ run_started_at = DateTimeStart()...</DefaultAnnotationText>
         </Node>
         <Node ToolID="451">
           <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
-            <Position x="4542" y="810" />
+            <Position x="4088" y="571" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -3186,7 +2800,7 @@ run_started_at = DateTimeStart()...</DefaultAnnotationText>
         </Node>
         <Node ToolID="456">
           <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
-            <Position x="4458" y="606" />
+            <Position x="4004" y="367" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -3217,7 +2831,7 @@ run_started_at = DateTimeStart()...</DefaultAnnotationText>
         </Node>
         <Node ToolID="336">
           <GuiSettings Plugin="AlteryxBasePluginsGui.Union.Union">
-            <Position x="4362" y="510" />
+            <Position x="3908" y="271" />
           </GuiSettings>
           <Properties>
             <Configuration>
@@ -3233,6 +2847,392 @@ run_started_at = DateTimeStart()...</DefaultAnnotationText>
             </Annotation>
           </Properties>
           <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxUnion" />
+        </Node>
+      </ChildNodes>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxCtrlContainer" />
+    </Node>
+    <Node ToolID="343">
+      <GuiSettings Plugin="AlteryxGuiToolkit.ControlContainer.ControlContainer">
+        <Position x="1016" y="111" width="207" height="24" />
+      </GuiSettings>
+      <Properties>
+        <Configuration>
+          <Caption>Cleaning and Vaidation</Caption>
+          <Style TextColor="#314c4a" FillColor="#ecf2f2" BorderColor="#314c4a" Transparency="25" Margin="60" />
+          <Disabled value="False" />
+          <SuppressErrorsDesignTime>Error</SuppressErrorsDesignTime>
+          <SuppressErrorsRunTime>Error</SuppressErrorsRunTime>
+          <Folded value="True" />
+        </Configuration>
+        <Annotation DisplayMode="0">
+          <Name />
+          <AnnotationText>Cleaning and Vaidation</AnnotationText>
+          <DefaultAnnotationText />
+          <Left value="False" />
+        </Annotation>
+      </Properties>
+      <ChildNodes>
+        <Node ToolID="278">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
+            <Position x="1280" y="199" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <OrderChanged value="False" />
+              <CommaDecimal value="False" />
+              <SelectFields>
+                <SelectField field="batch_id" selected="True" />
+                <SelectField field="*Unknown" selected="False" />
+              </SelectFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
+        </Node>
+        <Node ToolID="263">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
+            <Position x="1160" y="823" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <Mode>Simple</Mode>
+              <Simple>
+                <Operator>=</Operator>
+                <Field>source_type</Field>
+                <Operands>
+                  <IgnoreTimeInDateTime>True</IgnoreTimeInDateTime>
+                  <DateType>fixed</DateType>
+                  <PeriodDate>2026-11-08 05:26:21</PeriodDate>
+                  <PeriodType>
+                  </PeriodType>
+                  <PeriodCount>0</PeriodCount>
+                  <Operand>timetable</Operand>
+                  <StartDate>2026-11-08 05:26:21</StartDate>
+                  <EndDate>2026-11-08 05:26:21</EndDate>
+                </Operands>
+              </Simple>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <AnnotationText>Neptun Timetable</AnnotationText>
+              <DefaultAnnotationText>[source_type] = "timetable"</DefaultAnnotationText>
+              <Left value="True" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFilter" />
+        </Node>
+        <Node ToolID="264">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
+            <Position x="1160" y="630" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <Mode>Simple</Mode>
+              <Simple>
+                <Operator>=</Operator>
+                <Field>source_type</Field>
+                <Operands>
+                  <IgnoreTimeInDateTime>True</IgnoreTimeInDateTime>
+                  <DateType>fixed</DateType>
+                  <PeriodDate>2026-11-08 05:26:21</PeriodDate>
+                  <PeriodType>
+                  </PeriodType>
+                  <PeriodCount>0</PeriodCount>
+                  <Operand>results</Operand>
+                  <StartDate>2026-11-08 05:26:21</StartDate>
+                  <EndDate>2026-11-08 05:26:21</EndDate>
+                </Operands>
+              </Simple>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <AnnotationText>Neptun Results</AnnotationText>
+              <DefaultAnnotationText>[source_type] = "results"</DefaultAnnotationText>
+              <Left value="True" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFilter" />
+        </Node>
+        <Node ToolID="265">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
+            <Position x="1160" y="475" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <Mode>Simple</Mode>
+              <Simple>
+                <Operator>=</Operator>
+                <Field>source_type</Field>
+                <Operands>
+                  <IgnoreTimeInDateTime>True</IgnoreTimeInDateTime>
+                  <DateType>fixed</DateType>
+                  <PeriodDate>2026-11-08 05:26:21</PeriodDate>
+                  <PeriodType>
+                  </PeriodType>
+                  <PeriodCount>0</PeriodCount>
+                  <Operand>participants</Operand>
+                  <StartDate>2026-11-08 05:26:21</StartDate>
+                  <EndDate>2026-11-08 05:26:21</EndDate>
+                </Operands>
+              </Simple>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <AnnotationText>Moodle Participants</AnnotationText>
+              <DefaultAnnotationText>[source_type] = "participants"</DefaultAnnotationText>
+              <Left value="True" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFilter" />
+        </Node>
+        <Node ToolID="260">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter">
+            <Position x="1160" y="211" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <Mode>Simple</Mode>
+              <Simple>
+                <Operator>=</Operator>
+                <Field>source_type</Field>
+                <Operands>
+                  <IgnoreTimeInDateTime>True</IgnoreTimeInDateTime>
+                  <DateType>fixed</DateType>
+                  <PeriodDate>2026-11-08 05:26:21</PeriodDate>
+                  <PeriodType>
+                  </PeriodType>
+                  <PeriodCount>0</PeriodCount>
+                  <Operand>moodle_logs</Operand>
+                  <StartDate>2026-11-08 05:26:21</StartDate>
+                  <EndDate>2026-11-08 05:26:21</EndDate>
+                </Operands>
+              </Simple>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <AnnotationText>Moodle Logs</AnnotationText>
+              <DefaultAnnotationText>[source_type] = "moodle_logs"</DefaultAnnotationText>
+              <Left value="True" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFilter" />
+        </Node>
+        <Node ToolID="281">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
+            <Position x="1292" y="463" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <OrderChanged value="False" />
+              <CommaDecimal value="False" />
+              <SelectFields>
+                <SelectField field="batch_id" selected="True" />
+                <SelectField field="*Unknown" selected="False" />
+              </SelectFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
+        </Node>
+        <Node ToolID="279">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
+            <Position x="1304" y="619" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <OrderChanged value="False" />
+              <CommaDecimal value="False" />
+              <SelectFields>
+                <SelectField field="batch_id" selected="True" />
+                <SelectField field="*Unknown" selected="False" />
+              </SelectFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
+        </Node>
+        <Node ToolID="280">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.AlteryxSelect.AlteryxSelect">
+            <Position x="1304" y="811" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <OrderChanged value="False" />
+              <CommaDecimal value="False" />
+              <SelectFields>
+                <SelectField field="batch_id" selected="True" />
+                <SelectField field="*Unknown" selected="False" />
+              </SelectFields>
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSelect" />
+        </Node>
+        <Node ToolID="366">
+          <GuiSettings>
+            <Position x="1400" y="463" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <Value name="BatchMacroGroupBy"><![CDATA[Control=batch_id
+batch_id=batch_id
+]]></Value>
+              <Value name="ControlParams" />
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name>clean_participants (269)</Name>
+              <AnnotationText>Cleaning raw participants data</AnnotationText>
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+            <MetaInfo connection="Output20">
+              <RecordInfo>
+                <Field name="batch_id" source="Summarize: GroupBy - batch_id" type="Int64" />
+                <Field name="raw_item_count" source="Formula: IF IsNull([raw_item_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [raw_item_count]&#xA;ENDIF" type="Int64" />
+                <Field name="clean_item_count" source="Formula: IF IsNull([clean_item_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [clean_item_count]&#xA;ENDIF" type="Int64" />
+                <Field name="rejected_row_count" source="Formula: IF IsNull([rejected_row_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [rejected_row_count]&#xA;ENDIF" type="Int64" />
+              </RecordInfo>
+            </MetaInfo>
+          </Properties>
+          <EngineSettings Macro="clean_participants.yxmc" />
+        </Node>
+        <Node ToolID="359">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Union.Union">
+            <Position x="1628" y="451" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <ByName_ErrorMode>Ignore</ByName_ErrorMode>
+              <ByName_OutputMode>All</ByName_OutputMode>
+              <Mode>ByName</Mode>
+              <SetOutputOrder value="False" />
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxUnion" />
+        </Node>
+        <Node ToolID="411">
+          <GuiSettings>
+            <Position x="1400" y="810" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <Value name="BatchMacroGroupBy" />
+              <Value name="ControlParams" />
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name>clean_timetable (266)</Name>
+              <AnnotationText>Cleaning raw timetable data.</AnnotationText>
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+            <MetaInfo connection="Output24">
+              <RecordInfo>
+                <Field name="batch_id" source="Summarize: GroupBy - batch_id" type="Int64" />
+                <Field name="raw_item_count" source="Formula: IF IsNull([raw_item_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [raw_item_count]&#xA;ENDIF" type="Int64" />
+                <Field name="clean_item_count" source="Formula: IF IsNull([clean_item_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [clean_item_count]&#xA;ENDIF" type="Int64" />
+                <Field name="rejected_row_count" source="Formula: IF IsNull([rejected_row_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [rejected_row_count]&#xA;ENDIF" type="Int64" />
+              </RecordInfo>
+            </MetaInfo>
+          </Properties>
+          <EngineSettings Macro="clean_timetable.yxmc" />
+        </Node>
+        <Node ToolID="437">
+          <GuiSettings Plugin="AlteryxBasePluginsGui.Union.Union">
+            <Position x="1076" y="211" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <ByName_ErrorMode>Warning</ByName_ErrorMode>
+              <ByName_OutputMode>All</ByName_OutputMode>
+              <Mode>ByName</Mode>
+              <SetOutputOrder value="False" />
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name />
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+          </Properties>
+          <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxUnion" />
+        </Node>
+        <Node ToolID="506">
+          <GuiSettings>
+            <Position x="1388" y="199" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <Value name="BatchMacroGroupBy"><![CDATA[Control=batch_id
+batch_id=batch_id
+]]></Value>
+              <Value name="ControlParams" />
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name>clean_logs (267)</Name>
+              <AnnotationText>Cleaning raw logs data</AnnotationText>
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+            <MetaInfo connection="Clean rows">
+              <RecordInfo>
+                <Field name="batch_id" source="(Multiple Sources)" type="Int64" />
+                <Field name="clean_row_count" source="Formula: IF IsNull([clean_row_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [clean_row_count]&#xA;ENDIF" type="Int64" />
+                <Field name="raw_row_count" source="Formula: IF IsNull([raw_row_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [raw_row_count]&#xA;ENDIF" type="Int64" />
+                <Field name="rejected_row_count" source="Formula: IF IsNull([rejected_row_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [rejected_row_count]&#xA;ENDIF" type="Int64" />
+                <Field name="previously_loaded_row_count" source="Formula: IF IsNull([previously_loaded_row_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [previously_loaded_row_count]&#xA;ENDIF" type="Int64" />
+              </RecordInfo>
+            </MetaInfo>
+          </Properties>
+          <EngineSettings Macro="D:\itk\Szakdolgozat\alteryx project\clean_logs.yxmc" />
+        </Node>
+        <Node ToolID="507">
+          <GuiSettings>
+            <Position x="1400" y="619" />
+          </GuiSettings>
+          <Properties>
+            <Configuration>
+              <Value name="BatchMacroGroupBy"><![CDATA[Control=batch_id
+batch_id=batch_id
+]]></Value>
+              <Value name="ControlParams" />
+            </Configuration>
+            <Annotation DisplayMode="0">
+              <Name>clean_results (268)</Name>
+              <AnnotationText><![CDATA[Cleaning raw results data
+]]></AnnotationText>
+              <DefaultAnnotationText />
+              <Left value="False" />
+            </Annotation>
+            <MetaInfo connection="Output24">
+              <RecordInfo>
+                <Field name="batch_id" source="Summarize: GroupBy - batch_id" type="Int64" />
+                <Field name="raw_item_count" source="Formula: IF IsNull([raw_item_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [raw_item_count]&#xA;ENDIF" type="Int64" />
+                <Field name="clean_item_count" source="Formula: IF IsNull([clean_item_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [clean_item_count]&#xA;ENDIF" type="Int64" />
+                <Field name="rejected_row_count" source="Formula: IF IsNull([rejected_row_count]) THEN&#xA;    0&#xA;ELSE&#xA;    [rejected_row_count]&#xA;ENDIF" type="Int64" />
+              </RecordInfo>
+            </MetaInfo>
+          </Properties>
+          <EngineSettings Macro="clean_results.yxmc" />
         </Node>
       </ChildNodes>
       <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxCtrlContainer" />
@@ -3376,62 +3376,6 @@ run_started_at = DateTimeStart()...</DefaultAnnotationText>
       <Destination ToolID="353" Connection="Input" />
     </Connection>
     <Connection>
-      <Origin ToolID="372" Connection="Log" />
-      <Destination ToolID="495" Connection="Control" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="370" Connection="Output" />
-      <Destination ToolID="371" Connection="Source" />
-    </Connection>
-    <Connection Wireless="True">
-      <Origin ToolID="375" Connection="Output" />
-      <Destination ToolID="371" Connection="Targets" />
-    </Connection>
-    <Connection name="#3" Wireless="True">
-      <Origin ToolID="370" Connection="Output" />
-      <Destination ToolID="485" Connection="Input" />
-    </Connection>
-    <Connection name="#1">
-      <Origin ToolID="487" Connection="Output" />
-      <Destination ToolID="485" Connection="Input" />
-    </Connection>
-    <Connection name="#2">
-      <Origin ToolID="489" Connection="Output" />
-      <Destination ToolID="485" Connection="Input" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="371" Connection="Output" />
-      <Destination ToolID="439" Connection="Input" />
-    </Connection>
-    <Connection Wireless="True">
-      <Origin ToolID="358" Connection="Output" />
-      <Destination ToolID="229" Connection="Input" />
-    </Connection>
-    <Connection Wireless="True">
-      <Origin ToolID="358" Connection="Output" />
-      <Destination ToolID="390" Connection="Input" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="381" Connection="True" />
-      <Destination ToolID="398" Connection="Input" />
-    </Connection>
-    <Connection Wireless="True">
-      <Origin ToolID="381" Connection="False" />
-      <Destination ToolID="456" Connection="Input" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="398" Connection="Output" />
-      <Destination ToolID="370" Connection="Input" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="439" Connection="True" />
-      <Destination ToolID="358" Connection="Input" />
-    </Connection>
-    <Connection Wireless="True">
-      <Origin ToolID="439" Connection="False" />
-      <Destination ToolID="446" Connection="Input" />
-    </Connection>
-    <Connection>
       <Origin ToolID="380" Connection="Log" />
       <Destination ToolID="498" Connection="Control" />
     </Connection>
@@ -3450,6 +3394,14 @@ run_started_at = DateTimeStart()...</DefaultAnnotationText>
     <Connection Wireless="True">
       <Origin ToolID="374" Connection="Output" />
       <Destination ToolID="393" Connection="Input" />
+    </Connection>
+    <Connection Wireless="True">
+      <Origin ToolID="375" Connection="Output" />
+      <Destination ToolID="371" Connection="Targets" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="370" Connection="Output" />
+      <Destination ToolID="371" Connection="Source" />
     </Connection>
     <Connection>
       <Origin ToolID="375" Connection="Output" />
@@ -3560,100 +3512,60 @@ run_started_at = DateTimeStart()...</DefaultAnnotationText>
       <Destination ToolID="500" Connection="Input" />
     </Connection>
     <Connection>
+      <Origin ToolID="372" Connection="Log" />
+      <Destination ToolID="495" Connection="Control" />
+    </Connection>
+    <Connection name="refresh" Wireless="True">
+      <Origin ToolID="370" Connection="Output" />
+      <Destination ToolID="485" Connection="Input" />
+    </Connection>
+    <Connection name="run">
+      <Origin ToolID="487" Connection="Output" />
+      <Destination ToolID="485" Connection="Input" />
+    </Connection>
+    <Connection name="detail">
+      <Origin ToolID="489" Connection="Output" />
+      <Destination ToolID="485" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="371" Connection="Output" />
+      <Destination ToolID="439" Connection="Input" />
+    </Connection>
+    <Connection Wireless="True">
+      <Origin ToolID="358" Connection="Output" />
+      <Destination ToolID="229" Connection="Input" />
+    </Connection>
+    <Connection Wireless="True">
+      <Origin ToolID="358" Connection="Output" />
+      <Destination ToolID="390" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="381" Connection="True" />
+      <Destination ToolID="398" Connection="Input" />
+    </Connection>
+    <Connection Wireless="True">
+      <Origin ToolID="381" Connection="False" />
+      <Destination ToolID="456" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="398" Connection="Output" />
+      <Destination ToolID="370" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="439" Connection="True" />
+      <Destination ToolID="358" Connection="Input" />
+    </Connection>
+    <Connection Wireless="True">
+      <Origin ToolID="439" Connection="False" />
+      <Destination ToolID="446" Connection="Input" />
+    </Connection>
+    <Connection>
       <Origin ToolID="481" Connection="Log" />
       <Destination ToolID="346" Connection="Control" />
     </Connection>
     <Connection>
       <Origin ToolID="487" Connection="Output" />
       <Destination ToolID="489" Connection="Input" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="343" Connection="Log" />
-      <Destination ToolID="471" Connection="Control" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="278" Connection="Output" />
-      <Destination ToolID="506" Connection="Control" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="278" Connection="Output" />
-      <Destination ToolID="506" Connection="batch_id" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="263" Connection="True" />
-      <Destination ToolID="280" Connection="Input" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="264" Connection="False" />
-      <Destination ToolID="263" Connection="Input" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="264" Connection="True" />
-      <Destination ToolID="279" Connection="Input" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="265" Connection="False" />
-      <Destination ToolID="264" Connection="Input" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="265" Connection="True" />
-      <Destination ToolID="281" Connection="Input" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="260" Connection="False" />
-      <Destination ToolID="265" Connection="Input" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="260" Connection="True" />
-      <Destination ToolID="278" Connection="Input" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="281" Connection="Output" />
-      <Destination ToolID="366" Connection="batch_id" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="281" Connection="Output" />
-      <Destination ToolID="366" Connection="Control" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="279" Connection="Output" />
-      <Destination ToolID="507" Connection="Control" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="279" Connection="Output" />
-      <Destination ToolID="507" Connection="batch_id" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="280" Connection="Output" />
-      <Destination ToolID="411" Connection="Control" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="280" Connection="Output" />
-      <Destination ToolID="411" Connection="batch_id" />
-    </Connection>
-    <Connection name="#1">
-      <Origin ToolID="366" Connection="Output20" />
-      <Destination ToolID="359" Connection="Input" />
-    </Connection>
-    <Connection name="#3">
-      <Origin ToolID="411" Connection="Output24" />
-      <Destination ToolID="359" Connection="Input" />
-    </Connection>
-    <Connection name="#2">
-      <Origin ToolID="507" Connection="Output24" />
-      <Destination ToolID="359" Connection="Input" />
-    </Connection>
-    <Connection Wireless="True">
-      <Origin ToolID="359" Connection="Output" />
-      <Destination ToolID="308" Connection="Input" />
-    </Connection>
-    <Connection>
-      <Origin ToolID="437" Connection="Output" />
-      <Destination ToolID="260" Connection="Input" />
-    </Connection>
-    <Connection Wireless="True">
-      <Origin ToolID="506" Connection="Clean rows" />
-      <Destination ToolID="199" Connection="Input" />
     </Connection>
     <Connection>
       <Origin ToolID="436" Connection="Log" />
@@ -3770,6 +3682,94 @@ run_started_at = DateTimeStart()...</DefaultAnnotationText>
     <Connection Wireless="True">
       <Origin ToolID="336" Connection="Output" />
       <Destination ToolID="232" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="343" Connection="Log" />
+      <Destination ToolID="471" Connection="Control" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="278" Connection="Output" />
+      <Destination ToolID="506" Connection="Control" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="278" Connection="Output" />
+      <Destination ToolID="506" Connection="batch_id" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="263" Connection="True" />
+      <Destination ToolID="280" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="264" Connection="False" />
+      <Destination ToolID="263" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="264" Connection="True" />
+      <Destination ToolID="279" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="265" Connection="False" />
+      <Destination ToolID="264" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="265" Connection="True" />
+      <Destination ToolID="281" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="260" Connection="False" />
+      <Destination ToolID="265" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="260" Connection="True" />
+      <Destination ToolID="278" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="281" Connection="Output" />
+      <Destination ToolID="366" Connection="batch_id" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="281" Connection="Output" />
+      <Destination ToolID="366" Connection="Control" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="279" Connection="Output" />
+      <Destination ToolID="507" Connection="Control" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="279" Connection="Output" />
+      <Destination ToolID="507" Connection="batch_id" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="280" Connection="Output" />
+      <Destination ToolID="411" Connection="Control" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="280" Connection="Output" />
+      <Destination ToolID="411" Connection="batch_id" />
+    </Connection>
+    <Connection name="#1">
+      <Origin ToolID="366" Connection="Output20" />
+      <Destination ToolID="359" Connection="Input" />
+    </Connection>
+    <Connection name="#3">
+      <Origin ToolID="411" Connection="Output24" />
+      <Destination ToolID="359" Connection="Input" />
+    </Connection>
+    <Connection name="#2">
+      <Origin ToolID="507" Connection="Output24" />
+      <Destination ToolID="359" Connection="Input" />
+    </Connection>
+    <Connection Wireless="True">
+      <Origin ToolID="359" Connection="Output" />
+      <Destination ToolID="308" Connection="Input" />
+    </Connection>
+    <Connection>
+      <Origin ToolID="437" Connection="Output" />
+      <Destination ToolID="260" Connection="Input" />
+    </Connection>
+    <Connection Wireless="True">
+      <Origin ToolID="506" Connection="Clean rows" />
+      <Destination ToolID="199" Connection="Input" />
     </Connection>
   </Connections>
   <Properties>

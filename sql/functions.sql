@@ -482,6 +482,9 @@ BEGIN
     REFRESH MATERIALIZED VIEW public.mv_student_course_class_activity;
     ANALYZE public.mv_student_course_class_activity;
 
+    REFRESH MATERIALIZED VIEW public.mv_batch_affected_courses;
+    ANALYZE public.mv_batch_affected_courses;
+
     RETURN 1;
 END;
 $$;
